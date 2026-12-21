@@ -3681,7 +3681,7 @@ function predict(tk,res,penMM,type,calMM){type=type||'ap';calMM=calMM||100;
 }
 
 /* ================= ИИ ботов ================= */
-const aimE=new V3(),aA=new V3(),aB=new V3();
+const aimE=new V3(),aA=new V3(),aB=new V3(),AIMV=new V3();
 function tankOBB(t){const hb=(t.T&&t.T.hb)||[-36,36,17],c=Math.cos(t.st.yaw),s=Math.sin(t.st.yaw),cx=(hb[0]+hb[1])/2,hl=(hb[1]-hb[0])/2,hw=hb[2];return {x:t.st.x+c*cx,z:t.st.z-s*cx,fx:c,fz:-s,rx:s,rz:c,hl,hw,br:Math.hypot(hl,hw)}}
 function projR(o,ax,az){return o.hl*Math.abs(o.fx*ax+o.fz*az)+o.hw*Math.abs(o.rx*ax+o.rz*az)}
 function satOO(a,b){let best=1e9,nx=0,nz=0;const dx=b.x-a.x,dz=b.z-a.z;
@@ -3690,10 +3690,11 @@ function satOO(a,b){let best=1e9,nx=0,nz=0;const dx=b.x-a.x,dz=b.z-a.z;
 function satOA(o,w){const cx=(w.min.x+w.max.x)/2,cz=(w.min.z+w.max.z)/2,hx=(w.max.x-w.min.x)/2,hz=(w.max.z-w.min.z)/2;let best=1e9,nx=0,nz=0;const dx=o.x-cx,dz=o.z-cz;
   for(const [ax,az] of [[1,0],[0,1],[o.fx,o.fz],[o.rx,o.rz]]){const d=dx*ax+dz*az,ov=projR(o,ax,az)+hx*Math.abs(ax)+hz*Math.abs(az)-Math.abs(d);if(ov<=0)return null;if(ov<best){best=ov;const sg=d<0?-1:1;nx=ax*sg;nz=az*sg}}
   return {d:best,nx,nz}}
+function wallBehind(e,dist){aA.set(e.st.x,(e.st.gy||0)+10,e.st.z);aB.set(-Math.cos(e.st.yaw),0,Math.sin(e.st.yaw));const h=rayHit(aA,aB,dist+30);return !!(h&&h.kind==='wall')}
 function steerTo(e,tx,tz){return wrap(Math.atan2(-(tz-e.st.z),tx-e.st.x)-e.st.yaw)}
 function blockedAhead(e,ang,dist){
   const a=e.st.yaw+ang;aA.set(e.st.x,(e.st.gy||0)+10,e.st.z);aB.set(Math.cos(a),0,-Math.sin(a));
-  const h=rayHit(aA,aB,dist);if(h&&(h.kind==='crate'||(h.kind==='wall'&&h.t<45)))return h.t;
+  const h=rayHit(aA,aB,dist);if(h&&h.kind==='wall'&&h.t<45)return h.t;
   for(const o of tanks){if(o===e)continue;const dx=o.st.x-e.st.x,dz=o.st.z-e.st.z,t=dx*aB.x+dz*aB.z;if(t>0&&t<dist&&Math.abs(dx*aB.z-dz*aB.x)<34)return t}
   return 0;
 }
@@ -3752,11 +3753,16 @@ function arcClear(e,pt){e.muzzle(muzzle,gdir);const v=shellV(e,(e.ai&&e.ai.kind)
   arcA.copy(muzzle);for(let k=1;k<=4;k++){const f=k/4;arcB.set(muzzle.x+(pt.x-muzzle.x)*f,muzzle.y+(pt.y-muzzle.y)*f,muzzle.z+(pt.z-muzzle.z)*f);arcB.y+=GRAV*tf*tf*f*(1-f)/2;
     arcD.copy(arcB).sub(arcA);const L=arcD.length();arcD.divideScalar(L);const h=rayHit(arcA,arcD,k===4?L-14:L);if(h&&!(k===4&&L-h.t<12))return false;arcA.copy(arcB)}
   return true}
+// по дуге снаряда (у медленных снарядов она высокая) — заденет ли танк o
+function arcHitsTank(e,pt,o){const v=shellV(e,(e.ai&&e.ai.kind)||'ap'),dx=Math.hypot(pt.x-muzzle.x,pt.z-muzzle.z),tf=dx/v;
+  arcA.copy(muzzle);for(let k=1;k<=6;k++){const f=k/6;arcB.set(muzzle.x+(pt.x-muzzle.x)*f,muzzle.y+(pt.y-muzzle.y)*f,muzzle.z+(pt.z-muzzle.z)*f);arcB.y+=GRAV*tf*tf*f*(1-f)/2;
+    arcD.copy(arcB).sub(arcA);const L=arcD.length();arcD.divideScalar(L);if(o.raycast(arcA,arcD,L))return true;arcA.copy(arcB)}
+  return false}
 function pickAim(e,tg){
   e.muzzle(muzzle,gdir);tg.root.updateMatrixWorld(true);
-  let best=null,bs=-1;const d=Math.hypot(tg.st.x-e.st.x,tg.st.z-e.st.z),pen0=e.M.penAt(d/10)+e.k.pen,canApcr=e.ai&&e.ai.diff>=3&&!e.M.hesh;
+  let best=null,bs=-1;const d=Math.hypot(tg.st.x-e.st.x,tg.st.z-e.st.z),pen0=e.M.penAt(d/10)+e.k.pen,canApcr=e.ai&&e.ai.diff>=2&&!e.M.hesh;
   let pen=pen0;e.ai&&(e.ai.kind='ap');
-  const pts=e.ai&&e.ai.diff>=3?tg.M.spots.concat(EXTRA_SPOTS(tg)):tg.M.spots;
+  const pts=e.ai&&e.ai.diff>=2?tg.M.spots.concat(EXTRA_SPOTS(tg)):tg.M.spots;
   for(let pass=0;pass<(canApcr?2:1);pass++){if(pass===1){if(bs>=0.9)break;pen=pen0+45-0.012*d/10;bs=-1;best=null}
   for(const s of pts){
     const w=tg.root.localToWorld(new V3(s.p[0],s.p[1],s.p[2])),dir=w.clone().sub(muzzle),len=dir.length();dir.divideScalar(len);
@@ -3769,6 +3775,7 @@ function pickAim(e,tg){
   if(e.ai&&!e.player){if(e.M.hesh)e.ai.kind='apcr';if(!e.ammo||e.ammo[e.ai.kind]>0)e.shell=e.ai.kind}
   return bs>0?best.p:null;
 }
+const TEAMC=[0,0];
 function botUpdate(e,dt){
   if(HT)return;
   const ai=e.ai;
@@ -3777,63 +3784,78 @@ function botUpdate(e,dt){
   ai.think-=dt;
   if(ai.think<=0){
     ai.think=[0.6,0.4,0.25,0.12][ai.diff]+R()*0.12;let best=null,bs=1e9;
-    for(const o of tanks){if(o.team===e.team||o.dead)continue;const d=Math.hypot(o.st.x-e.st.x,o.st.z-e.st.z);if(d>5200)continue;if(!canSee(e,o))continue;
+    for(const o of tanks){if(o.team===e.team||o.dead)continue;const d=Math.hypot(o.st.x-e.st.x,o.st.z-e.st.z);if(d>5200)continue;if(!canSee(e,o))continue;intelSee(e.team,o);
       const focus=ai.diff>=2&&tanks.some(q=>q!==e&&q.team===e.team&&q.ai&&q.ai.target===o)?(ai.diff>=3?0.45:0.65):1; // бьют вместе по одной цели
       const weak=ai.diff>=3?(1-0.4*(1-o.alive()/4)):1;  // на «невозможной» добивают раненых
       let tac=1;if(ai.diff>=3){const rel=Math.abs(wrap(Math.atan2(-(e.st.z-o.st.z),e.st.x-o.st.x)-o.st.yaw));if(rel>0.9&&rel<2.3)tac*=0.6;if(o.st.reload>3)tac*=0.75;if(o.ai&&o.ai.target!==e&&!o.player)tac*=0.85}
       const sc=d*(o===ai.target?0.65:1)*(o.alive()<=2?0.75:1)*(o.player?0.9:1)*focus*weak*tac;if(sc<bs){bs=sc;best=o}}
     if(best!==ai.target){ai.errT=0;ai.ready=0}
-    ai.target=best;if(best){ai.lastSeen={x:best.st.x,z:best.st.z};ai.noSee=0}
+    ai.target=best;if(best){ai.lastSeen={x:best.st.x,z:best.st.z};ai.lsT=seeClock;ai.noSee=0;ai.push=0}
     ai.hurt=e.alive()<=2||!e.mod.engine||e.burn>0;
   }
   const tg=ai.target,s=e.st;
-  let thr=0,steer=0,goal=null;
-  if(MODE.peace){
+  let thr=0,steer=0,goal=null;ai.br='';
+  const lsAge=ai.lsT!==undefined?seeClock-ai.lsT:1e9;
+  if(ai.peek&&(Math.hypot(ai.peek.x-s.x,ai.peek.z-s.z)<40||seeClock-ai.peek.t>20))ai.peek=null;
+  if(MODE.peace){ai.br='peace';
     if(!ai.wp||Math.hypot(ai.wp.x-s.x,ai.wp.z-s.z)<80)ai.wp={x:(R()-0.5)*3000,z:(R()-0.5)*3000};goal=ai.wp;
-  }else if(ai.hurt&&tg){ // подбит: пятится к своим, держа лоб к врагу
+  }else if(ai.hurt&&tg){ai.br='hurt'; // подбит: пятится к своим, держа лоб к врагу
     const homeX=e.team===0?-1800:1800;
-    if(Math.abs(s.x-homeX)>500){const df=steerTo(e,tg.st.x,tg.st.z);thr=-0.6;steer=clamp(df*1.5,-1,1)}
-  }else if(e.platoon&&!player.dead&&(!tg||Math.hypot(player.st.x-s.x,player.st.z-s.z)>450)){ // взвод держится рядом с командиром, стреляя на ходу
+    if(ai.diff>=1&&(ai.cover||(ai.cover=coverFrom(e,tg)))&&Math.hypot(ai.cover.x-s.x,ai.cover.z-s.z)>40)goal=ai.cover;
+    else if(Math.abs(s.x-homeX)>500&&!wallBehind(e,70)){const df=steerTo(e,tg.st.x,tg.st.z);thr=-0.6;steer=clamp(df*1.5,-1,1)}
+  }else if(e.platoon&&!player.dead&&(!tg||Math.hypot(player.st.x-s.x,player.st.z-s.z)>450)){ai.br='platoon'; // взвод держится рядом с командиром, стреляя на ходу
     const p=player.st,c=Math.cos(p.yaw),sn=Math.sin(p.yaw),fx=p.x-c*150+sn*e.platoon*120,fz=p.z+sn*150+c*e.platoon*120;
     if(Math.hypot(fx-s.x,fz-s.z)>90)goal={x:fx,z:fz};
   }else if(tg&&ai.diff>=2&&s.reload>(ai.diff>=3?1.6:3.5)&&(ai.cover||(ai.cover=coverFrom(e,tg)))&&Math.hypot(ai.cover.x-s.x,ai.cover.z-s.z)>40){
-    goal=ai.cover;                                   // перезаряжается — уходит за укрытие
-  }else if(tg){
+    goal=ai.cover;ai.br='cover';                     // перезаряжается — уходит за укрытие
+  }else if(tg){ai.br='fight';
     if(s.reload<=0.6)ai.cover=null;
     const d=Math.hypot(tg.st.x-s.x,tg.st.z-s.z),ideal=1600+Math.min(ai.skill,1.8)*600;
     if(ai.scoot>0){ai.scoot-=dt;thr=-0.5;steer=0}         // после выстрела — откат назад
     else if(d>ideal+700){goal={x:tg.st.x,z:tg.st.z+ai.lane*0.3}}
     else{ // встал и подставил корпус под углом
       const df=wrap(steerTo(e,tg.st.x,tg.st.z)+ai.angle);steer=Math.abs(df)>0.06?clamp(df*1.6,-1,1):0;thr=d<900?-0.4:0;
+      if(ai.ffT>0){ai.ffT-=dt;thr=ai.ffDir||(ai.ffDir=R()<0.5?0.55:-0.55)}else ai.ffDir=0; // свой на линии огня — отъезжаем, открывая сектор
     }
-  }else if(ai.posts&&ai.pi<ai.posts.length&&!MODE.peace){ // своя позиция по классу: ТТ — город, СТ — гребень, ЛТ — холмы с кустами, ПТ — холм у базы
-    const q=ai.posts[ai.pi];
-    if(Math.hypot(q.x-s.x,q.z-s.z)>70)goal=q;
+  }else if(ai.peek&&s.reload<1.2&&lsAge<12){ai.br='peek';goal=ai.peek; // перезарядился за укрытием — выезжает обратно туда, откуда стрелял
+  }else if(ai.lastSeen&&lsAge>1.2&&lsAge<14&&e.M.type!=='td'&&!ai.hurt&&!(TEAMC[1-e.team]-TEAMC[e.team]>=3&&e.M.type!=='heavy'&&phaseT<480)){ai.br='chase'; // цель скрылась — подъезжаем к месту, где её видели
+    goal=standoff(e,ai.lastSeen,e.M.type==='heavy'?380:520,ai.lane);if(ai.atGoal){ai.lsT=-1e9}  // доехали, а цели нет — забываем её место
+  }else if(ai.posts&&ai.pi<ai.posts.length&&!MODE.peace){ai.br='post'; // своя позиция по классу: ТТ — город, СТ — гребень, ЛТ — холмы с кустами, ПТ — холм у базы
+    const q=ai.posts[ai.pi];ai.postT=(ai.postT||0)+dt;
+    const nv=ai.nav,endD=nv&&nv.path&&nv.path.length?Math.hypot(nv.path[nv.path.length-1].x-s.x,nv.path[nv.path.length-1].z-s.z):1e9;
+    const arrived=Math.hypot(q.x-s.x,q.z-s.z)<=70||endD<60||(ai.atGoal&&ai.br==='post'); // доехали до точки или до ближайшего доступного места (вершина бывает слишком крутой)
+    if(!arrived&&(ai.postT>45||(nv&&nv.unreach&&ai.postT>3))){ai.pi++;ai.postT=0}               // не доехал за 45 с — дальше
+    else if(!arrived)goal=q;
     else if(ai.pi===ai.posts.length-1&&ai.hold>0){ai.hold-=dt;const df=wrap(steerTo(e,e.team===0?2000:-2000,s.z*0.6)+ai.angle*0.6);steer=Math.abs(df)>0.08?clamp(df*1.4,-1,1):0}
-    else ai.pi++;
-  }else{ // никого не видно: продвигаемся по своей линии к позициям врага, а если долго тихо — ищем
+    else{ai.pi++;ai.postT=0}
+  }else{ // никого не видно сам
     ai.noSee=(ai.noSee||0)+dt;
-    if(ai.noSee>15){const foes=tanks.filter(o=>o.team!==e.team&&!o.dead);if(foes.length){const f=foes[(R()*foes.length)|0];ai.wp={x:clamp(f.st.x+(R()-0.5)*600,-1900,1900),z:clamp(f.st.z+(R()-0.5)*600,-1900,1900)}}ai.noSee=0}
-    const dirX=e.team===0?1:-1;
-    if(!ai.wp||Math.hypot(ai.wp.x-s.x,ai.wp.z-s.z)<120){
-      const nx=clamp(s.x+dirX*(500+R()*400),-1900,1900);ai.wp={x:Math.abs(nx)>1700?(R()-0.5)*1200:nx,z:clamp(ai.lane+(R()-0.5)*500,-1900,1900)};
-    }
-    if(ai.lastSeen&&R()<0.002)ai.wp={x:ai.lastSeen.x,z:ai.lastSeen.z};
-    goal=ai.wp;
+    const it=seeClock<(ai.noIntel||0)?null:intelNear(e,30);
+    if(it){ai.br='intel'; // союзники видели врага — едем на дистанцию боя к этому месту; дошли, а его не видно — подбираемся ближе
+      const base=(e.M.type==='td'?1500:e.M.type==='light'?1300:e.M.type==='heavy'?700:950)*(TEAMC[1-e.team]-TEAMC[e.team]>=3&&phaseT<480?1.5:1),sd=standoff(e,it,base*Math.pow(0.6,ai.push||0),ai.lane);
+      if(Math.hypot(sd.x-s.x,sd.z-s.z)<60||ai.atGoal){ai.waitT=(ai.waitT||0)+dt;if(ai.waitT>2.5){if((ai.push||0)>=4)ai.noIntel=seeClock+15;ai.push=Math.min(4,(ai.push||0)+1);ai.waitT=0}}goal=sd; // подобрались вплотную, а врага нет — эта метка устарела
+    }else{ai.br='roam'; // продвигаемся по своей линии к позициям врага, а если долго тихо — ищем ближайшего
+      if(ai.noSee>12){let f=null,fd=1e9;for(const o of tanks){if(o.team===e.team||o.dead)continue;const d=Math.hypot(o.st.x-s.x,o.st.z-s.z);if(d<fd){fd=d;f=o}}
+        if(f)ai.wp={x:clamp(f.st.x+(R()-0.5)*700,-1900,1900),z:clamp(f.st.z+(R()-0.5)*700,-1900,1900)};ai.noSee=0}
+      const dirX=e.team===0?1:-1;
+      if(!ai.wp||Math.hypot(ai.wp.x-s.x,ai.wp.z-s.z)<120){
+        const nx=clamp(s.x+dirX*(500+R()*400),-1900,1900);ai.wp={x:Math.abs(nx)>1700?(R()-0.5)*1200:nx,z:clamp(ai.lane+(R()-0.5)*500,-1900,1900)};
+      }
+      goal=ai.wp}
   }
   if(goal){
-    // маршрут в обход стен через углы препятствий
-    if(ai.sub){ai.subT-=dt;if(ai.subT<=0||Math.hypot(ai.sub.x-s.x,ai.sub.z-s.z)<70)ai.sub=null}
-    if(!ai.sub){const w=firstBlock(s.x,s.z,goal.x,goal.z,34);if(w){ai.sub=detour(s,goal,w);ai.subT=9}}
-    const g=ai.sub||goal;let df=steerTo(e,g.x,g.z);
+    // маршрут по сетке проходимости (A*): в обход домов, стен и гряд
+    const g=navSteer(e,goal,dt);let df=g.here?0:steerTo(e,g.x,g.z);ai.goal=goal;ai.gp=g;
     // вблизи: танки и ящики
     const ahead=blockedAhead(e,0,80);
     if(ahead){const L=blockedAhead(e,0.6,90),Rr=blockedAhead(e,-0.6,90);df=(!L&&(Rr||df>0))?0.8:(!Rr?-0.8:(L>Rr?0.8:-0.8))}
     steer=clamp(df*1.8,-1,1);thr=Math.abs(df)<0.5?0.75:Math.abs(df)<1.2?0.35:0.05;if(ahead&&ahead<40)thr=-0.4;
+    const gd=Math.hypot(goal.x-s.x,goal.z-s.z);if(g.here||(gd<40&&g===goal)){thr=0;steer=0;ai.atGoal=1}else{ai.atGoal=0;if(gd<160&&g===goal)thr=Math.min(thr,0.45)} // приехали — не кружим
   }
   // застрял — сдать назад с поворотом
-  if(ai.unstuck>0){ai.unstuck-=dt;thr=-0.7;steer=ai.uDir}
-  else if(Math.abs(thr)>0.3&&Math.abs(s.v)<4){ai.stuck+=dt;if(ai.stuck>2.2){ai.unstuck=1.4;ai.uDir=R()<0.5?-1:1;ai.stuck=0}}else ai.stuck=0;
+  ai.thr0=thr;ai.st0=steer;
+  if(ai.unstuck>0){ai.unstuck-=dt;thr=ai.uThr||-0.7;steer=ai.uDir}
+  else if(Math.abs(thr)>0.3&&Math.abs(s.v)<4&&e.canDrive()){ai.stuck+=dt;if(ai.stuck>2.2){ai.unstuck=1.4;ai.uDir=R()<0.5?-1:1;ai.uThr=thr<0||wallBehind(e,70)?0.7:-0.7;ai.stuck=0;ai.replan=1;navStuckHere(e)}}else ai.stuck=0;
   if(ai.diff>=3&&e.team===1&&!player.dead&&!MODE.peace){
     const p=player.st,dx=s.x-p.x,dz=s.z-p.z,dd=Math.hypot(dx,dz);
     if(dd<3200&&p.reload<0.8&&e.spotted){player.muzzle(muzzle,gdir);const al=(gdir.x*dx+gdir.z*dz)/(dd*Math.hypot(gdir.x,gdir.z)||1);
@@ -3857,22 +3879,28 @@ function botUpdate(e,dt){
     const yAim=(rel<0.6?7.5:rel>2.5?11:9.5)+(tg.st.gy||0);                          // лоб — низ корпуса, борт — центр, корма — МТО
     ai.errT-=dt;if(ai.errT<=0){const sc=((d*0.006+5)/ai.skill+Math.abs(s.v)*0.15)*(ai.diff>=3?(e.team===1?0.12:0.3):1);ai.err.set(R()-0.5,(R()-0.5)*0.4,R()-0.5).multiplyScalar(sc);ai.errT=ai.diff>=3?1.5:3}
     const lead=d/shellV(e,(ai.kind)||'ap')*(ai.diff===0?0.4:ai.diff===1?0.8:1);
-    if(ai.diff>=2||e.team===1&&ai.diff>=1){ai.aimT-=dt;if(ai.aimT<=0){ai.aimT=ai.diff>=3?0.45:0.6;ai.aimL=pickAim(e,tg)}}
+    if(ai.diff>=1){ai.aimT-=dt;if(ai.aimT<=0){ai.aimT=ai.diff>=3?0.45:0.6;ai.aimL=pickAim(e,tg)}}
     // упреждение: на «невозможной» — с учётом разгона и поворота цели (точка, где она будет, когда долетит снаряд)
     let lx,lz;if(ai.diff>=3){const p=leadPos(tg,lead,dt);lx=p.x-tg.st.x;lz=p.z-tg.st.z}else{lx=Math.cos(tg.st.yaw)*tg.st.v*lead;lz=-Math.sin(tg.st.yaw)*tg.st.v*lead}
     if(ai.aimL){tg.root.updateMatrixWorld(true);tg.root.localToWorld(aimE.set(ai.aimL[0],ai.aimL[1],ai.aimL[2]));aimE.x+=lx;aimE.z+=lz;aimE.add(ai.err)}
     else aimE.set(tg.st.x+lx,yAim,tg.st.z+lz).add(ai.err);
     e.aim(aimE,dt);
-    e.muzzle(muzzle,gdir);const to=tv.copy(aimE).sub(muzzle);const dl=to.length();to.divideScalar(dl);
+    e.muzzle(muzzle,gdir);const to=AIMV.copy(aimE).sub(muzzle);const dl=to.length();to.divideScalar(dl);
     const yTol=Math.max(0.006+0.004/ai.skill,ai.diff>=3?7/Math.max(dl,1):0);
     const yawErr=Math.abs(wrap(Math.atan2(-gdir.z,gdir.x)-Math.atan2(-to.z,to.x)));   // куда реально смотрит ствол (у ПТ упор в угол наводки)
     let ok=Math.abs(s.diff)<yTol&&yawErr<yTol*2&&Math.abs((s.elWant===undefined?s.el:s.elWant)-s.el)<0.004&&e.canFire()&&Math.abs(s.v)<(ai.diff>=3?60:30)&&canSee(e,tg);
-    if(ok)for(const o of tanks){if(o.team!==e.team||o===e||o.dead)continue;const r=o.raycast(muzzle,gdir,dl);if(r){ok=false;ai.angle=-ai.angle;break}} // не стрелять через своих
+    // подбитый корпус на линии огня (свой или чужой) — снаряд уйдёт в него: не стреляем, а смещаемся
+    if(ok)for(const o of tanks){if(!o.dead||o===tg)continue;const ox=o.st.x-muzzle.x,oz=o.st.z-muzzle.z;if(ox*ox+oz*oz>dl*dl)continue;if(o.raycast(muzzle,gdir,dl)||arcHitsTank(e,aimE,o)){ok=false;ai.ffT=1.5;break}}
+    if(ok)for(const o of tanks){if(o.team!==e.team||o===e||o.dead)continue;
+      const ox=o.st.x-muzzle.x,oz=o.st.z-muzzle.z,hl=Math.hypot(to.x,to.z)||1,tt=(ox*to.x+oz*to.z)/hl;
+      const px=ox-to.x/hl*tt,pz=oz-to.z/hl*tt,lat=Math.hypot(px,pz);
+      const ob=(o._ob&&o._ob.br)||55;
+      if((tt>-60&&tt<dl+30&&lat<ob+26+tt*0.012)||(tt>=dl+30&&tt<dl+450&&lat<ob+tt*0.01)||o.raycast(muzzle,gdir,dl)){ok=false;ai.angle=-ai.angle;ai.ffT=1.5;break}} // не стрелять через своих и рядом с ними
     // сильные боты не стреляют в стену или склон: проверяют дугу снаряда до цели
     if(ok&&ai.diff>=2){ai.arcT=(ai.arcT||0)-dt;if(ai.arcT<=0){ai.arcT=0.25;ai.arcOk=arcClear(e,aimE)}}
     if(ok&&ai.diff>=2&&!ai.arcOk){ok=false;ai.blocked=(ai.blocked||0)+dt;ai.aimL=[tg.M.cx||0,(tg.M.yb||16)+5,0];ai.aimT=1.2;if(ai.blocked>1.5&&!ai.scoot){ai.scoot=0.9;ai.blocked=0;ai.angle=-ai.angle}}
     ai.ready=ok?ai.ready+dt:Math.max(0,ai.ready-2.5*dt);
-    if(ai.ready>[0.9,0.45,0.25,0.06][ai.diff]+0.5/ai.skill){if(shoot(e)){ai.ready=0;ai.err.multiplyScalar(0.55);ai.errT=Math.min(ai.errT,1.2);if(R()<[0.3,0.55,0.75,0.9][ai.diff])ai.scoot=1.2+R()*1.5}}
+    if(ai.ready>[0.9,0.45,0.25,0.06][ai.diff]+0.5/ai.skill){if(shoot(e)){ai.ready=0;ai.peek={x:s.x,z:s.z,t:seeClock};ai.err.multiplyScalar(0.55);ai.errT=Math.min(ai.errT,1.2);if(R()<[0.3,0.55,0.75,0.9][ai.diff])ai.scoot=1.2+R()*1.5}}
   }else{
     // сильные боты держат орудие в сторону ближайшего врага (откуда он выедет), слабые — водят по сторонам
     let pre=null;if(ai.diff>=2){let bd=1e9;for(const o of tanks){if(o.team===e.team||o.dead)continue;const dd=Math.hypot(o.st.x-s.x,o.st.z-s.z);if(dd<bd){bd=dd;pre=o}}}
@@ -4189,6 +4217,7 @@ if(window.AUTOB)window.__aimTest=(rx,rz)=>{const T=bots.find(b=>!b.M.yawLim&&!b.
   return T.mid+' '+out.join(' ')};
 if(window.AUTOB)window.__killMe=()=>{const k=tanks.find(t=>t.team===1&&!t.dead);k.spotted=true;player.lastHit=k;player.detonate();return k.name};
 if(window.AUTOB)window.__bstat=()=>JSON.stringify(STAT_BOT)+' alive0 '+tanks.filter(t=>t.team===0&&!t.dead).length+' alive1 '+tanks.filter(t=>t.team===1&&!t.dead).length+' t '+(typeof phaseT!=='undefined'?phaseT.toFixed(0):'');
+if(window.AUTOB)window.__nav=()=>({avg:+(NAV.ms/Math.max(1,NAV.plans)).toFixed(2),max:+NAV.max.toFixed(1),plans:NAV.plans,stuck:bots.filter(b=>b.ai&&b.ai.unstuck>0).length,br:bots.filter(b=>!b.dead).map(b=>b.ai.br).join(',')});
 if(window.AUTOB)window.__tur=()=>({ty:+player.st.ty.toFixed(3),mid:player.mid,free:!!camS.free,yaw:+camS.yawT.toFixed(3)});
 const eyeB=$('eyeBtn');let eyeId=null,eyeX=0,eyeY=0;
 eyeB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(eyeId!==null||player.dead)return;eyeId=e.pointerId;eyeX=e.clientX;eyeY=e.clientY;try{eyeB.setPointerCapture(e.pointerId)}catch(_){}freeLook(true)});
@@ -4249,6 +4278,7 @@ function update(dt){
   if(P.M.yawLim&&!P.dead&&Math.abs(steer)<0.05&&Math.abs(P.st.aimOver||0)>0.01)steer=clamp(P.st.aimOver*4,-1,1)*(Math.abs(thr)<0.05?1:0.6);
   if(phase==='countdown'){thr=0;steer=0}
   P.drive(thr,steer,dt);htFrame();
+  NAV.budget=1;navDecay(dt);TEAMC[0]=TEAMC[1]=0;for(const t of tanks)if(!t.dead)TEAMC[t.team]++;
   for(const b of bots)botUpdate(b,dt);
   // --- столкновения: танки между собой, со стенами, границы ---
   // точные габариты: прямоугольник корпуса с гусеницами, повёрнутый вместе с танком (без «пузыря» вокруг)
@@ -4493,7 +4523,7 @@ function frame(now){
   if(phase==='loading')updLoading(dt);
   updTopBar(dt);
   if(phase==='countdown'){updCountdown(dt);update(dt)}
-  else if(phase==='battle'||phase==='end')update(dt);
+  else if(phase==='battle'||phase==='end'){if(phase==='battle')phaseT+=dt;update(dt)}
   else if(phase==='hangar'||phase==='boot'){if(MB.t62a.GEO&&hangar.userData.built)hangarFrame(dt)}
   else if(phase==='loading'){cam.position.set(-2100,120,300);cam.lookAt(0,10,0)}
   else if(player.T){player.st.ty+=dt*0.2;player.turretG.rotation.y=player.st.ty;cam.position.set(player.st.x+110,45,player.st.z-120);cam.lookAt(player.st.x+10,14,player.st.z)}
@@ -4507,6 +4537,100 @@ function frame(now){
   renderer.render(scene,cam);drawHUD();if(phase!=='title'&&phase!=='loading'&&phase!=='hangar'&&phase!=='boot'&&(frameN&1)===0)drawMini();
 }
 requestAnimationFrame(frame);
+
+/* ================= навигация ботов: сетка проходимости и поиск пути (A*) =================
+   Карта статична: стены и дома не двигаются, поэтому сетка строится один раз.
+   Ящики в сетку не входят — танк их проламывает. */
+const NAV={C:40,O:-2240,N:112,blk:null,cost:null,sl:null,pen:new Map(),budget:1,ms:0,plans:0,max:0};
+function navBuild(){
+  const {C,O,N}=NAV,blk=new Uint8Array(N*N),cost=new Float32Array(N*N),sl=new Float32Array(N*N),clr=new Float32Array(N*N);
+  const W=walls.filter(w=>w.max.y>=14);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,cx=O+(i+0.5)*C,cz=O+(j+0.5)*C;
+    // просвет: расстояние от центра клетки до ближайшей стены
+    let d=Math.min(ARENA-Math.abs(cx),ARENA-Math.abs(cz));
+    for(const w of W){const dx=Math.max(w.min.x-cx,0,cx-w.max.x),dz=Math.max(w.min.z-cz,0,cz-w.max.z);if(dx<d&&dz<d){const q=Math.hypot(dx,dz);if(q<d)d=q}}
+    clr[k]=d;if(d<20)blk[k]=1;
+    // крутой склон — дороже (по нему медленно и машина задирает нос)
+    const e=30,sx=(H(cx+e,cz)-H(cx-e,cz))/(2*e),sz=(H(cx,cz+e)-H(cx,cz-e))/(2*e);sl[k]=Math.hypot(sx,sz);
+    // дороже по склону и в узких местах: маршрут идёт серединой проходов, а не трётся о стены
+    cost[k]=1+Math.max(0,sl[k]-0.1)*6+Math.max(0,75-d)/30}
+  NAV.blk=blk;NAV.cost=cost;NAV.sl=sl;NAV.clr=clr;
+}
+// что машина может: склон (тяжёлые и слабые по мотору — только пологие) и нужный просвет (по ширине корпуса)
+function navP(e){if(e._navP&&e._navP.m===e.mid)return e._navP;const hw=(e.T&&e.T.hb&&e.T.hb[2])||18,hl=e.T&&e.T.hb?(e.T.hb[1]-e.T.hb[0])/2:38;
+  return e._navP={m:e.mid,ms:clamp(e.M.ACC*(e.k?e.k.acc:1)*0.8/41,0.09,0.6),cl:hw+14}}
+const NAV_ANY={ms:9,cl:20};
+const navBad=(k,p)=>NAV.clr[k]<p.cl||NAV.sl[k]>p.ms;
+function navIdx(x,z){const N=NAV.N,i=clamp(Math.floor((x-NAV.O)/NAV.C),0,N-1),j=clamp(Math.floor((z-NAV.O)/NAV.C),0,N-1);return j*N+i}
+function navXZ(k){const N=NAV.N;return {x:NAV.O+((k%N)+0.5)*NAV.C,z:NAV.O+(((k/N)|0)+0.5)*NAV.C}}
+// ближайшая свободная клетка (если точка попала в стену или вплотную к ней)
+function navFree(k,ms=NAV_ANY){if(!navBad(k,ms))return k;const N=NAV.N,ci=k%N,cj=(k/N)|0;
+  for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const i=ci+di,j=cj+dj;if(i<0||j<0||i>=N||j>=N)continue;const q=j*N+i;if(!navBad(q,ms))return q}
+  return -1}
+// прямая между точками свободна (проверка по сетке)
+function navLOS(ax,az,bx,bz,ms=NAV_ANY){if(!NAV.blk)navBuild();const dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),n=Math.ceil(L/(NAV.C*0.4));
+  for(let s=1;s<n;s++){const t=s/n;if(navBad(navIdx(ax+dx*t,az+dz*t),ms))return false}return true}
+const NAV_G=new Float32Array(112*112),NAV_F=new Float32Array(112*112),NAV_P=new Int32Array(112*112),NAV_S=new Uint32Array(112*112);let NAV_STAMP=0;
+function navPath(ax,az,bx,bz,ms=NAV_ANY){
+  if(!NAV.blk)navBuild();const N=NAV.N,blk=NAV.blk,cost=NAV.cost;
+  const s=navFree(navIdx(ax,az),ms),g=navFree(navIdx(bx,bz),ms);if(s<0||g<0)return null;const pen=NAV.pen;if(s===g)return [{x:bx,z:bz}];
+  NAV_STAMP++;const st=NAV_STAMP,gi=g%N,gj=(g/N)|0;const hp=[];  // двоичная куча по f
+  const H8=k=>{const di=Math.abs(k%N-gi),dj=Math.abs(((k/N)|0)-gj);return (Math.max(di,dj)+0.414*Math.min(di,dj))};
+  const push=k=>{hp.push(k);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(NAV_F[hp[p]]<=NAV_F[k])break;hp[i]=hp[p];i=p}hp[i]=k};
+  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){let i=0;for(;;){let c=2*i+1;if(c>=hp.length)break;if(c+1<hp.length&&NAV_F[hp[c+1]]<NAV_F[hp[c]])c++;if(NAV_F[hp[c]]>=NAV_F[last])break;hp[i]=hp[c];i=c}hp[i]=last}return top};
+  NAV_G[s]=0;NAV_F[s]=H8(s);NAV_P[s]=-1;NAV_S[s]=st*2;push(s);let found=false,it=0;
+  while(hp.length&&it++<9000){const k=pop();if(NAV_S[k]===st*2+1)continue;NAV_S[k]=st*2+1;if(k===g){found=true;break}
+    const ci=k%N,cj=(k/N)|0;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const i=ci+di,j=cj+dj;if(i<0||j<0||i>=N||j>=N)continue;const q=j*N+i;if(navBad(q,ms))continue;
+      if(di&&dj&&(navBad(cj*N+i,ms)||navBad(j*N+ci,ms)))continue;                // углы не срезаем
+      const ng=NAV_G[k]+(di&&dj?1.414:1)*(cost[k]+cost[q])/2+(pen.size?(pen.get(q)||0):0);
+      if(NAV_S[q]===st*2+1)continue;if(NAV_S[q]===st*2&&ng>=NAV_G[q])continue;
+      NAV_G[q]=ng;NAV_F[q]=ng+H8(q);NAV_P[q]=k;NAV_S[q]=st*2;push(q)}}
+  if(!found)return null;
+  const cells=[];for(let k=g;k!==-1;k=NAV_P[k])cells.push(k);cells.reverse();
+  // выпрямляем: из каждой точки едем к самой дальней, до которой путь прямой
+  const pts=cells.map(navXZ);if(!navBad(navIdx(bx,bz),ms))pts[pts.length-1]={x:bx,z:bz};
+  const out=[];let cur={x:ax,z:az},i=0;
+  while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!navLOS(cur.x,cur.z,pts[j].x,pts[j].z,ms))j--;out.push(pts[j]);cur=pts[j];i=j}
+  if(!out.length)out.push(pts[pts.length-1]);
+  return out;
+}
+// куда ехать прямо сейчас, чтобы добраться до goal: ближайшая точка маршрута
+function navSteer(e,goal,dt){
+  const ai=e.ai,s=e.st;const n=ai.nav||(ai.nav={path:null,i:0,gx:0,gz:0,t:0,los:0});
+  n.los-=dt;
+  const ms=navP(e);
+  if(n.los<=0){n.los=0.4;n.direct=navLOS(s.x,s.z,goal.x,goal.z,ms)}
+  if(n.direct&&!ai.replan){n.path=null;return goal}
+  n.t-=dt;
+  if((!n.path||n.t<=0||ai.replan||Math.hypot(goal.x-n.gx,goal.z-n.gz)>140)&&NAV.budget>0){ // не больше двух поисков пути за кадр — без рывков FPS
+    NAV.budget--;const t0=performance.now();
+    n.path=navPath(s.x,s.z,goal.x,goal.z,ms);n.unreach=!n.path;if(!n.path)n.path=navPath(s.x,s.z,goal.x,goal.z,{ms:ms.ms*1.6,cl:Math.min(ms.cl,26)});n.i=0;n.gx=goal.x;n.gz=goal.z;n.t=5+R()*2;ai.replan=0;{const d=performance.now()-t0;NAV.ms+=d;NAV.plans++;if(d>NAV.max)NAV.max=d}}
+  if(!n.path)return goal;
+  const p=n.path;
+  while(n.i<p.length-1&&Math.hypot(p[n.i].x-s.x,p[n.i].z-s.z)<60)n.i++;
+  // конец маршрута (сама цель в стене или вплотную к ней) — приехали, дальше не толкаемся
+  if(n.i===p.length-1&&Math.hypot(p[n.i].x-s.x,p[n.i].z-s.z)<45)return NAV_HERE;
+  // срезаем, если следующая точка уже видна напрямую
+  if(n.i<p.length-1&&n.los===0.4&&navLOS(s.x,s.z,p[n.i+1].x,p[n.i+1].z,ms))n.i++;
+  return p[n.i];
+}
+const NAV_HERE={x:0,z:0,here:true};
+// разведданные команды: где последний раз видели каждого врага
+const INTEL=[new Map(),new Map()];
+function intelSee(team,o){INTEL[team].set(o,{x:o.st.x,z:o.st.z,t:seeClock})}
+// ближайшая свежая точка, где видели врага (не старше maxAge секунд)
+function intelNear(e,maxAge){let best=null,bd=1e9;for(const [o,v] of INTEL[e.team]){if(o.dead||seeClock-v.t>maxAge)continue;const d=Math.hypot(v.x-e.st.x,v.z-e.st.z);if(d<bd){bd=d;best=v}}return best}
+// точка на подходе к позиции врага: на дистанции боя, со стороны бота (а не вплотную)
+function standoff(e,p,dist,spread){const dx=e.st.x-p.x,dz=e.st.z-p.z,L=Math.hypot(dx,dz)||1;if(L<dist)return {x:p.x,z:p.z};
+  // своя сторона подхода у каждого бота (spread — его «полоса»): поворачиваем точку вокруг цели
+  const a=clamp((spread||0)/1400,-0.5,0.5),c=Math.cos(a),sn=Math.sin(a),ux=dx/L,uz=dz/L,rx=ux*c-uz*sn,rz=ux*sn+uz*c;
+  return {x:clamp(p.x+rx*dist,-ARENA+80,ARENA-80),z:clamp(p.z+rz*dist,-ARENA+80,ARENA-80)}}
+
+function navStuckHere(e){if(!NAV.blk)return;const s=e.st,c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
+  for(const d of [0,40]){const k=navIdx(s.x+c*d,s.z-sn*d);NAV.pen.set(k,Math.min(12,(NAV.pen.get(k)||0)+4))}
+  NAV.penT=60}
+function navDecay(dt){if(!NAV.pen.size)return;NAV.penT=(NAV.penT||0)-dt;if(NAV.penT<=0)NAV.pen.clear()}
 
 
 /* ================= профиль игрока (сохраняется на устройстве) ================= */
@@ -5234,6 +5358,7 @@ function tourState(){const id=weekId();if(PROF.tour.id!==id)PROF.tour={id,pts:0,
 const CLANS=[{tag:'СТАЛЬ',name:'Стальной кулак',n:48,rate:1840},{tag:'БАРС',name:'Снежные барсы',n:37,rate:1712},{tag:'ГРОМ',name:'Гром и молния',n:42,rate:1655},{tag:'Т-62',name:'Клуб Т-62',n:21,rate:1490},{tag:'ЩУКА',name:'Щучий нос',n:29,rate:1433}];
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.27','Боты научились играть','Боты прокладывают маршрут по карте и больше не застревают у стен, делятся разведкой и едут туда, где видели врага, целятся в уязвимые места, выезжают из-за укрытия на выстрел и не стреляют через своих. Таймер боя снова идёт: через 10 минут побеждает команда, у которой осталось больше машин.'],
   ['обновление 2.24','Камуфляж как в Blitz','Настоящие узоры на броне: пятна, цифровой, осколочный, тигровый, побелка и легендарные «Айс» с неоном и «Магма» с раскалёнными трещинами. У каждой машины три слота — лето, зима, пустыня, камуфляж даёт от +2 до +5% к маскировке. Часть узоров покупается, а Магма, Партизан, Наст и Самум выпадают только из Большого контейнера — новые помечаются «!».'],
   ['обновление 2.26','Камуфляж — для одной машины','Камуфляж наносится на конкретный танк: на других машинах его не будет. Выпавший из контейнера лежит в запасе, пока не нанесёшь, купленный ставится сразу. На своём танке камуфляж можно снять и поставить снова бесплатно. Перед покупкой игра переспрашивает.'],
   ['обновление 2.25','Новый вид интерфейса','Шрифт в стиле Blitz (работает без интернета), новые монеты золота и серебра, значок премиума и звёзды опыта.'],
