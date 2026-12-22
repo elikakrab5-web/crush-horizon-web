@@ -135,8 +135,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:#9fb4c4;color:var(--in
 .kb .sw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
 .cn{position:relative;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.08);display:grid;place-items:center;font:700 9px Montserrat,sans-serif}
 .cn .i{width:15px;height:15px}.cn i{position:absolute;right:-3px;bottom:-4px;font:700 8.5px Montserrat,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
-/* пустой слот — маленький крестик ровно по центру */
-.cn.emp::before,.cn.emp::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:1.6px;margin:-.8px 0 0 -4.5px;border-radius:1px;background:rgba(255,255,255,.55);transform:rotate(45deg)}.cn.emp::after{transform:rotate(-45deg)}
+/* пустой слот — везде одинаковый: сплошная заливка и маленький крестик ровно по центру */
+.emp{--x:9px;--xw:1.8px;position:relative}
+.emp::before,.emp::after{content:'';position:absolute;left:50%;top:50%;width:var(--x);height:var(--xw);margin:calc(var(--xw)/-2) 0 0 calc(var(--x)/-2);border-radius:1px;background:#c3c9cf;transform:rotate(45deg)}.emp::after{transform:rotate(-45deg)}
+.cn.emp,.cmTab .csMini.emp,.csSlot.emp,#cons .cnB.emp{background:#3b4148;box-shadow:none}
+.cmTab .csMini.emp{border-radius:2px 5px 2px 5px}.csSlot.emp{--x:18px;--xw:2.6px}#cons .cnB.emp{--x:13px;--xw:2.2px}
+.csSlot.emp.pk{box-shadow:0 0 0 2px #fff}
+.bkPop.csPop.noar::before{display:none}
 .cn.on{background:rgba(166,240,74,.3);box-shadow:inset 0 0 0 1px var(--acc)}
 .sh-ap{color:#ffd23f}.sh-apcr{color:#7fd3ff}.sh-he{color:#ff8a5b}
 .eqs{width:22px;height:22px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35);display:grid;place-items:center;color:rgba(255,255,255,.35)}.eqs .i{width:14px;height:14px}.eqs.on{border:1.5px solid var(--acc);color:var(--acc)}
@@ -495,7 +500,6 @@ body.cmOn #hangarUI>:not(#hPanel){visibility:hidden}
 .csSlot{width:58px;height:58px;padding:5px;border:0;border-radius:2px 8px 2px 8px;background:rgba(28,31,36,.85);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .csSlot svg{width:48px;height:48px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .csSlot.on{box-shadow:inset 0 0 0 2px #ffb347,0 0 10px rgba(255,179,71,.18)}
-.csSlot .pl{font:300 26px/1 Montserrat,sans-serif;font-style:normal;color:rgba(255,255,255,.3)}
 .csItems{display:flex;gap:7px;padding:7px;border-radius:2px 8px 2px 8px;background:rgba(28,31,36,.85)}
 .csCard{position:relative;width:62px;height:76px;padding:0;border:0;border-radius:2px 8px 2px 8px;background:#454b53;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;cursor:pointer;overflow:visible}
 .csCard .ic{display:block;width:44px;height:44px;margin-top:8px}.csCard .ic svg{width:44px;height:44px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
@@ -513,14 +517,14 @@ body.cmOn #hangarUI>:not(#hPanel){visibility:hidden}
 .csAuto.on .sw{background:#5fc63c;box-shadow:inset 0 0 0 2px #5fc63c,0 2px 6px rgba(0,0,0,.3)}.csAuto.on .sw i{left:22px;background:#fff}
 
 
-.cmTab .csMini{display:block;width:20px;height:20px}.cmTab .csMini svg{width:20px;height:20px;display:block}.cmTab .csMini.e{border-radius:2px 5px 2px 5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.cmTab .csMini{display:block;width:20px;height:20px}.cmTab .csMini svg{width:20px;height:20px;display:block}
 .cn.cs svg{width:18px;height:18px;display:block}
 /* кнопки снаряжения в бою */
 #cons .cnB{position:relative;width:44px;height:44px;min-width:44px;min-height:44px;padding:3px!important;border:0;border-radius:2px 8px 2px 8px;background:rgba(28,31,36,.78);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
 #cons .cnB .ic,#cons .cnB .ic svg{display:block;width:38px;height:38px}
 #cons .cnB em{position:absolute;left:3px;top:1px;font:800 9px Montserrat,sans-serif;font-style:normal;color:rgba(255,255,255,.75)}
 #cons .cnB.cd .ic{opacity:.35;filter:grayscale(1)}#cons .cnB .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 15px Montserrat,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 3px #000}
-#cons .cnB.empty{opacity:.35}#cons .cnB:disabled{cursor:default}
+#cons .cnB:disabled{cursor:default}
 .csSlot img.csI{width:52px;height:52px;display:block}.csCard .ic img.csI{width:48px;height:48px;display:block;margin-top:-2px}#cons .cnB .ic img.csI{width:38px;height:38px;display:block}.cmTab .csMini img.csI{width:22px;height:22px;display:block}.cn.cs img.csI{width:20px;height:20px;display:block}
 .cmTab .tb .csMini{flex:none;width:22px;height:22px;margin:0 3px}.cmTab .tb .csMini img.csI{width:22px;height:22px}.cmTab .tb .csMini:first-child{margin-left:0}.cmTab .tb .csMini:last-child{margin-right:0}
 .cmTab .tb{display:flex;aspect-ratio:auto;height:22px;flex:none;min-width:auto;place-items:normal}
@@ -5487,7 +5491,7 @@ function tourState(){const id=weekId();if(PROF.tour.id!==id)PROF.tour={id,pts:0,
 const CLANS=[{tag:'СТАЛЬ',name:'Стальной кулак',n:48,rate:1840},{tag:'БАРС',name:'Снежные барсы',n:37,rate:1712},{tag:'ГРОМ',name:'Гром и молния',n:42,rate:1655},{tag:'Т-62',name:'Клуб Т-62',n:21,rate:1490},{tag:'ЩУКА',name:'Щучий нос',n:29,rate:1433}];
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
-  ['обновление 2.31','Снаряжение и амуниция: удобнее','Внизу полоса с кнопкой «Купить», «Заменить» или «Снять», а описание появляется маленьким окошком под карточкой. В ангаре комплектация обновляется сразу, пустые слоты отмечены крестиком. Снаряды в ангаре и в бою теперь с теми же 3D-моделями, что и на экране «Боекомплект».'],
+  ['обновление 2.31','Снаряжение и амуниция: удобнее','Внизу полоса с кнопкой «Купить», «Заменить» или «Снять», а описание появляется маленьким окошком под карточкой. В списке только то, чего ещё нет в слотах, а пустые слоты везде отмечены крестиком — в ангаре, на вкладках и в бою. Комплектация в ангаре обновляется сразу. Снаряды в ангаре и в бою теперь с теми же 3D-моделями, что и на экране «Боекомплект».'],
   ['обновление 2.30','Боекомплект: у каждого танка свои снаряды','Новый экран «Боекомплект» с ползунками. У Т-62А и Grille 15 — подкалиберные, кумулятивные и фугасные, у E 100, ИСУ-152 и Sheridan — бронебойные, кумулятивные и фугасные, у FV215b (183) — HESH. Кумулятивные не теряют пробитие с дистанцией, но слабеют на экранах и гусеницах. Обычные снаряды теперь бесплатные, серебро нужно только на особые. Нажми на снаряд — игра расскажет, зачем он.'],
   ['обновление 2.29','Амуниция по нациям','Три слота амуниции на машину: топливо, защитный набор и доппайки, свои у каждой нации — кола у США, шоколад у Германии, сгущёнка у СССР, чай у Великобритании, круассан у Франции. Амуниция включается сама и действует весь бой. За старые «Адреналин» и «Калиброванные снаряды» серебро вернулось на счёт.'],
   ['обновление 2.28','Снаряжение как в Blitz','Новый экран «Снаряжение»: три слота у каждой машины и шесть видов снаряжения — ремкомплект, аптечка, автоматический огнетушитель, большой ремкомплект, регулятор оборотов и защитный комплект. В бою снаряжение применяется сколько угодно раз с перезарядкой, после боя использованное пополняется автоматически.'],
@@ -6374,8 +6378,8 @@ function cmTabs(act){act=act||'camo';
   for(const [k,label] of KIT){let body='';
     try{if(k==='crew')body=`<span class="ci">${ico('crew')}</span>`+(crewLv(id)?'<em class="bd ok">✓</em>':'<em class="bd wr">!</em>');
       else if(k==='camo')body=`<img class="sw" src="${cmSwatch(cmSlot(id,'sum'))}" alt="">`+(cmFreshAny()?'<em class="bd nwb">!</em>':'');
-      else if(k==='cons')body=consSlots(id).map(c=>c?`<span class="csMini">${CONS_SVG[c]}</span>`:'<span class="csMini e"></span>').join('');
-      else if(k==='amu')body=amuSlots(id).map(c=>c?`<span class="csMini">${amuPic(c)}</span>`:'<span class="csMini e"></span>').join('');
+      else if(k==='cons')body=consSlots(id).map(c=>c?`<span class="csMini">${CONS_SVG[c]}</span>`:'<span class="csMini emp"></span>').join('');
+      else if(k==='amu')body=amuSlots(id).map(c=>c?`<span class="csMini">${amuPic(c)}</span>`:'<span class="csMini emp"></span>').join('');
       else if(k==='ammo'){const am=ammoOf(id);body=['ap','apcr','he'].map(s=>`<span class="csMini sh">${bkPic(id,s)}<em>${am[s]}</em></span>`).join('')}
       else if(k==='upg'){const tr=TREES[id]||[];body=`<span class="ci">${ico('upg')}</span><em class="bd n">${tr.filter(n=>!n.stock&&PROF.inst.includes(n.id)).length}/${tr.filter(n=>!n.stock).length}</em>`}
       else body=`<span class="ci">${ico(k)}</span>`}catch(_){}
@@ -6673,7 +6677,7 @@ function csSwap(b,k,c){const sl=consSlots(PROF.tank),old=sl[k]&&consDef(sl[k]);i
   if(n>0){PROF.cons[c.id]=n-1;PROF.cons[old.id]=(PROF.cons[old.id]||0)+1;sl[k]=c.id;saveProf();csDone(b);return}
   const d=c.price-old.price;
   if(d>0&&PROF.silver<d){toast('Не хватает серебра на доплату');return}
-  ugAsk(b,d>0?`Заменить «${old.name}» на «${c.name}»? Доплата ${fmt(d)}<i class="cmc s"></i>`:`Заменить «${old.name}» на «${c.name}»? Вернём ${fmt(-d)}<i class="cmc s"></i>`,'Заменить',d>0?'buy':'put',()=>{
+  ugAsk(b,d>0?`Поменять «${old.name}» на «${c.name}»? Доплата ${fmt(d)}<i class="cmc s"></i>`:`Поменять «${old.name}» на «${c.name}»? Вернём ${fmt(-d)}<i class="cmc s"></i>`,'Поменять',d>0?'buy':'put',()=>{
     if(d>0&&PROF.silver<d)return;PROF.silver-=d;sl[k]=c.id;saveProf();csDone(b)})}
 function csPutAt(b,k,c){const sl=consSlots(PROF.tank),n=PROF.cons[c.id]||0;
   if(n>0){PROF.cons[c.id]=n-1;sl[k]=c.id;saveProf();csDone(b);return}
@@ -6681,8 +6685,8 @@ function csPutAt(b,k,c){const sl=consSlots(PROF.tank),n=PROF.cons[c.id]||0;
   ugAsk(b,`Купить «${c.name}» за ${fmt(c.price)}<i class="cmc s"></i>?`,'Купить','buy',()=>{if(PROF.silver<c.price)return;PROF.silver-=c.price;sl[k]=c.id;saveProf();csDone(b)})}
 // окошко «что это и зачем» (общее для снаряжения и амуниции): маленькое, под карточкой, со стрелочкой на неё; кнопка действия — в нижней полосе
 function itemPop(c,o){
-  const p=H_('div','bkPop csPop'),tx=H_('div','tx',`<h5>${c.name} <small>· ${o.sub}</small></h5><p>${c.about||c.desc}</p><div class="bkCh">${o.chips.map(([a,v])=>`<span><small>${a}</small>${v}</span>`).join('')}</div>`);
-  if(p.style&&p.style.setProperty)p.style.setProperty('--ax',o.ax+'px');
+  const p=H_('div','bkPop csPop'+(o.ax===null?' noar':'')),tx=H_('div','tx',`<h5>${c.name} <small>· ${o.sub}</small></h5><p>${c.about||c.desc}</p><div class="bkCh">${o.chips.map(([a,v])=>`<span><small>${a}</small>${v}</span>`).join('')}</div>`);
+  if(p.style&&p.style.setProperty)p.style.setProperty('--ax',(o.ax||0)+'px');
   p.appendChild(tx);p.addEventListener('click',o.close);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(!p.getBoundingClientRect||!p.isConnected)return;const v=p.getBoundingClientRect().bottom-(innerHeight-5);if(v>0)p.style.marginTop=-Math.ceil(v)+'px'}); // маленький экран — приподнять, чтобы влезло
   return p}
@@ -6691,23 +6695,20 @@ function csFit(b,main){if(typeof requestAnimationFrame!=='function')return;const
   main.style.top=Math.round(t.getBoundingClientRect().bottom-b.getBoundingClientRect().top)+'px'}
 function csSide(b,c){const sl=consSlots(PROF.tank),k=sl.indexOf(c.id),n=PROF.cons[c.id]||0;
   const ks=CS_SLOT,slotC=ks!==null&&sl[ks]?consDef(sl[ks]):null;let btn;
-  if(ks!==null&&k===ks)btn=H_('button','cmB red csBtn','Снять');                       // выбран слот с этим снаряжением
-  else if(ks!==null&&slotC&&k>=0)btn=H_('button','cmB put csBtn',`Поменять со слотом №${ks+1}`);
-  else if(ks!==null&&slotC){const d=c.price-slotC.price;
-    btn=H_('button','cmB '+(n>0?'put':'buy')+' csBtn',n>0?`Заменить в слоте №${ks+1}`:d>0?`Заменить +${fmt(d)}<i class="cmc s"></i>`:d<0?`Заменить, вернём ${fmt(-d)}<i class="cmc s"></i>`:`Заменить в слоте №${ks+1}`)}
-  else if(ks!==null&&!slotC&&k<0)btn=H_('button','cmB '+(n>0?'put':'buy')+' csBtn',n>0?`Поставить в слот №${ks+1}`:`Купить ${fmt(c.price)}<i class="cmc s"></i>`);
-  else if(ks!==null&&k>=0)btn=H_('button','cmB put csBtn',`Переставить в слот №${ks+1}`);   // слот пуст, вещь стоит в другом
-  else if(k>=0)btn=H_('button','cmB red csBtn','Снять');
-  else if(sl.indexOf(null)<0){btn=H_('button','cmB csBtn off','Выбери слот')}
-  else btn=H_('button','cmB '+(n>0?'put':'buy')+' csBtn',n>0?'Поставить':`Купить ${fmt(c.price)}<i class="cmc s"></i>`);
+  // на кнопке одно слово: цена и доплата видны на карточке и в подтверждении
+  const B=(cl,t)=>H_('button','cmB '+cl+' csBtn',t);
+  if(k>=0&&(ks===null||k===ks))btn=B('red','Снять');
+  else if(ks!==null&&(slotC||k>=0))btn=B(k>=0||n>0||c.price<=slotC.price?'put':'buy','Поменять');
+  else if(ks===null&&sl.indexOf(null)<0)btn=B('off','Выбери слот');
+  else btn=n>0?B('put','Поставить'):B('buy','Купить');
   btn.addEventListener('click',()=>{
     if(ks!==null&&k===ks){csTake(b,c);return}
     if(ks!==null&&!slotC&&k>=0){sl[k]=null;sl[ks]=c.id;saveProf();csDone(b);return}
     if(ks!==null){if(slotC)csSwap(b,ks,c);else csPutAt(b,ks,c);return}
     if(k>=0){csTake(b,c);return}
     if(sl.indexOf(null)>=0)csPut(b,c);else toast('Нажми на слот, который хочешь заменить, а потом на новое снаряжение')});
-  const L=CONS,i=L.findIndex(x=>x.id===c.id);
-  return {btn,pop:itemPop(c,{sub:c.kind||'',chips:[...(c.dur?[['Длится',c.dur+' с']]:[]),['Перезарядка',c.cd+' с']],ax:(i-(L.length-1)/2)*69,close:()=>csDone(b)})}}
+  const L=CONS.filter(x=>!sl.includes(x.id)),i=L.findIndex(x=>x.id===c.id);     // вещь из слота: карточки в списке нет — окошко без стрелочки
+  return {btn,pop:itemPop(c,{sub:c.kind||'',chips:[...(c.dur?[['Длится',c.dur+' с']]:[]),['Перезарядка',c.cd+' с']],ax:i<0?null:(i-(L.length-1)/2)*69,close:()=>csDone(b)})}}
 function drawConsPanel(b){
   const id=PROF.tank,M=MODELS[id],sl=consSlots(id);b.textContent='';
   document.body.classList.add('cmOn');
@@ -6722,14 +6723,14 @@ function drawConsPanel(b){
   top.appendChild(H_('p','csHint',CS_SLOT!==null?`Выбран слот №${CS_SLOT+1} — нажми на снаряжение ниже, чтобы поставить его сюда`:'Нажми на снаряжение или слот — появится, что это и зачем'));
   // три слота
   const slots=H_('div','csSlots');top.appendChild(slots);
-  sl.forEach((cid,i)=>{const c=cid&&consDef(cid);const s=H_('button','csSlot'+(c?' on':'')+(CS_SLOT===i?' pk':''),c?CONS_SVG[c.id]:'<i class="pl">+</i>');
+  sl.forEach((cid,i)=>{const c=cid&&consDef(cid);const s=H_('button','csSlot'+(c?' on':' emp')+(CS_SLOT===i?' pk':''),c?CONS_SVG[c.id]:'');
     s.setAttribute('aria-label',c?c.name:'Пустой слот');
     s.addEventListener('click',()=>{if(CS_SLOT===i){CS_SLOT=null;CS_INFO=null}else{CS_SLOT=i;CS_INFO=c?c.id:null}drawConsPanel(b)});
     slots.appendChild(s)});
   // все предметы
   const row=H_('div','csItems'),wrap=H_('div','csWrap');wrap.appendChild(row);top.appendChild(wrap);
-  for(const c of CONS){const on=sl.includes(c.id),n=PROF.cons[c.id]||0;
-    const card=H_('button','csCard'+(on?' on':''),`${n>0?`<em class="n">×${n}</em>`:''}<i class="inf">i</i><span class="ic">${CONS_SVG[c.id]}</span><small>${fmt(c.price)}<i class="cmc s"></i></small>${on?'<b class="ok">✓</b>':''}`);
+  for(const c of CONS.filter(x=>!sl.includes(x.id))){const n=PROF.cons[c.id]||0;
+    const card=H_('button','csCard',`${n>0?`<em class="n">×${n}</em>`:''}<i class="inf">i</i><span class="ic">${CONS_SVG[c.id]}</span><small>${fmt(c.price)}<i class="cmc s"></i></small>`);
     card.setAttribute('aria-label',c.name);
     card.addEventListener('click',()=>{if(CS_INFO===c.id&&CS_SLOT===null)CS_INFO=null;else CS_INFO=c.id;drawConsPanel(b)});
     row.appendChild(card)}
@@ -6763,7 +6764,7 @@ function useCons(cid,silent){
 let consShown='';
 function drawCons(){const box=$('cons');if(!box)return;box.textContent='';const sl=consSlots(PROF.tank),sig=[];
   sl.forEach((cid,i)=>{const c=cid&&consDef(cid),cd=c?Math.ceil(consCD(cid)):0;sig.push(cid+':'+cd);
-    const b=H_('button','cnB'+(c?'':' empty')+(cd>0?' cd':''),c?`<span class="ic">${CONS_SVG[c.id]}</span>${cd>0?`<i class="t">${cd}</i>`:''}<em>${i+1}</em>`:`<em>${i+1}</em>`);
+    const b=H_('button','cnB'+(c?'':' empty emp')+(cd>0?' cd':''),c?`<span class="ic">${CONS_SVG[c.id]}</span>${cd>0?`<i class="t">${cd}</i>`:''}<em>${i+1}</em>`:`<em>${i+1}</em>`);
     b.title=c?c.name+' ('+(i+1)+')':'Пустой слот';b.disabled=!c||cd>0||!!c.auto;
     if(c)b.addEventListener('pointerdown',e=>{e.preventDefault();useCons(c.id)});box.appendChild(b)});
   consShown=sig.join(',')}
@@ -6827,7 +6828,7 @@ function amSwap(b,k,c){const sl=amuSlots(PROF.tank),old=sl[k]&&amuDef(sl[k]);if(
   if(n>0){PROF.amu[c.id]=n-1;PROF.amu[old.id]=(PROF.amu[old.id]||0)+1;sl[k]=c.id;saveProf();amDone(b);return}
   const d=c.price-old.price;
   if(d>0&&PROF.silver<d){toast('Не хватает серебра на доплату');return}
-  ugAsk(b,d>0?`Заменить «${old.name}» на «${c.name}»? Доплата ${fmt(d)}<i class="cmc s"></i>`:`Заменить «${old.name}» на «${c.name}»? Вернём ${fmt(-d)}<i class="cmc s"></i>`,'Заменить',d>0?'buy':'put',()=>{
+  ugAsk(b,d>0?`Поменять «${old.name}» на «${c.name}»? Доплата ${fmt(d)}<i class="cmc s"></i>`:`Поменять «${old.name}» на «${c.name}»? Вернём ${fmt(-d)}<i class="cmc s"></i>`,'Поменять',d>0?'buy':'put',()=>{
     if(d>0&&PROF.silver<d)return;PROF.silver-=d;sl[k]=c.id;saveProf();amDone(b)})}
 function amPutAt(b,k,c){const sl=amuSlots(PROF.tank),n=PROF.amu[c.id]||0;
   if(n>0){PROF.amu[c.id]=n-1;sl[k]=c.id;saveProf();amDone(b);return}
@@ -6835,23 +6836,20 @@ function amPutAt(b,k,c){const sl=amuSlots(PROF.tank),n=PROF.amu[c.id]||0;
   ugAsk(b,`Купить «${c.name}» за ${fmt(c.price)}<i class="cmc s"></i>?`,'Купить','buy',()=>{if(PROF.silver<c.price)return;PROF.silver-=c.price;sl[k]=c.id;saveProf();amDone(b)})}
 function amSide(b,c){const sl=amuSlots(PROF.tank),k=sl.indexOf(c.id),n=PROF.amu[c.id]||0;
   const ks=AM_SLOT,slotC=ks!==null&&sl[ks]?amuDef(sl[ks]):null;let btn;
-  if(ks!==null&&k===ks)btn=H_('button','cmB red csBtn','Снять');                       // выбран слот с этим снаряжением
-  else if(ks!==null&&slotC&&k>=0)btn=H_('button','cmB put csBtn',`Поменять со слотом №${ks+1}`);
-  else if(ks!==null&&slotC){const d=c.price-slotC.price;
-    btn=H_('button','cmB '+(n>0?'put':'buy')+' csBtn',n>0?`Заменить в слоте №${ks+1}`:d>0?`Заменить +${fmt(d)}<i class="cmc s"></i>`:d<0?`Заменить, вернём ${fmt(-d)}<i class="cmc s"></i>`:`Заменить в слоте №${ks+1}`)}
-  else if(ks!==null&&!slotC&&k<0)btn=H_('button','cmB '+(n>0?'put':'buy')+' csBtn',n>0?`Поставить в слот №${ks+1}`:`Купить ${fmt(c.price)}<i class="cmc s"></i>`);
-  else if(ks!==null&&k>=0)btn=H_('button','cmB put csBtn',`Переставить в слот №${ks+1}`);   // слот пуст, вещь стоит в другом
-  else if(k>=0)btn=H_('button','cmB red csBtn','Снять');
-  else if(sl.indexOf(null)<0){btn=H_('button','cmB csBtn off','Выбери слот')}
-  else btn=H_('button','cmB '+(n>0?'put':'buy')+' csBtn',n>0?'Поставить':`Купить ${fmt(c.price)}<i class="cmc s"></i>`);
+  // на кнопке одно слово: цена и доплата видны на карточке и в подтверждении
+  const B=(cl,t)=>H_('button','cmB '+cl+' csBtn',t);
+  if(k>=0&&(ks===null||k===ks))btn=B('red','Снять');
+  else if(ks!==null&&(slotC||k>=0))btn=B(k>=0||n>0||c.price<=slotC.price?'put':'buy','Поменять');
+  else if(ks===null&&sl.indexOf(null)<0)btn=B('off','Выбери слот');
+  else btn=n>0?B('put','Поставить'):B('buy','Купить');
   btn.addEventListener('click',()=>{
     if(ks!==null&&k===ks){amTake(b,c);return}
     if(ks!==null&&!slotC&&k>=0){sl[k]=null;sl[ks]=c.id;saveProf();amDone(b);return}
     if(ks!==null){if(slotC)amSwap(b,ks,c);else amPutAt(b,ks,c);return}
     if(k>=0){amTake(b,c);return}
     if(sl.indexOf(null)>=0)amPut(b,c);else toast('Нажми на слот, который хочешь заменить, а потом на новую амуницию')});
-  const L=amuFor(PROF.tank),i=L.findIndex(x=>x.id===c.id);
-  return {btn,pop:itemPop(c,{sub:(c.kind||'')+(c.nat?' · только для '+AMU_NATN[c.nat]:''),chips:[['Действие',c.desc]],ax:(i-(L.length-1)/2)*69,close:()=>amDone(b)})}}
+  const L=amuFor(PROF.tank).filter(x=>!sl.includes(x.id)),i=L.findIndex(x=>x.id===c.id);     // вещь из слота: карточки в списке нет — окошко без стрелочки
+  return {btn,pop:itemPop(c,{sub:(c.kind||'')+(c.nat?' · только для '+AMU_NATN[c.nat]:''),chips:[['Действие',c.desc]],ax:i<0?null:(i-(L.length-1)/2)*69,close:()=>amDone(b)})}}
 function drawAmuPanel(b){
   const id=PROF.tank,M=MODELS[id],sl=amuSlots(id);b.textContent='';
   document.body.classList.add('cmOn');
@@ -6866,14 +6864,14 @@ function drawAmuPanel(b){
   top.appendChild(H_('p','csHint',AM_SLOT!==null?`Выбран слот №${AM_SLOT+1} — нажми на амуницию ниже, чтобы поставить её сюда`:'Нажми на амуницию или слот — появится, что это и зачем'));
   // три слота
   const slots=H_('div','csSlots');top.appendChild(slots);
-  sl.forEach((cid,i)=>{const c=cid&&amuDef(cid);const s=H_('button','csSlot'+(c?' on':'')+(AM_SLOT===i?' pk':''),c?amuPic(c.id):'<i class="pl">+</i>');
+  sl.forEach((cid,i)=>{const c=cid&&amuDef(cid);const s=H_('button','csSlot'+(c?' on':' emp')+(AM_SLOT===i?' pk':''),c?amuPic(c.id):'');
     s.setAttribute('aria-label',c?c.name:'Пустой слот');
     s.addEventListener('click',()=>{if(AM_SLOT===i){AM_SLOT=null;AM_INFO=null}else{AM_SLOT=i;AM_INFO=c?c.id:null}drawAmuPanel(b)});
     slots.appendChild(s)});
   // все предметы
   const row=H_('div','csItems'),wrap=H_('div','csWrap');wrap.appendChild(row);top.appendChild(wrap);
-  for(const c of amuFor(PROF.tank)){const on=sl.includes(c.id),n=PROF.amu[c.id]||0;
-    const card=H_('button','csCard'+(on?' on':''),`${n>0?`<em class="n">×${n}</em>`:''}<i class="inf">i</i><span class="ic">${amuPic(c.id)}</span><small>${fmt(c.price)}<i class="cmc s"></i></small>${on?'<b class="ok">✓</b>':''}`);
+  for(const c of amuFor(PROF.tank).filter(x=>!sl.includes(x.id))){const n=PROF.amu[c.id]||0;
+    const card=H_('button','csCard',`${n>0?`<em class="n">×${n}</em>`:''}<i class="inf">i</i><span class="ic">${amuPic(c.id)}</span><small>${fmt(c.price)}<i class="cmc s"></i></small>`);
     card.setAttribute('aria-label',c.name);
     card.addEventListener('click',()=>{if(AM_INFO===c.id&&AM_SLOT===null)AM_INFO=null;else AM_INFO=c.id;drawAmuPanel(b)});
     row.appendChild(card)}
