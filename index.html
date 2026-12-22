@@ -658,6 +658,43 @@ body #ammo button.on{background:rgba(60,48,28,.85);box-shadow:inset 0 0 0 2px #f
 .crewxp i,.cxps{background:var(--starC) center/contain no-repeat!important;clip-path:none!important;display:inline-block;width:13px;height:13px}
 .r.xp i,.r.fxp i{width:16px!important;height:16px!important}.xps{width:13px;height:13px}
 #hPanel.cm .fsCur .r.xp i,#hPanel.cm .fsCur .r.fxp i{width:14px!important;height:14px!important}
+/* ===== редактор карт ===== */
+body>#hToast{position:fixed;z-index:95;color:#fff;background:rgba(20,24,30,.94);font-family:Montserrat,sans-serif}
+#me{position:fixed;inset:0;z-index:70;font-family:Montserrat,sans-serif;color:#fff;pointer-events:none;--sb:calc(60px + var(--sl))}#me[hidden]{display:none}
+#me>*{pointer-events:auto}#meZone{position:absolute;inset:0;touch-action:none}
+#me button{font-family:inherit;color:#fff;min-height:0;min-width:0;border:0;border-radius:0;background:none;padding:0;touch-action:manipulation}#me svg{fill:currentColor;flex:none}
+.meTop{position:absolute;left:0;right:0;top:0;height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--sr) 0 var(--sl);display:flex;align-items:center;gap:6px;background:rgba(26,30,36,.92)}
+.meBk{width:46px;height:44px;display:grid;place-items:center;flex:none}.meBk svg{width:24px;height:24px}
+.meNm{flex:0 1 auto;min-width:70px!important;max-width:170px;height:40px;text-align:left}.meNm b{display:block;font:700 13px/1.2 Montserrat,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meNm small{display:block;font-size:10px;color:#aab4bf;white-space:nowrap}
+.meG{margin-left:auto;display:flex;height:44px}.meT{width:54px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.meT svg{width:19px;height:19px}.meT span{font:600 9px/1 Montserrat,sans-serif;white-space:nowrap}
+#me .meT.on{color:#ffb347;box-shadow:inset 0 -3px 0 #ffb347}#me .meT:disabled{opacity:.35}
+#me .mePl{height:34px;padding:0 16px;margin:0 8px 0 4px;background:linear-gradient(180deg,#ffc061,#ff9a2b);color:#1f1405;font:700 14px Montserrat,sans-serif;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));flex:none}
+.meL{position:absolute;left:0;top:calc(44px + env(safe-area-inset-top,0px));bottom:0;width:var(--sb);padding-left:var(--sl);box-sizing:border-box;background:rgba(33,38,45,.9);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.meL button{flex:1 0 44px;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.meL svg{width:22px;height:22px}.meL span{font:600 9.5px/1 Montserrat,sans-serif}
+#me .meL .on{color:#ffb347;background:linear-gradient(90deg,rgba(255,179,71,.24),transparent);box-shadow:inset 3px 0 0 #ffb347}
+.meB{position:absolute;left:var(--sb);right:0;bottom:0;padding:6px max(8px,var(--sr)) max(6px,env(safe-area-inset-bottom)) 8px;background:rgba(26,30,36,.92);min-height:30px;display:flex;align-items:center}
+.meTip{margin:0;font-size:12px;line-height:1.35;color:#d5dbe1}
+.mePal{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%}.mePal button{flex:none;width:74px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;background:rgba(255,255,255,.07)!important;border-radius:2px 8px 2px 8px!important;padding-bottom:5px!important}
+.mePal img{width:66px;height:43px;object-fit:contain}.mePal span{font:600 9.5px/1 Montserrat,sans-serif;white-space:nowrap}#me .mePal .on{box-shadow:inset 0 0 0 2px #ffb347;color:#ffb347}
+.meRow{display:flex;align-items:center;gap:14px;width:100%;overflow-x:auto;scrollbar-width:none}.meSeg{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}.meRow>.meTip{flex:1 1 200px;min-width:180px}.meRow>.meSeg:has(+.meTip){flex:none}.mePs{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 0;min-width:0}
+.meSeg button{flex:none;height:36px;padding:0 11px!important;display:flex;align-items:center;gap:6px;font:600 12px Montserrat,sans-serif;background:rgba(255,255,255,.09)!important;border-radius:2px 8px 2px 8px!important}#me .meSeg .on{background:#ffb347!important;color:#1f1405}
+.meSeg i,.meCl i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);display:block}
+.meSl{flex:1 0 118px;max-width:200px;display:flex;flex-direction:column;gap:3px}.meSl span{font:600 10.5px/1 Montserrat,sans-serif;color:#c3c9cf}.meSl b{color:#fff}.meSl input{width:100%;height:20px;margin:0;accent-color:#ffb347}
+.meP{gap:10px}.mePn{font:700 13px Montserrat,sans-serif;flex:none}.meSt{flex:none;text-align:center}.meSt>span{display:block;font:600 9.5px/1 Montserrat,sans-serif;color:#c3c9cf;margin-bottom:4px}.meSt div{display:flex;align-items:center;background:rgba(255,255,255,.09);border-radius:2px 8px 2px 8px}
+.meSt button{width:30px;height:34px;font:700 20px/1 Montserrat,sans-serif;touch-action:none!important}.meSt b{min-width:42px;font:700 12px Montserrat,sans-serif;white-space:nowrap}
+.meCl{display:grid;grid-template-columns:repeat(4,24px);gap:0;flex:none}.meCl button{width:24px;height:23px;display:grid;place-items:center}#me .meCl .on i{box-shadow:0 0 0 2px #ffb347}
+.meAct{display:flex;gap:2px;margin-left:auto;flex:none}.meAct button{width:54px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.meAct svg{width:19px;height:19px}.meAct span{font:600 9px/1 Montserrat,sans-serif}#me .meAct .red{color:#ff6b5a}
+.meOrb{position:absolute;right:max(10px,var(--sr));bottom:104px;width:74px;height:74px;border-radius:50%;background:rgba(26,30,36,.72);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;color:#ffb347}.meOrb svg{width:38px;height:38px;fill:none!important}.meOrb span{font:600 9px/1 Montserrat,sans-serif;color:#fff}
+.meSh{position:fixed;inset:0;z-index:90;background:rgba(8,10,13,.7);display:grid;place-items:center;padding:12px;font-family:Montserrat,sans-serif;color:#fff;pointer-events:auto}
+.meShI{width:min(520px,100%);max-height:calc(100vh - 24px);overflow-y:auto;box-sizing:border-box;padding:14px 18px 16px;background:#22272e;border-radius:2px 12px 2px 12px}.meShI h3{margin:0 0 8px;font:700 17px Montserrat,sans-serif}.meShI p{margin:0 0 10px;font-size:13px;line-height:1.45;color:#d5dbe1}.meShI ul{margin:0 0 8px;padding:0;list-style:none}.meShI li{font-size:12.5px;line-height:1.4;margin-bottom:6px;color:#d5dbe1}.meShI li b{color:#ffb347}
+.meShI input,.meShI textarea{width:100%;box-sizing:border-box;font:16px Montserrat,sans-serif;padding:9px 10px;margin-bottom:12px;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:4px;resize:none}
+.meShB{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.meSh .meShB button,.meSh .meShM button,#me .meSh .meShB button{min-height:38px;padding:0 16px;font:700 13px Montserrat,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:2px 8px 2px 8px}.meSh .meShB .pri,#me .meSh .meShB .pri{background:linear-gradient(180deg,#ffc061,#ff9a2b);color:#1f1405}
+.meShM{display:grid;gap:7px;margin-bottom:12px}.meSh .meShM .red{color:#ff6b5a}
+.mpNew{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}.mpNew b{font:700 14px Montserrat,sans-serif;margin-right:4px}#hangarUI .mpNew button{width:auto;margin:0;min-height:34px;padding:0 13px;font:700 12px Montserrat,sans-serif;background:rgba(36,39,44,.85);color:#ffb347;box-shadow:inset 0 0 0 1.5px #ffb347;border-radius:2px 8px 2px 8px}#hangarUI .mpNew .sec{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.mpG{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:9px}.mpC{display:flex;gap:11px;padding:8px;background:rgba(255,255,255,.06);border-radius:2px 10px 2px 10px}.mpC.on{box-shadow:inset 0 0 0 2px #ffb347}.mpC canvas{width:96px;height:96px;flex:none}
+.mpR{min-width:0;flex:1;display:flex;flex-direction:column}.mpR>b{font:700 14px/1.25 Montserrat,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpR small{font-size:11px;color:#aab4bf}.mpA{display:flex;gap:6px;margin-top:auto}
+#hangarUI .mpA button{min-height:34px;padding:0 10px;font:700 11.5px Montserrat,sans-serif;background:rgba(255,255,255,.12);border-radius:2px 7px 2px 7px}#hangarUI .mpA .sel{background:none;color:#ffb347;padding:0 2px}#hangarUI .mpA .pri{background:linear-gradient(180deg,#ffc061,#ff9a2b);color:#1f1405}#hangarUI .mpA .ic{width:34px;padding:0;font-size:17px}
+@media (max-width:790px){.meT{width:46px}.meNm{max-width:110px}#me .mePl{padding:0 11px}}
 </style>
 </head>
 <body>
@@ -2061,7 +2098,7 @@ try{ // сетка рельефа: трава, на склонах — земл�
     if(sl>0.12){r+=0.12;gg-=0.08;b-=0.08}
     col[i*3]=r;col[i*3+1]=gg;col[i*3+2]=b;uv.setXY(i,x/90,z/90)}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
-  const tm=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:grass,vertexColors:true}));window.TERR=tm;tm.receiveShadow=true;tm.castShadow=false;tm.matrixAutoUpdate=false;scene.add(tm);
+  const tm=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:grass,vertexColors:true}));window.TERR=tm;TER.geo=geo;tm.receiveShadow=true;tm.castShadow=false;tm.matrixAutoUpdate=false;scene.add(tm);
 }catch(e){console.warn('рельеф',e)}
 
 /* ---- мишени и ящики ---- */
@@ -3499,7 +3536,7 @@ let DEFER=false;
 function ensureModel(id){if(!builtQ||MB[id].GEO||DEFER)return;for(const s of modelSteps(id,builtQ))s.fn()}
 
 /* ================= карта: деревня, блоки, каменные гряды ================= */
-const walls=[],STATIC_M=[];
+const walls=[],STATIC_M=[],MAP_M=[];let MAPC=null; // MAPC — своя карта из редактора (null — обычная «Бетонка»)
 // неподвижная карта склеивается в несколько мешей (по одному на материал): сотни вызовов отрисовки → единицы
 function mergeStatic(){
   if(!STATIC_M.length||!STATIC_M[0].geometry.attributes||!STATIC_M[0].geometry.attributes.position||!STATIC_M[0].geometry.index)return;
@@ -3510,7 +3547,7 @@ function mergeStatic(){
       for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);pos.set([v.x,v.y,v.z],(ov+i)*3);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],(ov+i)*3);uv[(ov+i)*2]=U.getX(i);uv[(ov+i)*2+1]=U.getY(i)}
       for(let i=0;i<I.length;i++)idx[oi+i]=I[i]+ov;ov+=P.count;oi+=I.length;scene.remove(m);g.dispose()}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();
-    const me=new THREE.Mesh(g,mat);me.castShadow=me.receiveShadow=true;scene.add(me)}
+    const me=new THREE.Mesh(g,mat);me.castShadow=me.receiveShadow=true;scene.add(me);MAP_M.push(me)}
   STATIC_M.length=0;
 }
 const texOf=(base,draw)=>canvasTex(128,128,(g)=>{g.fillStyle=base;g.fillRect(0,0,128,128);for(let i=0;i<1600;i++){const v=R()*40-20;g.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)/300})`;g.fillRect(R()*128,R()*128,2,2)}if(draw)draw(g)});
@@ -3558,7 +3595,8 @@ try{
  const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshLambertMaterial({color:0x51693a,flatShading:true}),blobs.length);
  const mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new V3(),ps=new V3(),col=new THREE.Color();
  blobs.forEach((b,i)=>{q.setFromEuler(new THREE.Euler(R()*3,R()*3,R()*3));sc.set(b[3],b[3]*(0.7+R()*0.3),b[3]);ps.set(b[0],b[1],b[2]);mtx.compose(ps,q,sc);im.setMatrixAt(i,mtx);col.setHSL(0.25+R()*0.05,0.35+R()*0.15,0.22+R()*0.08);im.setColorAt&&im.setColorAt(i,col)});
- im.castShadow=true;im.receiveShadow=true;scene.add(im)}catch(e){console.warn('кусты',e)}
+ im.castShadow=true;im.receiveShadow=true;scene.add(im);MAP_M.push(im)}catch(e){console.warn('кусты',e)}
+const STD_OBJ=[];try{for(const m of STATIC_M){const q=m.geometry.parameters;STD_OBJ.push({mat:m.material,x:m.position.x,y:m.position.y,z:m.position.z,w:q.width,h:q.height,d:q.depth})}}catch(_){} // для копии карты в редакторе
 mergeStatic();
 /* ================= команды ================= */
 const NAMES_A=['Сокол','Барс','Кедр','Ворон','Рысь','Тайга','Ястреб','Колос','Утёс'],NAMES_E=['Гром','Шторм','Вихрь','Медведь','Беркут','Сапсан','Буран','Клык','Таран','Гранит'];
@@ -3616,7 +3654,7 @@ function rollModels(){
 }
 const DIFF_SK=[0.5,1,1.6,3.2];
 // позиции по классам машин (карта симметрична по x; sg — сторона своей базы)
-function rolePosts(b){const sg=b.team===0?-1:1,r=()=>R()-0.5,ty=b.M.type;
+function rolePosts(b){if(MAPC)return mapPosts(b);const sg=b.team===0?-1:1,r=()=>R()-0.5,ty=b.M.type;
   if(ty==='td'){const z=R()<0.5?-1270:1240;return {posts:[{x:sg*1650,z:z*0.6},{x:sg*1690+r()*60,z:z+r()*80}],hold:70}}
   if(ty==='light'){return {posts:[{x:sg*1000,z:-1150},{x:sg*700+r()*60,z:-1400+r()*60},{x:sg*120,z:-1640}],hold:25}}
   if(ty==='medium'){const z=1330+R()*420;return {posts:[{x:sg*1050,z:1200},{x:sg*600,z},{x:sg*545,z:z+r()*40}],hold:35}}
@@ -3629,7 +3667,8 @@ function spawnAll(){
   en.forEach((t,i)=>{t.reset(1860-(i>=5?150:0)+(R()-0.5)*50,-760+(i%5)*380+(i>=5?190:0),Math.PI);t.frags=0});
   for(const b of bots)b.ai={think:0,target:null,lane:(R()-0.5)*1400,wp:null,scoot:0,stuck:0,unstuck:0,ready:0,err:new V3(),errT:0,skill:DIFF_SK[b.team===1?SET.diffE:SET.diffA]*(0.9+R()*0.2),diff:b.team===1?SET.diffE:SET.diffA,aimL:null,aimT:0,angle:b.M.yawLim?0:(R()<0.5?-1:1)*(0.45+R()*0.2),hold:0,ff:0,lastSeen:null};
   for(const b of bots){const rp=rolePosts(b);b.ai.posts=rp.posts;b.ai.pi=0;b.ai.hold=rp.hold*(0.8+R()*0.4);b.ai.kind='ap';b.k={vmax:1,acc:1,hull:1,trav:1,elev:1,reload:1,pen:0,ammo:1,fire:1,disp:1};if(b.ai.diff>=3&&b.team===1){b.k.reload=0.9;b.k.acc=1.08;b.k.trav=1.2;b.k.elev=1.2}}  // «невозможные» враги — опытный экипаж
-  camS.yawT=camS.yaw=0;camS.pitchT=camS.pitch=0.2;
+  if(MAPC)mapSpawn(order,en);
+  camS.yawT=camS.yaw=MAPC?player.st.yaw:0;camS.pitchT=camS.pitch=0.2;
 }
 function onTankDead(tk,why){
   if(tk._reported)return;tk._reported=true;
@@ -3979,7 +4018,7 @@ function botUpdate(e,dt){
   if(MODE.peace){ai.br='peace';
     if(!ai.wp||Math.hypot(ai.wp.x-s.x,ai.wp.z-s.z)<80)ai.wp={x:(R()-0.5)*3000,z:(R()-0.5)*3000};goal=ai.wp;
   }else if(ai.hurt&&tg){ai.br='hurt'; // подбит: пятится к своим, держа лоб к врагу
-    const homeX=e.team===0?-1800:1800;
+    const homeX=MAPC?MAPC.base[e.team][0]:e.team===0?-1800:1800;
     if(ai.diff>=1&&(ai.cover||(ai.cover=coverFrom(e,tg)))&&Math.hypot(ai.cover.x-s.x,ai.cover.z-s.z)>40)goal=ai.cover;
     else if(Math.abs(s.x-homeX)>500&&!wallBehind(e,70)){const df=steerTo(e,tg.st.x,tg.st.z);thr=-0.6;steer=clamp(df*1.5,-1,1)}
   }else if(e.platoon&&!player.dead&&(!tg||Math.hypot(player.st.x-s.x,player.st.z-s.z)>450)){ai.br='platoon'; // взвод держится рядом с командиром, стреляя на ходу
@@ -4005,7 +4044,7 @@ function botUpdate(e,dt){
     const arrived=Math.hypot(q.x-s.x,q.z-s.z)<=70||endD<60||(ai.atGoal&&ai.br==='post'); // доехали до точки или до ближайшего доступного места (вершина бывает слишком крутой)
     if(!arrived&&(ai.postT>45||(nv&&nv.unreach&&ai.postT>3))){ai.pi++;ai.postT=0}               // не доехал за 45 с — дальше
     else if(!arrived)goal=q;
-    else if(ai.pi===ai.posts.length-1&&ai.hold>0){ai.hold-=dt;const df=wrap(steerTo(e,e.team===0?2000:-2000,s.z*0.6)+ai.angle*0.6);steer=Math.abs(df)>0.08?clamp(df*1.4,-1,1):0}
+    else if(ai.pi===ai.posts.length-1&&ai.hold>0){ai.hold-=dt;const df=wrap((MAPC?steerTo(e,MAPC.base[1-e.team][0],MAPC.base[1-e.team][1]):steerTo(e,e.team===0?2000:-2000,s.z*0.6))+ai.angle*0.6);steer=Math.abs(df)>0.08?clamp(df*1.4,-1,1):0}
     else{ai.pi++;ai.postT=0}
   }else{ // никого не видно сам
     ai.noSee=(ai.noSee||0)+dt;
@@ -4019,6 +4058,7 @@ function botUpdate(e,dt){
       const dirX=e.team===0?1:-1;
       if(!ai.wp||Math.hypot(ai.wp.x-s.x,ai.wp.z-s.z)<120){
         const nx=clamp(s.x+dirX*(500+R()*400),-1900,1900);ai.wp={x:Math.abs(nx)>1700?(R()-0.5)*1200:nx,z:clamp(ai.lane+(R()-0.5)*500,-1900,1900)};
+        if(MAPC){const E=MAPC.base[1-e.team],k=0.35+R()*0.75;ai.wp={x:clamp(s.x+(E[0]-s.x)*k+(R()-0.5)*900,-2050,2050),z:clamp(s.z+(E[1]-s.z)*k+(R()-0.5)*900,-2050,2050)}}
       }
       goal=ai.wp}
   }
@@ -4162,8 +4202,9 @@ function fillBoard(){
 let buildQ=[],stepQ=[],stepN=0;
 function startLoading(){
   DEATH.t=-1;DEATH.killer=null;specIdx=0;
+  mapUse(BATTLE.map||PROF.map||'std');
   phase='loading';phaseT=0;$('board').hidden=false;$('board').className='loading';
-  $('bTitle').textContent=MODES[BATTLE.mode].n+' · полигон «Бетонка»';$('bNote').textContent='Загрузка танков…';
+  $('bTitle').textContent=MODES[BATTLE.mode].n+' · '+(MAPC?'карта «'+MAPC.name+'»':'полигон «Бетонка»');$('bNote').textContent='Загрузка танков…';
   $('bMode').textContent=MODES[BATTLE.mode].n.toLowerCase()+' · встречный';try{document.querySelector('#board h4.ta').textContent='Твоя команда';document.querySelector('#board h4.te').textContent='Противник'}catch(_){}
   try{const pm=baseOf(player.mid);$('bEmb').innerHTML=TANK_SIL[pm]?'<img src="'+TANK_SIL[pm]+'" alt="">':''}catch(_){}
   for(const t of [...shells])scene.remove(t.tr);shells.length=0;
@@ -4474,11 +4515,11 @@ function update(dt){
   for(const tk of tanks)for(const c of crates){
     if(!c.alive)continue;const p=c.m.position,dx=p.x-tk.st.x,dz=p.z-tk.st.z;if(Math.abs(dx)>60||Math.abs(dz)>60)continue;
     const lx=dx*Math.cos(tk.st.yaw)-dz*Math.sin(tk.st.yaw),lz=dx*Math.sin(tk.st.yaw)+dz*Math.cos(tk.st.yaw);
-    if(Math.abs(lx)<44&&Math.abs(lz)<25&&p.y<30&&Math.abs(tk.st.v)>3)breakCrate(c,tv.set(Math.cos(tk.st.yaw),0,-Math.sin(tk.st.yaw)).multiplyScalar(tk.st.v*0.0012),cam.position.distanceTo(p));
+    if(Math.abs(lx)<44&&Math.abs(lz)<25&&p.y-(tk.st.gy||0)<30&&Math.abs(tk.st.v)>3)breakCrate(c,tv.set(Math.cos(tk.st.yaw),0,-Math.sin(tk.st.yaw)).multiplyScalar(tk.st.v*0.0012),cam.position.distanceTo(p));
   }
   for(const c of crates){
-    if(!c.alive)continue;const p=c.m.position;if(p.y<=8.01)continue;
-    let floor=8;for(const o of crates)if(o!==c&&o.alive&&Math.abs(o.m.position.x-p.x)<14&&Math.abs(o.m.position.z-p.z)<14&&o.m.position.y<p.y-1)floor=Math.max(floor,o.m.position.y+16);
+    if(!c.alive)continue;const p=c.m.position,fl=c.fl===undefined?8:c.fl;if(p.y<=fl+0.01)continue;
+    let floor=fl;for(const o of crates)if(o!==c&&o.alive&&Math.abs(o.m.position.x-p.x)<14&&Math.abs(o.m.position.z-p.z)<14&&o.m.position.y<p.y-1)floor=Math.max(floor,o.m.position.y+16);
     if(p.y>floor+0.01){c.vy-=98*dt;p.y=Math.max(floor,p.y+c.vy*dt);if(p.y===floor)c.vy=0;setCrateBox(c)}
   }
   // --- засвет противников для своих (маркеры, миникарта) ---
@@ -4592,7 +4633,8 @@ function drawMini(){
   const s=W/(2*ARENA+240),o=W/2,X_=x=>o+x*s,Z_=z=>o+z*s;
   mx.fillStyle='rgba(58,64,44,.88)';mx.fillRect(0,0,W,W);
   mx.strokeStyle='rgba(255,255,255,.08)';mx.lineWidth=1;for(let k=-2000;k<=2000;k+=500){mx.beginPath();mx.moveTo(X_(k),0);mx.lineTo(X_(k),W);mx.moveTo(0,Z_(k));mx.lineTo(W,Z_(k));mx.stroke()}
-  mx.fillStyle='rgba(60,150,70,.35)';mx.fillRect(X_(-2100),Z_(-900),(400)*s,1800*s);mx.fillStyle='rgba(190,60,50,.35)';mx.fillRect(X_(1700),Z_(-900),400*s,1800*s);
+  if(MAPC){for(const [q,c] of [[0,'rgba(60,150,70,.4)'],[1,'rgba(190,60,50,.4)']]){mx.fillStyle=c;mx.beginPath();mx.arc(X_(MAPC.base[q][0]),Z_(MAPC.base[q][1]),300*s,0,7);mx.fill()}}
+  else{mx.fillStyle='rgba(60,150,70,.35)';mx.fillRect(X_(-2100),Z_(-900),(400)*s,1800*s);mx.fillStyle='rgba(190,60,50,.35)';mx.fillRect(X_(1700),Z_(-900),400*s,1800*s)}
   mx.fillStyle='rgba(20,20,15,.75)';for(const w of walls)mx.fillRect(X_(w.min.x),Z_(w.min.z),Math.max(1,(w.max.x-w.min.x)*s),Math.max(1,(w.max.z-w.min.z)*s));
   for(const t of tanks){
     if(t.team===1&&!t.spotted&&!t.dead)continue;
@@ -4610,7 +4652,7 @@ function drawMini(){
 /* ---- HUD ---- */
 const KCOL={green:'#5fe35a',yellow:'#ffd23f',red:'#ff3b30',none:'#ffffff',screen:'#ffd23f',ally:'#6fd3ff'};
 function drawHUD(){
-  const w=hud.width,h=hud.height,d=HUD_D;hx.clearRect(0,0,w,h);if(phase==='title'||phase==='loading'||phase==='hangar'||phase==='boot'||!player.T)return;
+  const w=hud.width,h=hud.height,d=HUD_D;hx.clearRect(0,0,w,h);if(phase==='title'||phase==='loading'||phase==='hangar'||phase==='boot'||phase==='mapedit'||!player.T)return;
   const cx0=w/2,cy0=h/2;
   for(const e of tanks){if(e===player||e.dead)continue;if(e.team===1&&!e.spotted)continue;
     const mm=tv.set(e.st.x,36+(e.st.gy||0),e.st.z).project(cam);
@@ -4704,6 +4746,7 @@ function frame(now){
   if(phase==='countdown'){updCountdown(dt);update(dt)}
   else if(phase==='battle'||phase==='end'){if(phase==='battle')phaseT+=dt;update(dt)}
   else if(phase==='hangar'||phase==='boot'){if(MB.t62a.GEO&&hangar.userData.built)hangarFrame(dt)}
+  else if(phase==='mapedit'){if(!meFrame(dt))return}
   else if(phase==='loading'){cam.position.set(-2100,120,300);cam.lookAt(0,10,0)}
   else if(player.T){player.st.ty+=dt*0.2;player.turretG.rotation.y=player.st.ty;cam.position.set(player.st.x+110,45,player.st.z-120);cam.lookAt(player.st.x+10,14,player.st.z)}
   if(window.MAPSHOT&&(phase==='battle'||phase==='countdown')){const M=window.MAPSHOT;   // кадры карты издалека (для заставки)
@@ -4712,8 +4755,8 @@ function frame(now){
     if(!window.__msh){window.__msh=1;Object.assign(sun.shadow.camera,{left:-2700,right:2700,top:2700,bottom:-2700,near:10,far:9000});sun.shadow.mapSize.set(4096,4096);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.camera.updateProjectionMatrix()}
     sun.position.set(1560,3120,1080);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true}
   const sc=innerHeight*renderer.getPixelRatio()/(2*Math.tan(cam.fov*DEG/2));smoke.mat.uniforms.scale.value=sc;fireP.mat.uniforms.scale.value=sc;
-  renderer.shadowMap.needsUpdate=phase!=='battle'&&phase!=='countdown'||(frameN&1)===0;
-  renderer.render(scene,cam);drawHUD();if(phase!=='title'&&phase!=='loading'&&phase!=='hangar'&&phase!=='boot'&&(frameN&1)===0)drawMini();
+  renderer.shadowMap.needsUpdate=phase==='mapedit'?ME.shd:phase!=='battle'&&phase!=='countdown'||(frameN&1)===0;
+  renderer.render(scene,cam);drawHUD();if(phase!=='title'&&phase!=='loading'&&phase!=='hangar'&&phase!=='boot'&&phase!=='mapedit'&&(frameN&1)===0)drawMini();
 }
 requestAnimationFrame(frame);
 
@@ -5556,6 +5599,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.35','Редактор карт','Собери свою карту: слева открой «Карты» и начни с пустого поля, случайных холмов или копии «Бетонки». Ставь дома, стены, контейнеры и деревья, поднимай холмы, крась землю и двигай базы. Проверь её кнопкой «ИГРАТЬ», а потом нажми «Выбрать» — и обычные бои пойдут на ней. Картой можно поделиться с другом через код.'],
   ['обновление 2.34','Новый ангар и свой клан','Слева теперь сплошная полоса с разделами, сверху ник с кланом, валюты с «+» и магазин в углу. «В бой!» стала оранжевой, рядом взвод и режим: на щите столько полосок, сколько танков во взводе. В «Кланах» можно создать свой клан: тег до 5 знаков, английские буквы, цифры и простые символы. Если премиума нет, вместо «нет» стоит красный 0д.'],
   ['обновление 2.33','Экипаж: 20 навыков','Новый экран «Экипаж»: по пять навыков у лёгких, средних, тяжёлых танков и ПТ-САУ, у каждого семь уровней. Опыт экипажа копится за бои на танках своего класса, а выученные навыки действуют на всех машинах сразу. Старая подготовка экипажа отменена, серебро и золото за неё вернулись. А в «Оборудовании» ряды теперь открываются по очереди: купил весь первый — открылся второй.'],
   ['обновление 2.32','Оборудование: 9 слотов на танк','Новый экран «Оборудование»: огневая мощь, живучесть и специализация, по три строки в каждой, и в каждой ячейке работает одно из двух. Нажми на оборудование — справа появится, зачем оно нужно и как изменятся числа именно твоего танка. Покупается один раз для машины, потом менять можно бесплатно. Старое оборудование перенесено, разница в цене вернулась серебром.'],
@@ -5785,6 +5829,8 @@ function refreshPanel(){if(curPanel&&!$('hPanel').hidden&&curPanel!=='prize'&&cu
 /* кнопка «Назад» на телефоне (APK): закрывает окна по очереди, в бою открывает меню; в пустом ангаре — выход из игры */
 window.onAndroidBack=function(){try{{const md=document.querySelector('.cmModal');if(md){md.remove();return true}}
   const ch=document.getElementById('ctlHelp');if(ch&&!ch.hidden){ch.hidden=true;return true}
+  {const sh=document.querySelector('.meSh');if(sh){sh.remove();return true}}
+  if(phase==='mapedit'){if(ME.sel){ME.sel=0;meSelBox();meUI()}else meClose();return true}
   if(!$('pauseM').hidden){$('pauseM').hidden=true;return true}
   if(!$('hPanel').hidden){if(curPanel==='tank'&&curArg&&MODELS[curArg]){curNation=MODELS[curArg]?MODELS[curArg].nation:curNation;openPanel('tree')}else closeTab();return true}
   if(phase==='battle'||phase==='countdown'){$('pauseM').hidden=false;return true}
@@ -7300,6 +7346,407 @@ function drawCrewPanel(b){
       crewP().crewXp[o.c]-=pr;PROF.skills[o.id]=lv+1;saveProf();applyLoadout();toast(`«${o.name}» — уровень ${lv+1}`);drawCrewPanel(b)})}
   bar.appendChild(bt);
 }
+
+/* ================= СВОИ КАРТЫ: сборка, хранение, редактор =================
+   Карта = рельеф (сетка TER, 193×193 через 2,5 м) + краска земли + список блоков + две базы.
+   10 единиц = 1 метр. Стены в игре — прямоугольники без наклона, поэтому поворот по 90°. */
+const M_N=TER.N,M_S=TER.S,M_O=TER.O,M_LIM=2150,M_MAXOB=400,M_HMAX=160,M_HMIN=-40;
+const MT={
+  cube:{n:'Куб',tex:'block',ts:40,w:40,d:40,h:40,clr:1},
+  wall:{n:'Стена',tex:'block',ts:40,w:200,d:20,h:40,clr:1},
+  low:{n:'Низкая стена',tex:'block',ts:40,w:120,d:20,h:18,clr:1},
+  pil:{n:'Столб',tex:'block',ts:30,w:20,d:20,h:80,clr:1},
+  house:{n:'Дом',tex:'house',ts:64,w:120,d:80,h:52,roof:'gable',clr:1},
+  tower:{n:'Высотка',tex:'house',ts:56,w:120,d:120,h:150,roof:'flat',clr:1},
+  cont:{n:'Контейнер',tex:'cont',ts:62,w:60,d:24,h:26,clr:1,c0:5},
+  rock:{n:'Скала',tex:'rock',ts:90,w:140,d:80,h:46},
+  berm:{n:'Насыпь',tex:'berm',ts:90,w:200,d:50,h:24},
+  crate:{n:'Ящик',fix:1,w:16,d:16,h:16},
+  tree:{n:'Дерево',w:8,d:8,h:60,plant:1},
+  fir:{n:'Ёлка',w:8,d:8,h:80,plant:1},
+  bush:{n:'Куст',w:90,d:90,h:20,plant:1,soft:1}
+};
+const MT_K=Object.keys(MT);
+const M_COL=[['Обычный',0xffffff],['Красный',0xe06a55],['Оранжевый',0xf0a04a],['Жёлтый',0xf2d667],['Зелёный',0x8fc46a],['Синий',0x6fa3dc],['Тёмный',0x6a7078],['Белый',0xffffff]];
+const M_PNT=[['Трава','#7d9455'],['Утоптано','#8a8a62'],['Земля','#9a7a50'],['Песок','#d2bd8a'],['Дорога','#8b8b8b'],['Асфальт','#4d4d50'],['Снег','#eef3f8']];
+const M_PC=[null,[1.02,.98,.92],[1.25,.9,.78],[1.3,1.06,.98],[.98,.86,1.16],[.52,.47,.66],[1.75,1.55,2.15]];
+
+/* ---- материалы и геометрия ---- */
+const mMat={};
+for(const k in MAT)if(MAT[k].map){MAT[k].map.wrapS=MAT[k].map.wrapT=THREE.RepeatWrapping;MAT[k].map.needsUpdate=true}
+function matOf(tex,c){const k=tex+(c||0);if(mMat[k])return mMat[k];
+  if(tex==='trunk')return mMat[k]=new THREE.MeshLambertMaterial({color:0x5a4028});
+  if(tex==='leaf')return mMat[k]=new THREE.MeshLambertMaterial({color:[0x51693a,0x5d7a40,0x466034][c||0],flatShading:true});
+  if(tex==='fir')return mMat[k]=new THREE.MeshLambertMaterial({color:[0x2f5236,0x38603c][c||0],flatShading:true});
+  if(tex==='roof')return mMat[k]=c?new THREE.MeshLambertMaterial({color:0x5b6068}):MAT.roof;
+  let map;if(tex==='cont'){map=texOf('#c9c9c9',g=>{for(let x=0;x<128;x+=16){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x,6,5,116);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x+6,6,3,116)}g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,128,6);g.fillRect(0,122,128,6)});map.wrapS=map.wrapT=THREE.RepeatWrapping}
+  else map=MAT[tex].map;
+  if(!c&&tex!=='cont')return mMat[k]=MAT[tex];
+  return mMat[k]=new THREE.MeshLambertMaterial({map,color:c===7?0xffffff:M_COL[c||0][1],emissive:c===7?0x3a3a3a:0})}
+function mIdx(g){if(!g.index){const n=g.attributes.position.count,a=new Uint32Array(n);for(let i=0;i<n;i++)a[i]=i;g.setIndex(new THREE.BufferAttribute(a,1))}return g}
+// коробка: рисунок повторяется каждые ts, а не растягивается на всю стену
+function boxG(w,h,d,ts){const g=new THREE.BoxGeometry(w,h,d),U=g.attributes.uv,q=v=>Math.max(1,Math.round(v/ts)),f=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let i=0;i<24;i++){const s=f[i>>2];U.setXY(i,U.getX(i)*q(s[0]),U.getY(i)*q(s[1]))}return g}
+function gableG(w,d,h){const o=4,sw=w<d,L=(sw?d:w)/2+o,B=(sw?w:d)/2+o,pos=[],nor=[],uv=[],idx=[];let n=0;
+  const V=(x,y,z)=>sw?[z,y,-x]:[x,y,z],face=(ps,nn)=>{for(const p of ps){pos.push(...V(...p));nor.push(...V(...nn));uv.push(0,0)}for(let i=2;i<ps.length;i++)idx.push(n,n+i-1,n+i);n+=ps.length};
+  const l=Math.hypot(h,B),a=B/l,b=h/l;
+  face([[-L,0,B],[L,0,B],[L,h,0],[-L,h,0]],[0,a,b]);face([[L,0,-B],[-L,0,-B],[-L,h,0],[L,h,0]],[0,a,-b]);
+  face([[L,0,B],[L,0,-B],[L,h,0]],[1,0,0]);face([[-L,0,-B],[-L,0,B],[-L,h,0]],[-1,0,0]);face([[-L,0,-B],[L,0,-B],[L,0,B],[-L,0,B]],[0,-1,0]);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nor),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uv),2));g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));return g}
+// основание блока: на склоне стена уходит в землю, верх — ровно на высоте h над самой высокой точкой под ней
+function obBase(o){
+  if(o.flat)return {y:0,h:o.h};
+  if(o.e>0)return {y:H(o.x,o.z)+o.e,h:o.h};
+  if(MT[o.t].plant||o.t==='crate')return {y:H(o.x,o.z),h:o.h};
+  let lo=1e9,hi=-1e9;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,0]]){const v=H(o.x+a*o.w/2,o.z+b*o.d/2);if(v<lo)lo=v;if(v>hi)hi=v}
+  const y=hi-lo>0.5?lo-3:lo;return {y,h:hi-y+o.h}}
+function mSeed(o){let s=(Math.round(o.x)*73856093^Math.round(o.z)*19349663^Math.round(o.w)*83492791)>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+// меши блока (без добавления в сцену) и его коробка для выбора и столкновений
+function obParts(o){const t=MT[o.t],{y,h}=obBase(o),ms=[],add=(g,m,x,yy,z,f)=>{const q=new THREE.Mesh(g,m);q.position.set(x,yy,z);if(f)f(q);q.castShadow=q.receiveShadow=true;ms.push(q)};
+  const box={min:new V3(o.x-o.w/2,y,o.z-o.d/2),max:new V3(o.x+o.w/2,y+h,o.z+o.d/2)};
+  if(o.t==='crate')add(mIdx(new THREE.BoxGeometry(16,16,16)),crateMat,o.x,y+8,o.z);
+  else if(o.t==='bush'){const r=o.w/2,rn=mSeed(o),n=5+Math.round(r/9);
+    for(let k=0;k<n;k++){const a=rn()*6.28,d=Math.sqrt(rn())*r*0.8,x=o.x+Math.cos(a)*d,z=o.z+Math.sin(a)*d,s=9+rn()*9;add(mIdx(new THREE.IcosahedronGeometry(s,0)),matOf('leaf',k%3),x,(o.flat?0:H(x,z)+(o.e||0))+s*0.55,z,q=>{q.scale.y=0.75;q.rotation.y=rn()*3})}}
+  else if(o.t==='tree'){const rn=mSeed(o),s=o.h/60;add(boxG(7*s,o.h*0.6,7*s,20),matOf('trunk'),o.x,y+o.h*0.3,o.z);
+    for(const [dx,dy,dz,r] of [[0,.8,0,17],[-9,.62,5,13],[9,.66,-5,13],[3,.6,10,12]])add(mIdx(new THREE.IcosahedronGeometry(r*s,0)),matOf('leaf',(dx+9)%3),o.x+dx*s,y+o.h*dy,o.z+dz*s,q=>{q.rotation.y=rn()*3})}
+  else if(o.t==='fir'){const s=o.h/80;add(boxG(6*s,o.h*0.3,6*s,20),matOf('trunk'),o.x,y+o.h*0.15,o.z);
+    for(const [dy,r,hh] of [[.36,20,.4],[.58,15,.36],[.8,10,.36]])add(new THREE.ConeGeometry(r*s,o.h*hh,7),matOf('fir',dy>.5?1:0),o.x,y+o.h*dy,o.z)}
+  else{add(boxG(o.w,h,o.d,t.ts),matOf(t.tex,o.c||0),o.x,y+h/2,o.z);
+    if(t.roof==='gable')add(gableG(o.w,o.d,Math.min(o.w,o.d)*0.36),matOf('roof'),o.x,y+h,o.z);
+    if(t.roof==='flat')add(boxG(o.w+6,6,o.d+6,60),matOf('roof',1),o.x,y+h+3,o.z)}
+  return {ms,box}}
+function obSolid(o,box){const t=MT[o.t];if(t.soft||o.t==='crate')return null;let {min,max}=box;
+  if(o.t==='tree'||o.t==='fir'){const k=o.h/60*4;min=new V3(o.x-k,min.y,o.z-k);max=new V3(o.x+k,min.y+o.h*0.6,o.z+k)}
+  return {min:min.clone(),max:max.clone(),kind:'wall'}}
+
+/* ---- рельеф: обновить сетку земли по TER.h (строки j0…j1) ---- */
+function terrSync(j0=0,j1=M_N-1){const g=TER.geo;if(!g)return;const N=M_N,h=TER.h,pt=TER.paint,P=g.attributes.position,C=g.attributes.color,Q=g.attributes.normal;
+  j0=Math.max(0,j0);j1=Math.min(N-1,j1);const p=P.array,c=C.array,n=Q.array;
+  for(let j=j0;j<=j1;j++)for(let i=0;i<N;i++){const k=j*N+i,o=k*3,v=h[k];p[o+1]=v;
+    const nx=h[i>0?k-1:k]-h[i<N-1?k+1:k],nz=h[j>0?k-N:k]-h[j<N-1?k+N:k],L=Math.hypot(nx,2*M_S,nz),ny=2*M_S/L;n[o]=nx/L;n[o+1]=ny;n[o+2]=nz/L;
+    const sl=1-ny,hk=Math.max(-.6,Math.min(1,v/50)),q=pt?pt[k]:0;let r,gg,b;
+    if(!q){const w=clamp((sl-0.03)/0.12,0,1);r=0.72+hk*0.12+w*0.16;gg=0.84+hk*0.08-w*0.16;b=0.68-w*0.14}
+    else{const m=M_PC[q],d=1-sl*0.45;r=m[0]*d;gg=m[1]*d;b=m[2]*d}
+    c[o]=r;c[o+1]=gg;c[o+2]=b}
+  for(const a of [P,C,Q]){if(a.updateRange){a.updateRange.offset=j0*N*3;a.updateRange.count=(j1-j0+1)*N*3}a.needsUpdate=true}}
+function terrLimits(){let a=1e9,b=-1e9;for(const v of TER.h){if(v<a)a=v;if(v>b)b=v}TER.max=Math.max(0,b);TER.min=a;ground.position.y=a<-0.3?a-3:-0.4;TER.geo&&TER.geo.computeBoundingSphere&&TER.geo.computeBoundingSphere()}
+
+/* ---- смена карты ---- */
+let MAP_STD=null,mapCur='std';
+function mapClear(){
+  if(!MAP_STD){const g=TER.geo;MAP_STD={h:TER.h.slice(),max:TER.max,m:MAP_M.slice(),w:walls.slice(),s:solids.slice(),c:crates.slice(),b:BUSH.slice(),a:g?['position','color','normal'].map(k=>g.attributes[k].array.slice()):null};for(const m of MAP_M)m.userData.std=1}
+  for(const m of MAP_M){scene.remove(m);if(!m.userData.std)m.geometry.dispose()}
+  for(const c of crates)scene.remove(c.m);
+  MAP_M.length=walls.length=solids.length=crates.length=BUSH.length=0;NAV.blk=null;NAV.pen.clear();SG.n=-1;INTEL[0].clear();INTEL[1].clear();mapCur=null}
+function mapTerr(d){TER.h.set(d.h);TER.paint=d.p;terrSync();terrLimits()}
+function mapEdges(){for(const s of [-1,1]){wall(s*(ARENA+60),0,60,24,2*ARENA+180,MAT.berm);wall(0,s*(ARENA+60),2*ARENA+180,24,60,MAT.berm)}}
+function mapUse(id){
+  const d=id&&id!=='std'?mapLoad(id):null;if(!d&&mapCur==='std'){MAPC=null;return}
+  mapClear();
+  if(!d){const S0=MAP_STD;TER.h.set(S0.h);TER.max=S0.max;TER.paint=null;ground.position.y=-0.4;
+    if(S0.a)['position','color','normal'].forEach((k,i)=>{const a=TER.geo.attributes[k];a.array.set(S0.a[i]);if(a.updateRange)a.updateRange.count=-1;a.needsUpdate=true});
+    for(const m of S0.m){scene.add(m);MAP_M.push(m)}walls.push(...S0.w);solids.push(...S0.s);crates.push(...S0.c);for(const c of crates)scene.add(c.m);BUSH.push(...S0.b);mapCur='std';MAPC=null;return}
+  mapTerr(d);mapEdges();
+  for(const o of d.o){
+    if(o.t==='crate'){makeCrate(o.x,8+(o.e||0),o.z);continue}
+    if(o.t==='bush')BUSH.push({x:o.x,z:o.z,r:o.w/2});
+    const {ms,box}=obParts(o);for(const m of ms){scene.add(m);STATIC_M.push(m)}
+    const s=obSolid(o,box);if(s){s.ref=ms[0];solids.push(s);if(s.min.y-H(o.x,o.z)<34)walls.push(s)}} // высоко поднятые блоки танку не мешают — под ними можно проехать
+  mergeStatic();
+  // опора ящиков: земля или крыша блока под ними
+  for(const c of crates){const p=c.home;let f=H(p.x,p.z);for(const s of solids)if(s.kind==='wall'&&p.x>s.min.x&&p.x<s.max.x&&p.z>s.min.z&&p.z<s.max.z&&s.max.y<=p.y-7&&s.max.y>f)f=s.max.y;c.fl=f+8}
+  const [A,B]=d.b,L=Math.hypot(B[0]-A[0],B[1]-A[1])||1;MAPC={id,name:d.n,base:d.b,u:[(B[0]-A[0])/L,(B[1]-A[1])/L],L};mapCur=id}
+// расстановка команд у своих баз: две линии лицом к врагу
+function mapSpawn(order,en){[order,en].forEach((ls,q)=>{const B=MAPC.base[q],s=q?-1:1,ux=MAPC.u[0]*s,uz=MAPC.u[1]*s,yaw=Math.atan2(-uz,ux),busy=[];
+  ls.forEach((t,i)=>{const f=i>=5?-85:45,l=(i%5-2)*115+(i>=5?57:0);let x=clamp(B[0]+ux*f-uz*l,-2120,2120),z=clamp(B[1]+uz*f+ux*l,-2120,2120);
+    if(!NAV.blk)navBuild();for(let r=0,a=0;r<900&&(navBad(navIdx(x,z),{ms:.6,cl:34})||busy.some(p=>Math.hypot(p[0]-x,p[1]-z)<85));a+=0.9,r+=8){x=clamp(B[0]+Math.cos(a)*r,-2120,2120);z=clamp(B[1]+Math.sin(a)*r,-2120,2120)}
+    busy.push([x,z]);t.reset(x,z,yaw);t.frags=0})})}
+// позиции ботов на своей карте: ищем хорошие места сами — высота, кусты, стены рядом
+function mapPosts(b){const ty=b.M.type,B=MAPC.base[b.team],s=b.team?-1:1,ux=MAPC.u[0]*s,uz=MAPC.u[1]*s,L=MAPC.L;
+  const [f0,f1,hold,kh,kb,kw]=ty==='td'?[.1,.24,70,1,40,10]:ty==='light'?[.28,.46,25,.7,40,0]:ty==='medium'?[.26,.44,35,.9,10,10]:[.3,.46,4,.2,0,30];
+  if(!NAV.blk)navBuild();const lane=(R()-.5)*Math.min(2600,L);
+  const pick=f=>{let best=null,bs=-1e9;for(let i=0;i<16;i++){const l=lane+(R()-.5)*700,x=clamp(B[0]+ux*L*f-uz*l+(R()-.5)*200,-2050,2050),z=clamp(B[1]+uz*L*f+ux*l+(R()-.5)*200,-2050,2050),k=navIdx(x,z);if(navBad(k,{ms:.4,cl:40}))continue;
+      let sc=H(x,z)*kh+R()*14;if(kb&&BUSH.some(u=>Math.hypot(u.x-x,u.z-z)<u.r+60))sc+=kb;if(kw&&NAV.clr[k]<110)sc+=kw;if(sc>bs){bs=sc;best={x,z}}}
+    return best||{x:clamp(B[0]+ux*L*f,-2050,2050),z:clamp(B[1]+uz*L*f,-2050,2050)}};
+  return {posts:[pick(f0),pick(f1)],hold}}
+
+/* ---- хранение: рельеф сжимается (разности + пропуск нулей), карта ≈ 5–60 КБ ---- */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+function encH(h){const N=M_N,q=new Int32Array(N*N),out=[];for(let i=0;i<q.length;i++)q[i]=Math.round(h[i]*10);const vi=v=>{while(v>127){out.push(v&127|128);v>>>=7}out.push(v)};let z=0;const fl=()=>{if(z){out.push(0);vi(z);z=0}};
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,a=i?q[k-1]:0,b=j?q[k-N]:0,c=i&&j?q[k-N-1]:0,d=q[k]-(i&&j?a+b-c:i?a:b);if(!d){z++;continue}fl();vi((d<<1)^(d>>31))}fl();return b64(new Uint8Array(out))}
+function decH(t){const N=M_N,u=unb64(t),q=new Int32Array(N*N),h=new Float32Array(N*N);let p=0,z=0;const vi=()=>{let v=0,s=0,b;do{b=u[p++];v|=(b&127)<<s;s+=7}while(b&128);return v>>>0};
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i;let d=0;if(z)z--;else{const v=vi();if(v===0)z=vi()-1;else d=(v>>>1)^-(v&1)}
+    const a=i?q[k-1]:0,b=j?q[k-N]:0,c=i&&j?q[k-N-1]:0;q[k]=d+(i&&j?a+b-c:i?a:b);h[k]=clamp(q[k]/10,M_HMIN,M_HMAX)}return h}
+function encP(p){const o=[];for(let i=0;i<p.length;){let n=1;while(i+n<p.length&&p[i+n]===p[i]&&n<255)n++;o.push(p[i],n);i+=n}return b64(new Uint8Array(o))}
+function decP(t){const u=unb64(t),p=new Uint8Array(M_N*M_N);let k=0;for(let i=0;i+1<u.length;i+=2)for(let n=u[i+1];n--&&k<p.length;)p[k++]=Math.min(6,u[i]);return p}
+const r1=v=>Math.round(v*10)/10;
+function mapPack(d){return {v:1,n:d.n,h:encH(d.h),p:encP(d.p),b:d.b.map(b=>b.map(Math.round)),o:d.o.map(o=>[MT_K.indexOf(o.t),r1(o.x),r1(o.z),o.w,o.d,o.h,r1(o.e||0),o.c||0,o.id||0,o.m||0])}}
+function mapUnpack(j){const num=(v,a,b,q)=>{v=+v;return isFinite(v)?clamp(v,a,b):q};
+  if(!j||typeof j.h!=='string'||!Array.isArray(j.o)||!Array.isArray(j.b)||j.b.length<2)throw Error('не карта');
+  return {n:String(j.n||'Карта').slice(0,24),h:decH(j.h),p:decP(j.p||''),b:[0,1].map(i=>[num(j.b[i][0],-2000,2000,i?1700:-1700),num(j.b[i][1],-2000,2000,0)]),
+    o:j.o.slice(0,M_MAXOB).filter(a=>Array.isArray(a)&&MT_K[a[0]]).map(a=>({t:MT_K[a[0]],x:num(a[1],-2200,2200,0),z:num(a[2],-2200,2200,0),w:num(a[3],5,2000,40),d:num(a[4],5,2000,40),h:num(a[5],5,600,40),e:num(a[6],-50,600,0),c:num(a[7],0,7,0)|0,id:+a[8]||0,m:+a[9]||0}))}}
+const mapList=()=>{try{const l=JSON.parse(localStorage.getItem('cm_maps')||'[]');return Array.isArray(l)?l:[]}catch(_){return []}};
+const mapCache=new Map();
+function mapLoad(id){if(mapCache.has(id))return mapCache.get(id);try{const t=localStorage.getItem('cm_map_'+id);if(!t)return null;const d=mapUnpack(JSON.parse(t));mapCache.set(id,d);return d}catch(_){return null}}
+function mapSave(id,d){try{localStorage.setItem('cm_map_'+id,JSON.stringify(mapPack(d)));const l=mapList(),e=l.find(x=>x.id===id);if(e){e.n=d.n;e.t=Date.now()}else l.unshift({id,n:d.n,t:Date.now()});localStorage.setItem('cm_maps',JSON.stringify(l));mapCache.delete(id);return true}catch(_){toast('Не сохранилось: память телефона для игры заполнена');return false}}
+function mapDel(id){try{localStorage.removeItem('cm_map_'+id);localStorage.setItem('cm_maps',JSON.stringify(mapList().filter(x=>x.id!==id)))}catch(_){}mapCache.delete(id);if(PROF.map===id){PROF.map='std';saveProf()}}
+const mapNew=()=>Date.now().toString(36)+(R()*1296|0).toString(36);
+const mEdge=(x,z)=>{const a=Math.max(Math.abs(x),Math.abs(z)),t=clamp((a-2080)/140,0,1);return 1-t*t*(3-2*t)}; // у вала по краю земля всегда ровная
+function mapTpl(k){const N=M_N,d={n:'Моя карта',h:new Float32Array(N*N),p:new Uint8Array(N*N),b:[[-1750,0],[1750,0]],o:[]};
+  if(k==='hills'){const g=[];for(let i=0;i<11;i++){const x=R()*1900,z=(R()-.5)*3800,s=150+R()*230,h=24+R()*52;if(Math.hypot(x-1750,z)<650)continue;g.push([x,z,s,h],[-x,z,s,h])}
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=M_O+i*M_S,z=M_O+j*M_S;let v=0;for(const [a,b,s,h] of g)v+=h*Math.exp(-((x-a)**2+(z-b)**2)/(2*s*s));d.h[j*N+i]=Math.min(110,v)*mEdge(x,z)}
+    let id=1;for(let i=0;i<14;i++){const x=150+R()*1500,z=(R()-.5)*3700,t=['fir','tree','bush','rock'][i%4],m=MT[t];d.o.push({t,x,z,w:m.w,d:m.d,h:m.h,e:0,c:0,id,m:id+1},{t,x:-x,z,w:m.w,d:m.d,h:m.h,e:0,c:0,id:id+1,m:id});id+=2}}
+  if(k==='std'){const S0=MAP_STD||{h:TER.h,b:BUSH,c:crates};d.n='Бетонка 2';d.h=S0.h.slice();for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(Math.abs(M_O+j*M_S)<1000&&Math.abs(M_O+i*M_S)<2050)d.p[j*N+i]=1;
+    const back=TER.h.slice();TER.h.set(d.h);let id=1;const key=m=>m===MAT.house?'house2':m===MAT.block?'wall':m===MAT.rock?'rock':null;
+    for(const q of STD_OBJ){const t=key(q.mat);if(!t)continue;let hi=-1e9;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,0]])hi=Math.max(hi,H(q.x+a*q.w/2,q.z+b*q.d/2));d.o.push({t:t==='house2'?'house':t,x:q.x,z:q.z,w:Math.round(q.w),d:Math.round(q.d),h:Math.max(10,Math.round(q.y+q.h/2-hi)),e:0,c:0,id:id++,m:0})}
+    for(const u of S0.b)d.o.push({t:'bush',x:u.x,z:u.z,w:u.r*2,d:u.r*2,h:20,e:0,c:0,id:id++,m:0});
+    for(const c of S0.c)d.o.push({t:'crate',x:c.home.x,z:c.home.z,w:16,d:16,h:16,e:Math.max(0,c.home.y-8-H(c.home.x,c.home.z)),c:0,id:id++,m:0});TER.h.set(back)}
+  return d}
+
+/* ================= редактор ================= */
+const ME={id:null,d:null,ob:[],sel:0,tool:'sel',type:'wall',mir:true,snap:true,op:'up',bs:240,bk:50,paint:2,bz:0,yaw:0.9,pitch:0.85,dist:2600,tx:0,tz:0,undo:[],redo:[],ptr:new Map(),g:null,need:3,shd:true,last:{},back:null,nid:1,dirty:0,prev:null,ui:null};
+const ME_TOOLS=[['sel','Выбор','<path d="M5 3l14 9-6 1.500L16 20l-3 1.300-3-6.600L5 19z"/>'],['add','Блоки','<path d="M12 2l9 5v10l-9 5-9-5V7zM12 4.300L5.500 8 12 11.600 18.500 8z" fill-rule="evenodd"/>'],['ter','Холмы','<path d="M2 20l7-13 4 7 2.500-4L22 20z"/>'],['pnt','Краска','<path d="M4 3h13v6H4zM18 5h3v6h-8v3h1v8h-4v-8h1V9.500h7z"/>'],['base','Базы','<path d="M5 2h2v20H5zM8 3h12l-3 4.500L20 12H8z"/>'],['del','Стереть','<path d="M9 2h6v2h6v2.500H3V4h6zM5 8h14l-1.200 14H6.200zM9 11v8h1.800v-8zM13.200 11v8H15v-8z" fill-rule="evenodd"/>']];
+const ME_OPS=[['up','Поднять'],['down','Опустить'],['flat','Ровнять'],['smooth','Сгладить'],['hill','Холм'],['ridge','Хребет']];
+const mI=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const meOb=id=>ME.ob.find(q=>q.o.id===id);
+function meDraw(q){for(const m of q.ms||[]){scene.remove(m);m.geometry.dispose()}const r=obParts(q.o);q.ms=r.ms;q.box=r.box;q.base=r.box.min.y;for(const m of r.ms)scene.add(m);meDirty()}
+function meDirty(){ME.need=3;ME.shd=true}
+function meAddO(o){const q={o};ME.ob.push(q);meDraw(q);return q}
+function meRemO(id){const i=ME.ob.findIndex(q=>q.o.id===id);if(i<0)return;for(const m of ME.ob[i].ms){scene.remove(m);m.geometry.dispose()}const m=ME.ob[i].o.m;ME.ob.splice(i,1);if(m){const w=meOb(m);if(w)w.o.m=0}if(ME.sel===id)ME.sel=0;meDirty()}
+const meTwin=o=>ME.mir&&o.m?meOb(o.m):null;
+function meData(){return {n:ME.d.n,h:TER.h.slice(),p:TER.paint.slice(),b:ME.d.b.map(b=>b.slice()),o:ME.ob.map(q=>({...q.o}))}}
+// отмена: блоки и базы — списком, рельеф и краска — копией (только если менялись)
+const meShot=ter=>({o:JSON.stringify(ME.ob.map(q=>q.o)),b:JSON.stringify(ME.d.b),h:ter?TER.h.slice():null,p:ter?TER.paint.slice():null});
+function mePush(ter){ME.undo.push(meShot(ter));if(ME.undo.length>50)ME.undo.shift();ME.redo.length=0;meChanged()}
+function meApply(s){const ls=JSON.parse(s.o);if(s.h){TER.h.set(s.h);TER.paint.set(s.p);terrSync();terrLimits()}
+  for(const q of ME.ob)for(const m of q.ms){scene.remove(m);m.geometry.dispose()}ME.ob.length=0;const keep=ME.sel;ME.sel=0;for(const o of ls)meAddO(o);if(meOb(keep))ME.sel=keep;ME.d.b=JSON.parse(s.b);meBases();meSelBox();meChanged();meUI()}
+function meUndo(){const s=ME.undo.pop();if(!s)return toast('Отменять нечего');ME.redo.push(meShot(!!s.h));meApply(s)}
+function meRedo(){const s=ME.redo.pop();if(!s)return;ME.undo.push(meShot(!!s.h));meApply(s)}
+function meChanged(){ME.dirty=1;ME.saveT=1.2;meTop();meDirty()}
+function meSave(){if(!ME.dirty)return true;const ok=mapSave(ME.id,meData());if(ok)ME.dirty=0;meTop();return ok}
+// флаги баз
+function meBases(){for(const m of ME.bm||[])scene.remove(m);ME.bm=[];if(phase!=='mapedit')return;
+  ME.d.b.forEach((b,q)=>{const c=q?0xff4a3a:0x57d957,g=new THREE.Group(),y=H(b[0],b[1]);g.position.set(b[0],y,b[1]);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(285,300,48),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8,depthTest:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=2;ring.renderOrder=5;g.add(ring);
+    const fill=new THREE.Mesh(new THREE.CircleGeometry(285,48),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,depthTest:false}));fill.rotation.x=-Math.PI/2;fill.position.y=2;fill.renderOrder=4;g.add(fill);
+    const pole=new THREE.Mesh(new THREE.BoxGeometry(6,150,6),new THREE.MeshBasicMaterial({color:0xf2f2f2}));pole.position.y=75;g.add(pole);
+    const fl=new THREE.Mesh(new THREE.BoxGeometry(80,44,4),new THREE.MeshBasicMaterial({color:c}));fl.position.set(43,126,0);g.add(fl);scene.add(g);ME.bm.push(g)});meDirty()}
+// кисть и рамка выбора
+function meHelpers(){if(ME.ring)return;const pts=new Float32Array(97*3);ME.ringG=new THREE.BufferGeometry();ME.ringG.setAttribute('position',new THREE.BufferAttribute(pts,3));
+  const mk=()=>{const l=new THREE.Line(ME.ringG,new THREE.LineBasicMaterial({color:0xffb347,depthTest:false,transparent:true}));l.frustumCulled=false;l.renderOrder=9;l.visible=false;scene.add(l);return l};ME.ring=mk();
+  const bx=c=>{const l=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:c,depthTest:false,transparent:true}));l.renderOrder=9;l.visible=false;scene.add(l);return l};ME.fr=bx(0xffb347);ME.fr2=bx(0x8fd0ff);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.22,depthWrite:false}));f.visible=false;f.renderOrder=8;scene.add(f);ME.ff=f}
+function meFrameBox(l,b,p=3){l.visible=!!b;if(!b)return;l.position.set((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);l.scale.set(b.max.x-b.min.x+p,b.max.y-b.min.y+p,b.max.z-b.min.z+p)}
+function meRing(p){ME.ring.visible=!!p;if(!p)return;const a=ME.ringG.attributes.position.array,r=ME.bs/2;for(let i=0;i<=96;i++){const t=i/96*6.2832,x=p.x+Math.cos(t)*r,z=p.z+Math.sin(t)*r;a[i*3]=x;a[i*3+1]=H(x,z)+2.5;a[i*3+2]=z}ME.ringG.attributes.position.needsUpdate=true;ME.need=3}
+// луч из точки экрана: земля и блоки
+const mRC=new V3(),mRO=new V3();
+function meRay(x,y){mRO.copy(cam.position);mRC.set(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(cam).sub(mRO).normalize()}
+function mePick(x,y,noOb){meRay(x,y);let best=30000,hit=null;const t=terrRay(mRO,mRC,best);if(t>=0){best=t;hit={t}}
+  else if(mRC.y<0){const q=-mRO.y/mRC.y;if(q<best){best=q;hit={t:q}}}
+  if(!noOb)for(const q of ME.ob){const r=rayBoxT(q.box,mRO,mRC,best);if(r){best=r[0];hit={t:r[0],q,ax:r[1],sg:r[2]}}}
+  if(!hit)return null;hit.p=new V3().copy(mRO).addScaledVector(mRC,hit.t);return hit}
+const mePlane=(x,y,h)=>{meRay(x,y);const dy=Math.min(mRC.y,-0.09);const t=(h-mRO.y)/dy;return {x:mRO.x+mRC.x*t,z:mRO.z+mRC.z*t}};
+// привязка к сетке 2 м по краям блока
+function meSnapO(o){const g=o.t==='crate'?8:ME.snap?20:1;if(MT[o.t].plant){const q=ME.snap?10:1;o.x=Math.round(o.x/q)*q;o.z=Math.round(o.z/q)*q}else{o.x=Math.round((o.x-o.w/2)/g)*g+o.w/2;o.z=Math.round((o.z-o.d/2)/g)*g+o.d/2}o.x=clamp(o.x,-M_LIM,M_LIM);o.z=clamp(o.z,-M_LIM,M_LIM)}
+const meDef=t=>ME.last[t]||(ME.last[t]={w:MT[t].w,d:MT[t].d,h:MT[t].h,c:MT[t].c0||0});
+function mePlace(hit){const D=meDef(ME.type),o={t:ME.type,x:hit.p.x,z:hit.p.z,w:D.w,d:D.d,h:D.h,e:0,c:D.c,id:0,m:0},q=hit.q;
+  if(q&&!MT[q.o.t].plant&&!MT[o.t].soft){
+    if(hit.ax===1&&hit.sg>0){meSnapO(o);if(o.x<q.box.min.x||o.x>q.box.max.x){o.x=clamp(hit.p.x,q.box.min.x,q.box.max.x)}if(o.z<q.box.min.z||o.z>q.box.max.z)o.z=clamp(hit.p.z,q.box.min.z,q.box.max.z);o.e=Math.max(0,q.box.max.y-H(o.x,o.z));return o} // сверху на блок
+    if(hit.ax===0||hit.ax===2){meSnapO(o);if(hit.ax===0)o.x=(hit.sg>0?q.box.max.x:q.box.min.x)+hit.sg*o.w/2;else o.z=(hit.sg>0?q.box.max.z:q.box.min.z)+hit.sg*o.d/2;o.x=clamp(o.x,-M_LIM,M_LIM);o.z=clamp(o.z,-M_LIM,M_LIM);if(q.o.e>0&&o.t!=='crate')o.e=q.o.e;return o}} // вплотную сбоку
+  meSnapO(o);return o}
+function meGhost(o){if(ME.gh){for(const m of ME.gh.ms){scene.remove(m);m.geometry.dispose()}ME.gh=null}if(o){ME.gh=obParts(o);for(const m of ME.gh.ms)scene.add(m);meFrameBox(ME.fr,ME.gh.box);meFrameBox(ME.ff,ME.gh.box,1.5)}else{meSelBox()}meDirty()}
+function meSelBox(){const q=ME.sel?meOb(ME.sel):null;meFrameBox(ME.fr,q&&q.box);meFrameBox(ME.ff,q&&q.box,1.5);const w=q&&meTwin(q.o);meFrameBox(ME.fr2,w&&w.box);ME.need=3}
+function meMirO(o){return {...o,x:-o.x,id:0,m:0}}
+function meCommit(o){const two=ME.mir&&Math.abs(o.x)>o.w/2+1;if(ME.ob.length+(two?2:1)>M_MAXOB){toast('Больше '+M_MAXOB+' блоков нельзя — телефон не потянет бой');return null}
+  mePush();o.id=ME.nid++;if(two){const w=meMirO(o);w.id=ME.nid++;w.m=o.id;o.m=w.id;meAddO(w)}meAddO(o);return o}
+// правка выбранного блока вместе с зеркальной парой
+function meEdit(f,noPush){const q=meOb(ME.sel);if(!q)return;if(!noPush)mePush();const o=q.o;f(o);o.x=clamp(o.x,-M_LIM,M_LIM);o.z=clamp(o.z,-M_LIM,M_LIM);meDraw(q);const w=meTwin(o);if(w){Object.assign(w.o,{x:-o.x,z:o.z,w:o.w,d:o.d,h:o.h,e:o.e,c:o.c});meDraw(w)}
+  ME.last[o.t]={w:o.w,d:o.d,h:o.h,c:o.c};meSelBox();meChanged()}
+function meReground(){for(const q of ME.ob){const b=obBase(q.o);if(Math.abs(b.y-q.base)>.05||Math.abs(b.y+b.h-q.box.max.y)>.05||q.o.t==='bush')meDraw(q)}meBases();meSelBox()}
+// кисть рельефа
+function meBrush(p,dt){const N=M_N,h=TER.h,pt=TER.paint,r=ME.bs/2,ps=[p];if(ME.mir)ps.push({x:-p.x,z:p.z});let j0=N,j1=0;const pnt=ME.tool==='pnt',hh=ME.op==='smooth'?h.slice():null,k0=ME.bk/50;
+  const J0=Math.max(1,Math.floor((p.z-r-M_O)/M_S)),J1=Math.min(N-2,Math.ceil((p.z+r-M_O)/M_S));
+  for(let j=J0;j<=J1;j++)for(let i=1;i<N-1;i++){const x=M_O+i*M_S,z=M_O+j*M_S;let d=1e9;for(const q of ps)d=Math.min(d,Math.hypot(x-q.x,z-q.z));if(d>=r)continue;const k=j*N+i,e=mEdge(x,z);if(e<=0)continue;
+    if(pnt){pt[k]=ME.paint;if(j<j0)j0=j;if(j>j1)j1=j;continue}
+    const t=1-d/r,w=t*t*(3-2*t)*e;let v=h[k];
+    if(ME.op==='up')v+=w*60*k0*dt;else if(ME.op==='down')v-=w*60*k0*dt;
+    else if(ME.op==='flat')v+=(ME.g.h0*e-v)*Math.min(1,Math.min(1,t*2.5)*6*k0*dt);
+    else if(ME.op==='smooth')v+=((hh[k-1]+hh[k+1]+hh[k-N]+hh[k+N]+hh[k-N-1]+hh[k-N+1]+hh[k+N-1]+hh[k+N+1])/8-v)*Math.min(1,w*14*k0*dt);
+    else if(ME.op==='ridge')v=Math.max(v,Math.max(0,ME.g.h0)*e+w*(12+ME.bk*0.9));
+    h[k]=clamp(v,M_HMIN,M_HMAX);if(j<j0)j0=j;if(j>j1)j1=j}
+  if(j1>=j0){terrSync(j0-1,j1+1);if(!pnt)TER.max=Math.max(TER.max,M_HMAX);meDirty()}}
+function meStamp(p){const N=M_N,h=TER.h,ps=[p],r=ME.bs/2,A=12+ME.bk*0.9;if(ME.mir&&Math.abs(p.x)>r*0.35)ps.push({x:-p.x,z:p.z});for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const x=M_O+i*M_S,z=M_O+j*M_S;let a=0;for(const q of ps){const d=Math.hypot(x-q.x,z-q.z)/r;if(d<1){const c=Math.cos(d*Math.PI/2);a+=c*c}}if(a)h[j*N+i]=clamp(h[j*N+i]+A*a*mEdge(x,z),M_HMIN,M_HMAX)}terrSync();terrLimits();meReground()}
+
+/* ---- жесты: один палец — инструмент, два — камера ---- */
+function meDown(e){e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+  ME.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ME.ptr.size===2){meCancel();const [a,b]=[...ME.ptr.values()];ME.two={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),x:(a.x+b.x)/2,y:(a.y+b.y)/2};return}
+  if(ME.ptr.size>2)return;
+  const g=ME.g={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,mv:0,t:0,k:ME.tool};
+  if(e.pointerType==='mouse'&&e.button!==0){g.k='orb';return}
+  if(ME.tool==='add'){const h=mePick(g.x,g.y);if(h){g.o=mePlace(h);meGhost(g.o)}}
+  else if(ME.tool==='ter'||ME.tool==='pnt'){const h=mePick(g.x,g.y,1);if(h){g.p=h.p;g.h0=H(h.p.x,h.p.z);meRing(h.p)}}
+  else if(ME.tool==='sel'){const h=mePick(g.x,g.y);g.hit=h&&h.q?h.q.o.id:0;const q=ME.sel&&g.hit&&(g.hit===ME.sel||meTwin(meOb(ME.sel).o)===h.q)?meOb(g.hit):null;
+    if(q){ME.sel=q.o.id;g.k='mov';g.y1=q.base;const p=mePlane(g.x,g.y,q.base);g.dx=q.o.x-p.x;g.dz=q.o.z-p.z;meSelBox()}}
+  else if(ME.tool==='base'){const h=mePick(g.x,g.y,1);if(h)meSetBase(h.p,true)}
+  else if(ME.tool==='del')meErase(g)}
+function meSetBase(p,first){if(first)mePush();const lim=v=>clamp(Math.round(v/10)*10,-1850,1850),q=ME.bz,b=ME.d.b;b[q]=[lim(p.x),lim(p.z)];if(ME.mir)b[1-q]=[-b[q][0],b[q][1]];meBases();meChanged()}
+function meErase(g){const h=mePick(g.x,g.y);if(!h||!h.q)return;if(!g.er){mePush();g.er=1}const o=h.q.o,w=meTwin(o);if(w)meRemO(w.o.id);meRemO(o.id);meChanged();meUI()}
+function mePan(x0,y0,x1,y1){const y=Math.max(0,H(ME.tx,ME.tz)),a=mePlane(x0,y0,y),b=mePlane(x1,y1,y);let dx=a.x-b.x,dz=a.z-b.z;const L=Math.hypot(dx,dz),m=ME.dist*.5;if(L>m){dx*=m/L;dz*=m/L}ME.tx=clamp(ME.tx+dx,-2300,2300);ME.tz=clamp(ME.tz+dz,-2300,2300);meCam()}
+function meOrb(dx,dy){ME.yaw-=dx*0.008;ME.pitch=clamp(ME.pitch+dy*0.006,0.22,1.54);meCam()}
+function meMove(e){const p=ME.ptr.get(e.pointerId),g=ME.g;
+  if(!p){if(e.pointerType==='mouse'&&(ME.tool==='ter'||ME.tool==='pnt')){const h=mePick(e.clientX,e.clientY,1);meRing(h&&h.p)}return}
+  const px=p.x,py=p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ME.two&&ME.ptr.size>=2){const [a,b]=[...ME.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),x=(a.x+b.x)/2,y=(a.y+b.y)/2,T=ME.two;
+    mePan(T.x,T.y,x,y);if(d>10&&T.d>10)ME.dist=clamp(ME.dist*T.d/d,160,6200);ME.yaw+=wrap(an-T.a);ME.two={d,a:an,x,y};meCam();return}
+  if(!g||g.id!==e.pointerId)return;g.x=e.clientX;g.y=e.clientY;g.mv+=Math.abs(g.x-px)+Math.abs(g.y-py);
+  if(g.k==='orb'){meOrb(g.x-px,g.y-py);return}
+  if(g.k==='add'){const h=mePick(g.x,g.y);if(h){g.o=mePlace(h);meGhost(g.o)}}
+  else if(g.k==='ter'||g.k==='pnt'){const h=mePick(g.x,g.y,1);if(h){g.p=h.p;meRing(h.p)}}
+  else if(g.k==='sel'){if(g.mv>8)mePan(px,py,g.x,g.y)}
+  else if(g.k==='mov'){if(g.mv<6)return;if(!g.on){mePush();g.on=1;const o=meOb(ME.sel).o;g.ctr=ME.mir&&!o.m&&Math.abs(o.x)<=o.w/2+1}const q=mePlane(g.x,g.y,g.y1);meEdit(o=>{o.x=q.x+g.dx;o.z=q.z+g.dz;meSnapO(o)},true)}
+  else if(g.k==='base'){const h=mePick(g.x,g.y,1);if(h)meSetBase(h.p)}
+  else if(g.k==='del')meErase(g)}
+function meUp(e){if(!ME.ptr.delete(e.pointerId))return;if(ME.ptr.size<2)ME.two=null;const g=ME.g;if(!g||g.id!==e.pointerId)return;ME.g=null;
+  if(e.type==='pointercancel'){meGhost(null);meRing(null);if(g.st)meReground();return}
+  if(g.k==='add'){meGhost(null);if(g.o){const o=meCommit(g.o);if(o)meTop()}}
+  else if(g.k==='ter'||g.k==='pnt'){if(!g.st&&g.p){mePush(true);if(ME.op==='hill'&&g.k==='ter')meStamp(g.p);else{meBrush(g.p,.12)}g.st=1}if(g.st&&g.k==='ter'){terrLimits();meReground()}if(e.pointerType!=='mouse')meRing(null);meChanged()}
+  else if(g.k==='sel'&&g.mv<=8){ME.sel=g.hit;meSelBox();meUI()}
+  else if(g.k==='mov'){const o=g.ctr&&meOb(ME.sel)&&meOb(ME.sel).o;if(o&&Math.abs(o.x)>o.w/2+1&&ME.ob.length<M_MAXOB){const w=meMirO(o);w.id=ME.nid++;w.m=o.id;o.m=w.id;meAddO(w);meSelBox();meChanged()} // увёл от середины карты — появилась пара у врага
+    if(!g.on&&g.mv<6&&g.hit!==ME.sel){ME.sel=g.hit;meSelBox()}meUI()}
+  else if(g.k==='del')meUI()}
+function meCancel(){const g=ME.g;ME.g=null;if(!g)return;meGhost(null);meRing(null);if((g.st||g.k==='base')&&ME.undo.length){if(g.t<.35||g.k==='base'){const s=ME.undo.pop();meApply(s)}else if(g.k==='ter'){terrLimits();meReground()}}}
+/* ---- кадр ---- */
+function meCam(){ME.need=3}
+function meFrame(dt){
+  const g=ME.g;if(g&&(g.k==='ter'||g.k==='pnt')&&g.p){g.t+=dt;if(!(g.k==='ter'&&ME.op==='hill')&&g.t>.1){if(!g.st){mePush(true);g.st=1}meBrush(g.p,dt);meRing(g.p)}}
+  if(ME.saveT>0){ME.saveT-=dt;if(ME.saveT<=0&&!g)meSave();else if(ME.saveT<=0)ME.saveT=.5}
+  if(ME.distT){ME.dist+=(ME.distT-ME.dist)*Math.min(1,dt*7);if(ME.g||ME.two||Math.abs(ME.dist-ME.distT)<4)ME.distT=0;ME.need=2}
+  if(ME.cw!==canvas.width||ME.ch!==canvas.height){ME.cw=canvas.width;ME.ch=canvas.height;ME.need=3} // размер картинки сменился — перерисовать
+  ME.hb=(ME.hb||0)+dt;if(ME.hb>.7){ME.hb=0;ME.need=Math.max(ME.need,1)}
+  if(ME.need<=0)return false;ME.need--;
+  const gy=Math.max(0,H(ME.tx,ME.tz)),cp=Math.cos(ME.pitch);cam.fov=50;cam.near=Math.max(2,ME.dist*.02);cam.far=22000;cam.up.set(0,1,0);
+  cam.position.set(ME.tx-Math.cos(ME.yaw)*cp*ME.dist,gy+Math.sin(ME.pitch)*ME.dist,ME.tz+Math.sin(ME.yaw)*cp*ME.dist);{const q=H(cam.position.x,cam.position.z)+12;if(cam.position.y<q)cam.position.y=q}
+  cam.lookAt(ME.tx,gy,ME.tz);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+  const ext=clamp(ME.dist*.85,420,2700),c=sun.shadow.camera;if(!ME.ext||Math.abs(ext/ME.ext-1)>.25){ME.ext=ext;Object.assign(c,{left:-ext,right:ext,top:ext,bottom:-ext,near:10,far:9000});c.updateProjectionMatrix();ME.shd=true}
+  if(!ME.sx||Math.hypot(ME.sx[0]-ME.tx,ME.sx[1]-ME.tz)>ext*.2){ME.sx=[ME.tx,ME.tz];ME.shd=true}
+  sun.position.set(ME.sx[0]+2300,2500,ME.sx[1]+1500);sun.target.position.set(ME.sx[0],0,ME.sx[1]);sun.target.updateMatrixWorld();
+  setTimeout(()=>{if(ME.need<=0)ME.shd=false},0);return true}
+
+/* ---- вход и выход ---- */
+function meOpen(id){BATTLE.map=null;ME.back=null;if(ME.mode0){BATTLE.mode=ME.mode0;ME.mode0=null}
+  const d=mapLoad(id);if(!d){toast('Карта не открылась');return}
+  document.body.appendChild($('hToast'));
+  closeTab();S.musicStop(.8);hangarScene(false);for(const t of ALL_BOTS)t.root.visible=false;player.root.visible=false;$('hangarUI').hidden=true;document.body.classList.add('inHangar','inEdit');
+  const same=ME.id===id&&ME.ret;ME.ret=0;mapClear();MAPC=null;phase='mapedit';ME.id=id;ME.d={n:d.n,b:d.b.map(b=>b.slice())};
+  mapTerr({h:d.h,p:d.p.slice()});mapEdges();const ed=STATIC_M.splice(0);MAP_M.push(...ed);ME.ob=[];ME.sel=0;if(!same){ME.undo=[];ME.redo=[]}ME.dirty=0;ME.saveT=0;ME.nid=1+d.o.reduce((a,o)=>Math.max(a,o.id||0),0);
+  for(const o of d.o){const c={...o};if(!c.id)c.id=ME.nid++;meAddO(c)}
+  for(const q of [smoke,fireP]){q.n=0;q.g.setDrawRange(0,0)} // дым с прошлого боя не висит над картой
+  meHelpers();scene.fog=null;ME.ext=0;ME.sx=null;Object.assign(ME,{distT:0,g:null,two:null});if(!same)Object.assign(ME,{tx:0,tz:0,dist:innerWidth>innerHeight?2700:4200,yaw:Math.PI/2,pitch:.9,zoomed:0});ME.ptr.clear();
+  meBuildUI();ME.ui.hidden=false;meBases();meSelBox();meUI();
+  if(!PROF.meHelp){PROF.meHelp=1;saveProf();meHelp()}}
+function meLeave(){meCancel();meGhost(null);for(const q of ME.ob)for(const m of q.ms){scene.remove(m);m.geometry.dispose()}ME.ob=[];for(const m of ME.bm||[])scene.remove(m);ME.bm=[];for(const k of ['ring','fr','fr2','ff'])if(ME[k])ME[k].visible=false;
+  Object.assign(sun.shadow.camera,{left:-480,right:480,top:480,bottom:-480,near:10,far:1600});sun.shadow.camera.updateProjectionMatrix();cam.near=1;scene.fog=new THREE.Fog(SKY,2600,9000);applyDraw();ME.ui.hidden=true;document.body.classList.remove('inEdit');player.root.visible=true}
+function meClose(){if(!meSave())return;meLeave();mapUse('std');goHangar();openPanel('maps')}
+// проедут ли танки от базы к базе
+function meCheck(){const w0=walls.length;for(const q of ME.ob){const s=obSolid(q.o,q.box);if(s&&s.min.y-H(q.o.x,q.o.z)<34)walls.push(s)}NAV.blk=null;terrLimits();
+  const [A,B]=ME.d.b;let r='';if(Math.hypot(A[0]-B[0],A[1]-B[1])<900)r='Базы слишком близко — разведи их хотя бы на 90 метров.';
+  else if(!navPath(A[0],A[1],B[0],B[1],{ms:.38,cl:32}))r='От базы до базы не проехать: дорогу закрывают стены или крутые склоны.';
+  walls.length=w0;NAV.blk=null;return r}
+function mePlay(train){const r=meCheck();if(r&&ME.warn!==r){ME.warn=r;meSheet('Есть проблема',`<p>${r}</p>`,[['Исправлю',()=>{}],['Всё равно в бой',()=>mePlay(train)]]);return}
+  ME.warn='';if(!meSave())return;const id=ME.id;meLeave();goHangar();ME.back=id;ME.ret=1;BATTLE.map=id;if(train){ME.mode0=BATTLE.mode;BATTLE.mode='train'}safeToBattle()}
+{const go0=goHangar;goHangar=function(){go0();if(ME.back){const id=ME.back;$('rHangar').textContent='В ангар';setTimeout(()=>{if(phase==='hangar'&&ME.back===id&&!window.__meHold)meOpen(id)},60)}}}
+
+/* ---- интерфейс ---- */
+function meBtn(cls,html,f,lab){const b=H_('button',cls,html);b.addEventListener('click',f);if(lab)b.setAttribute('aria-label',lab);return b}
+function meBuildUI(){if(ME.ui)return;const u=ME.ui=H_('div');u.id='me';document.body.appendChild(u);
+  const z=H_('div');z.id='meZone';u.appendChild(z);z.addEventListener('pointerdown',meDown);z.addEventListener('pointermove',meMove);z.addEventListener('pointerup',meUp);z.addEventListener('pointercancel',meUp);z.addEventListener('contextmenu',e=>e.preventDefault());
+  z.addEventListener('wheel',e=>{e.preventDefault();ME.dist=clamp(ME.dist*(1+e.deltaY*.001),160,6200);meCam()},{passive:false});
+  u.append(H_('div','meTop'),H_('div','meL'),H_('div','meB'));
+  const o=H_('div','meOrb','<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24a14 6 0 1 0 28 0M34 19l4 5-6 1.500M24 8v7M20.500 11 24 7.500 27.500 11M24 40v-5M20.500 37l3.500 3.500 3.500-3.500"/></g></svg><span>Поворот</span>');u.appendChild(o);let op=null;
+  o.addEventListener('pointerdown',e=>{e.preventDefault();op={x:e.clientX,y:e.clientY};try{o.setPointerCapture(e.pointerId)}catch(_){}});o.addEventListener('pointermove',e=>{if(!op)return;meOrb((e.clientX-op.x)*1.3,(e.clientY-op.y)*1.3);op={x:e.clientX,y:e.clientY}});for(const k of ['pointerup','pointercancel'])o.addEventListener(k,()=>{op=null});
+  addEventListener('keydown',e=>{if(phase!=='mapedit'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const c=e.code;if((e.ctrlKey||e.metaKey)&&c==='KeyZ'){e.preventDefault();e.shiftKey?meRedo():meUndo()}else if(c==='Delete'||c==='Backspace')meDelSel();else if(c==='KeyR')meRot();else if(c==='Escape'){ME.sel=0;meSelBox();meUI()}});
+  addEventListener('resize',meCam)}
+function meTop(){const t=ME.ui&&ME.ui.querySelector('.meTop');if(!t||phase!=='mapedit')return;t.textContent='';
+  t.appendChild(meBtn('meBk',mI('<path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'),meClose,'Назад'));
+  t.appendChild(meBtn('meNm',`<b>${esc(ME.d.n)}</b><small>${ME.dirty?'сохраняю…':'сохранено'} · ${ME.ob.length}/${M_MAXOB}</small>`,meRename,'Переименовать карту'));
+  const G=H_('div','meG');t.appendChild(G);
+  const a=meBtn('meT',mI('<path d="M9 5L4 10l5 5M4.500 10H14a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/>')+'<span>Назад</span>',meUndo,'Отменить');a.lastChild.textContent='Отмена';a.disabled=!ME.undo.length;G.appendChild(a);
+  const b=meBtn('meT',mI('<path d="M15 5l5 5-5 5M19.500 10H10a6 6 0 0 0 0 12h3" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/>')+'<span>Вернуть</span>',meRedo);b.disabled=!ME.redo.length;G.appendChild(b);
+  G.appendChild(meBtn('meT'+(ME.mir?' on':''),mI('<path d="M11 3h2v18h-2zM9 6v12H2zM15 6l7 12h-7z"/>')+'<span>Зеркало</span>',()=>{ME.mir=!ME.mir;toast(ME.mir?'Зеркало включено: всё повторяется на стороне врага':'Зеркало выключено');meSelBox();meTop()}));
+  G.appendChild(meBtn('meT'+(ME.snap?' on':''),mI('<path d="M3 3h18v18H3zM8.300 3v18M15.700 3v18M3 8.300h18M3 15.700h18" fill="none" stroke="currentColor" stroke-width="1.800"/>')+'<span>Сетка</span>',()=>{ME.snap=!ME.snap;meTop()}));
+  G.appendChild(meBtn('meT'+(ME.pitch>1.5?' on':''),mI('<path d="M12 5c5 0 8.500 4 10 7-1.500 3-5 7-10 7S3.500 15 2 12c1.500-3 5-7 10-7zM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z" fill-rule="evenodd"/>')+'<span>Сверху</span>',()=>{if(ME.pitch>1.5){ME.pitch=.85}else{ME.pitch=1.54;ME.yaw=Math.PI/2}meCam();meTop()}));
+  G.appendChild(meBtn('meT',mI('<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 14.500h2v2h-2zM12 5.500c2.200 0 3.800 1.400 3.800 3.300 0 2.300-2.700 2.700-2.700 5.700h-2.200c0-3.900 2.600-4 2.600-5.600 0-.8-.6-1.400-1.500-1.400-1 0-1.600.7-1.700 1.700H8.200c.1-2.200 1.700-3.700 3.800-3.700z" fill-rule="evenodd"/>')+'<span>Помощь</span>',meHelp));
+  t.appendChild(meBtn('mePl','ИГРАТЬ',()=>meSheet('Проверить карту','<p>Карта сохранится. После боя вернёшься сюда.</p>',[['Прокатиться',()=>mePlay(true)],['В бой с ботами',()=>mePlay(false)]])))}
+function meUI(){if(!ME.ui)return;meTop();const L=ME.ui.querySelector('.meL'),B=ME.ui.querySelector('.meB');L.textContent='';B.textContent='';
+  for(const [k,n,p] of ME_TOOLS){const b=meBtn(ME.tool===k?'on':'',mI(p)+'<span>'+n+'</span>',()=>{ME.tool=k;if(k!=='sel'){ME.sel=0}if(k==='add'&&!ME.zoomed&&ME.dist>1500){ME.zoomed=1;ME.distT=1400}meRing(null);meSelBox();meUI()});b.setAttribute('aria-pressed',ME.tool===k);L.appendChild(b)}
+  const tip=s=>B.appendChild(H_('p','meTip',s));
+  if(ME.tool==='add'){const r=H_('div','mePal');for(const k of MT_K){const b=meBtn(ME.type===k?'on':'',`<img alt="" src="${meThumb(k)}"><span>${MT[k].n}</span>`,()=>{ME.type=k;const s=r.scrollLeft;meUI();const q=ME.ui.querySelector('.mePal');if(q)q.scrollLeft=s});r.appendChild(b)}B.appendChild(r)}
+  else if(ME.tool==='ter'||ME.tool==='pnt'){const r=H_('div','meRow'),pn=ME.tool==='pnt';const seg=H_('div','meSeg');
+    (pn?M_PNT.map((p,i)=>[i,p[0],p[1]]):ME_OPS).forEach(([k,n,c])=>{const on=pn?ME.paint===k:ME.op===k;seg.appendChild(meBtn(on?'on':'',(c?`<i style="background:${c}"></i>`:'')+n,()=>{if(pn)ME.paint=k;else ME.op=k;const s=seg.scrollLeft;meUI();ME.ui.querySelector('.meSeg').scrollLeft=s}))});r.appendChild(seg);
+    const sl=(n,k,a,b,st,f)=>{const w=H_('label','meSl',`<span>${n} <b>${f(ME[k])}</b></span>`),i=H_('input');i.type='range';i.min=a;i.max=b;i.step=st;i.value=ME[k];i.setAttribute('aria-label',n);i.addEventListener('input',()=>{ME[k]=+i.value;w.querySelector('b').textContent=f(ME[k])});w.appendChild(i);r.appendChild(w)};
+    sl('Кисть','bs',60,1000,20,v=>Math.round(v/10)+' м');if(!pn)sl(ME.op==='hill'||ME.op==='ridge'?'Высота':'Сила','bk',10,100,5,v=>ME.op==='hill'||ME.op==='ridge'?Math.round((12+v*.9)/10*10)/10+' м':v+'%');B.appendChild(r)}
+  else if(ME.tool==='base'){const r=H_('div','meRow'),s=H_('div','meSeg');[['Наша база','#57d957'],['База врага','#ff4a3a']].forEach(([n,c],i)=>s.appendChild(meBtn(ME.bz===i?'on':'',`<i style="background:${c}"></i>`+n,()=>{ME.bz=i;meUI()})));r.appendChild(s);r.appendChild(H_('p','meTip','Нажми на карту или веди пальцем — база встанет туда. Танки выедут из круга лицом к врагу.'));B.appendChild(r)}
+  else if(ME.tool==='del')tip('Нажимай на блоки или веди по ним пальцем — они сотрутся. Ошибся — «Отмена».');
+  else if(!ME.sel)tip('Нажми на блок, чтобы выбрать его. Один палец двигает карту, два — приближают и крутят.');
+  else meProps(B);
+  B.classList.toggle('big',ME.tool==='add')}
+function meProps(B){const o=meOb(ME.sel).o,t=MT[o.t],r=H_('div','meRow meP'),P=H_('div','mePs');r.appendChild(P);
+  const st=(n,get,ch)=>{const w=H_('div','meSt',`<span>${n}</span>`),row=H_('div'),out=H_('b','',get());const mk=(s,txt)=>{const b=H_('button','',txt);b.setAttribute('aria-label',n+(s>0?' больше':' меньше'));let T=null;const go=np=>{meEdit(ob=>ch(ob,s),np);const q=meOb(ME.sel);if(q)out.textContent=get()};
+      const end=()=>{clearTimeout(T);T=null};b.addEventListener('pointerdown',e=>{e.preventDefault();go(false);const rep=()=>{go(true);T=setTimeout(rep,90)};T=setTimeout(rep,420)});for(const k of ['pointerup','pointercancel','pointerleave'])b.addEventListener(k,end);b.addEventListener('click',e=>{if(e.detail===0)go(false)});return b};row.append(mk(-1,'−'),out,mk(1,'+'));w.appendChild(row);P.appendChild(w)};
+  const m=v=>(Math.round(v)/10).toString().replace('.',',')+' м',cl=(v,a,b)=>clamp(v,a,b);
+  if(!t.fix){if(o.t==='bush')st('Размер',()=>m(o.w),(q,s)=>{q.w=q.d=cl(q.w+s*10,40,300)});
+    else{if(!t.plant){st('Ширина',()=>m(o.w),(q,s)=>{const v=cl(q.w+s*10,10,1200);q.w=v});st('Длина',()=>m(o.d),(q,s)=>{q.d=cl(q.d+s*10,10,1200)})}st('Высота',()=>m(o.h),(q,s)=>{q.h=cl(q.h+s*(q.h>=60?10:q.h>20||s>0&&q.h>=20?5:2),t.plant?30:10,400)})}}
+  if(!t.soft)st('Подъём',()=>m(o.e||0),(q,s)=>{q.e=cl((q.e||0)+s*5,0,400)});
+  if(t.clr){const c=H_('div','meCl');M_COL.forEach((k,i)=>{if(i===7&&o.t==='cont')return;const b=meBtn(o.c===i?'on':'',`<i style="background:${i===0?'linear-gradient(135deg,#9d9a92 50%,#b9a88a 50%)':'#'+k[1].toString(16).padStart(6,'0')}"></i>`,()=>{meEdit(q=>{q.c=i});meUI()},k[0]);c.appendChild(b)});P.appendChild(c)}
+  const A=H_('div','meAct');const ac=(n,p,f,c)=>A.appendChild(meBtn(c||'',mI(p)+'<span>'+n+'</span>',f));
+  if(!t.plant&&!t.fix)ac('Повернуть','<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/>',meRot);
+  ac('Копия','<path d="M8 2h13v13h-3V5H8zM3 7h13v14H3z"/>',meCopy);ac('Удалить',ME_TOOLS[5][2],meDelSel,'red');ac('Готово','<path d="M4 12.500l5 5L20 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',()=>{ME.sel=0;meSelBox();meUI()});
+  r.appendChild(A);B.appendChild(r)}
+function meRot(){const q=meOb(ME.sel);if(!q||MT[q.o.t].plant||MT[q.o.t].fix)return;meEdit(o=>{[o.w,o.d]=[o.d,o.w];meSnapO(o)});meUI()}
+function meDelSel(){const q=meOb(ME.sel);if(!q)return;mePush();const w=meTwin(q.o);if(w)meRemO(w.o.id);meRemO(q.o.id);ME.sel=0;meSelBox();meChanged();meUI()}
+function meCopy(){const q=meOb(ME.sel);if(!q)return;const o={...q.o,id:0,m:0};o.z+=o.d+20;if(Math.abs(o.z)>M_LIM)o.z=q.o.z-o.d-20;const n=meCommit(o);if(n){ME.sel=n.id;meSelBox();meUI()}}
+function meSheet(t,html,btns){const s=H_('div','meSh',`<div class="meShI"><h3>${t}</h3>${html}</div>`),r=H_('div','meShB');btns.forEach(([n,f],i)=>r.appendChild(meBtn(i===btns.length-1?'pri':'',n,()=>{if(f()!==false)s.remove()})));s.firstChild.appendChild(r);s.addEventListener('pointerdown',e=>{if(e.target===s)s.remove()});(phase==='mapedit'?ME.ui:document.body).appendChild(s);return s}
+function meRename(){const s=meSheet('Название карты','<input maxlength="24" aria-label="Название карты">',[['Отмена',()=>{}],['Сохранить',()=>{const v=i.value.trim();if(!v)return false;ME.d.n=v.slice(0,24);meChanged()}]]);const i=s.querySelector('input');i.value=ME.d.n;i.focus()}
+function meHelp(){meSheet('Как пользоваться',`<ul><li><b>Камера.</b> Два пальца: двигать, приближать, крутить. Кружок «Поворот» справа крутит и наклоняет вид.</li><li><b>Блоки.</b> Выбери внизу и нажми на карту. Веди пальцем — увидишь, куда встанет. Нажал на крышу блока — новый встанет сверху, на бок — вплотную.</li><li><b>Выбор.</b> Нажми на блок, потом тащи его или меняй размер, высоту и цвет внизу.</li><li><b>Холмы.</b> «Поднять» и «Опустить» — держи и веди. «Холм» — одно нажатие. «Хребет» — веди пальцем, получится гряда.</li><li><b>Зеркало.</b> Всё, что ставишь у себя, само появится у врага — карта честная.</li><li><b>Проезд.</b> Подними блок на 3,5 м и выше — под ним можно проехать.</li></ul><p>Карта сохраняется сама.</p>`,[['Понятно',()=>{}]])}
+// картинки блоков для палитры — настоящие модели, снятые один раз
+const meTh={};
+function meThumb(k){if(meTh[k])return meTh[k];try{const W=168,HH=112,s=new THREE.Scene(),t=MT[k];s.add(new THREE.HemisphereLight(0xffffff,0x77705a,.95));const l=new THREE.DirectionalLight(0xfff0d8,.9);l.position.set(-1,2,1.300);s.add(l);
+  const {ms,box}=obParts({t:k,x:0,z:0,w:t.w,d:t.d,h:t.h,e:0,c:t.c0||0,flat:1});const hh=box.max.y+(t.roof==='gable'?26:0);for(const m of ms){m.receiveShadow=false;s.add(m)}
+  const r=Math.hypot(Math.max(t.w,k==='tree'||k==='fir'?t.h*.6:0),Math.max(t.d,k==='tree'||k==='fir'?t.h*.6:0),hh)*.5,c=new THREE.PerspectiveCamera(28,W/HH,1,6000),D=r/Math.sin(14*Math.PI/180)*.98;c.position.set(-D*.55,hh/2+D*.5,D*.72);c.lookAt(0,hh/2,0);
+  const rt=new THREE.WebGLRenderTarget(W,HH),px=new Uint8Array(W*HH*4),ca=renderer.getClearAlpha(),cc=renderer.getClearColor(new THREE.Color()).clone();renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.clear();renderer.render(s,c);renderer.readRenderTargetPixels(rt,0,0,W,HH,px);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);rt.dispose();for(const m of ms)m.geometry.dispose();
+  const cv=document.createElement('canvas');cv.width=W;cv.height=HH;const g=cv.getContext('2d'),im=g.createImageData(W,HH);for(let y=0;y<HH;y++)im.data.set(px.subarray((HH-1-y)*W*4,(HH-y)*W*4),y*W*4);g.putImageData(im,0,0);meDirty();return meTh[k]=cv.toDataURL()}catch(_){return meTh[k]='data:,'}}
+
+/* ---- раздел «Карты» в ангаре ---- */
+function mapThumb(d,S0=150){const cv=document.createElement('canvas');cv.width=cv.height=S0;const g=cv.getContext('2d');if(!g||!g.createImageData)return cv;const im=g.createImageData(S0,S0),N=M_N,hx=k=>{const v=parseInt(M_PNT[k][1].slice(1),16);return [v>>16,v>>8&255,v&255]},C=M_PNT.map((_,i)=>hx(i)),A=2*ARENA;
+  if(!im||!im.data)return cv;
+  for(let y=0;y<S0;y++)for(let x=0;x<S0;x++){const i=clamp(Math.round((x/S0*A-ARENA-M_O)/M_S),1,N-2),j=clamp(Math.round((y/S0*A-ARENA-M_O)/M_S),1,N-2),k=j*N+i,s=clamp(1+(d.h[k+1]-d.h[k-1]+d.h[k+N]-d.h[k-N])*.012+d.h[k]*.0035,.45,1.6),c=C[d.p[k]],o=(y*S0+x)*4;for(let q=0;q<3;q++)im.data[o+q]=Math.min(255,c[q]*s);im.data[o+3]=255}
+  g.putImageData(im,0,0);const X=v=>(v+ARENA)/A*S0;for(const o of d.o){g.fillStyle=o.t==='bush'?'#3f5a2c':o.t==='tree'||o.t==='fir'?'#2c4a2a':o.t==='crate'?'#a87a45':o.t==='rock'?'#5e574c':o.t==='house'?'#8a3f2d':'#3c3f44';if(MT[o.t].plant){g.beginPath();g.arc(X(o.x),X(o.z),Math.max(1.5,(o.t==='bush'?o.w/2:22)/A*S0),0,7);g.fill()}else g.fillRect(X(o.x-o.w/2),X(o.z-o.d/2),Math.max(1.5,o.w/A*S0),Math.max(1.5,o.d/A*S0))}
+  d.b.forEach((b,q)=>{g.fillStyle=q?'rgba(255,70,55,.55)':'rgba(80,225,85,.55)';g.beginPath();g.arc(X(b[0]),X(b[1]),S0*.06,0,7);g.fill()});return cv}
+Object.assign(TITLES,{maps:'Карты'});
+FEED.splice(2,0,['maps','Карты']);FEED_FI.maps='M2 5l6-2.500 8 3L22 3v16.500L16 22l-8-3-6 2.500zM8.800 5.200v11.700l6.400 2.400V7.600z';
+PANELS.maps=b=>{
+  const tpl=H_('div','mpNew');tpl.appendChild(H_('b','','Новая карта'));
+  for(const [k,n] of [['flat','Пустое поле'],['hills','Случайные холмы'],['std','Копия «Бетонки»']])tpl.appendChild(meBtn('act',n,()=>{const d=mapTpl(k),id=mapNew(),l=mapList();if(k!=='std')d.n='Карта '+(l.length+1);if(mapSave(id,d))meOpen(id)}));
+  tpl.appendChild(meBtn('act sec','Вставить код',mapPaste));b.appendChild(tpl);
+  const g=H_('div','mpG'),sel=PROF.map&&mapList().some(x=>x.id===PROF.map)?PROF.map:'std';
+  const card=(id,n,d,sub)=>{const c=H_('div','mpC'+(sel===id?' on':''));c.appendChild(mapThumb(d));const r=H_('div','mpR',`<b>${esc(n)}</b><small>${sub}</small>`),a=H_('div','mpA');
+    a.appendChild(meBtn(sel===id?'sel':'','<span>'+(sel===id?'Выбрана':'Выбрать')+'</span>',()=>{PROF.map=id;saveProf();refreshPanel();toast('Бои теперь на карте «'+n+'»')}));
+    if(id!=='std'){a.appendChild(meBtn('pri','Изменить',()=>meOpen(id)));a.appendChild(meBtn('ic','⋯',()=>mapMenu(id,n),'Ещё'))}
+    r.appendChild(a);c.appendChild(r);g.appendChild(c)};
+  card('std','Бетонка',PANELS.maps.std||(PANELS.maps.std=mapTpl('std')),'обычная карта игры');
+  for(const x of mapList()){const d=mapLoad(x.id);if(d)card(x.id,x.n,d,d.o.length+' блоков')}
+  b.appendChild(g)};
+function mapMenu(id,n){const s=meSheet(esc(n),'',[['Закрыть',()=>{}]]),r=H_('div','meShM');const it=(t,f,c)=>r.appendChild(meBtn(c||'',t,()=>{s.remove();f()}));
+  it('Сделать копию',()=>{const d=mapLoad(id),c={...d,n:(d.n+' копия').slice(0,24)};if(mapSave(mapNew(),c))refreshPanel()});
+  it('Скопировать код карты',()=>mapCode(id));
+  it('Удалить',()=>meSheet('Удалить «'+esc(n)+'»?','<p>Карту нельзя будет вернуть.</p>',[['Оставить',()=>{}],['Удалить',()=>{mapDel(id);refreshPanel()}]]),'red');
+  s.firstChild.insertBefore(r,s.firstChild.lastChild)}
+function mapCode(id){const c='CHMAP1:'+b64(new TextEncoder().encode(JSON.stringify(mapPack(mapLoad(id)))));const s=meSheet('Код карты','<p>Отправь его другу или мне — карта откроется через «Вставить код».</p><textarea readonly rows="3" aria-label="Код карты"></textarea>',[['Закрыть',()=>{}],['Скопировать',()=>{const t=s.querySelector('textarea');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(c).catch(()=>{});toast('Код скопирован');return true}]]);s.querySelector('textarea').value=c}
+function mapPaste(){const s=meSheet('Вставить код карты','<textarea rows="3" placeholder="CHMAP1:…" aria-label="Код карты"></textarea>',[['Отмена',()=>{}],['Добавить',()=>{try{const t=s.querySelector('textarea').value.replace(/\s/g,'');if(!t.startsWith('CHMAP1:'))throw 0;const d=mapUnpack(JSON.parse(new TextDecoder().decode(unb64(t.slice(7)))));if(mapSave(mapNew(),d)){refreshPanel();toast('Карта «'+d.n+'» добавлена')}}catch(_){toast('Это не код карты или он скопирован не целиком');return false}}]])}
+// выбор карты прямо в «Режиме боя»
+{const m0=PANELS.modes;PANELS.modes=b=>{m0(b);hh(b,'Карта');const n=PROF.map&&PROF.map!=='std'&&(mapList().find(x=>x.id===PROF.map)||{}).n;hrow(b,n?esc(n):'Бетонка',n?'твоя карта':'обычная карта игры','Сменить',true,()=>openPanel('maps'))}}
 
 }
 </script>
