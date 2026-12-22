@@ -143,12 +143,17 @@ body.cmOn #hangarUI::before{display:none}
 #hShop{position:absolute;right:var(--edgeR);top:0;width:48px;height:calc(44px + env(safe-area-inset-top,0px));min-height:0;padding:env(safe-area-inset-top,0px) 0 0;border-radius:0;background:none;color:#3b2600!important;display:grid;place-items:center}
 #hShop::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ffd84a,#f5b01a);clip-path:polygon(0 0,100% 0,100% 100%,9px 100%,0 calc(100% - 9px))}
 #hShop svg{position:relative;width:26px;height:26px;fill:currentColor}#hShop .badge{top:auto;bottom:-5px;right:0;border-radius:2px;box-shadow:none;background:#e8261b}
-#hOffers{position:absolute;right:var(--edgeR);top:calc(max(6px,env(safe-area-inset-top)) + 48px);display:flex;flex-direction:column;gap:6px;width:180px}
-.ofc{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:46px;padding:4px 6px 4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--pan);text-align:left}
-.ofc b{display:flex;align-items:center;gap:3px;font:600 11px/1.15 Montserrat,sans-serif}.ofc small{display:block;font-size:9.5px;color:#aab4bf}
-.ofart{width:40px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}.ofart .i{width:22px;height:22px}
-.of1 .ofart{background:linear-gradient(135deg,#7a4dff,#c63fd0)}.of2 .ofart{background:linear-gradient(135deg,#2f7bff,#18b5c9)}.of3 .ofart{background:linear-gradient(135deg,#2fae5b,#9bd43a)}
-.ofc .pl{width:13px;height:13px;color:var(--acc)}
+#hOffers{position:absolute;right:var(--edgeR);top:calc(max(6px,env(safe-area-inset-top)) + 76px);display:flex;flex-direction:column;gap:12px}
+#hangarUI .bn{position:relative;overflow:hidden;width:164px;height:52px;min-height:0;padding:0;background:none;border-radius:0;color:#fff;text-align:left;touch-action:pan-y;transition:filter .12s}#hangarUI .bn:active{filter:brightness(1.2)}
+.bnB{position:absolute;inset:0;width:100%;height:100%}.bnB .c{fill:var(--c);transition:fill .35s}
+.bnS{position:absolute;inset:0}.bnS>img{position:absolute;right:6px;bottom:4px;width:74px;height:44px;object-fit:contain;object-position:50% 60%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}.bnS>img.tk{width:84px;height:44px;right:5px}.bnS>img.tk.ant{height:59px;right:4px}.bnS>img.ic{width:52px;right:14px}
+.bnT{position:absolute;left:9px;top:0;bottom:0;width:80px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,.85)}.bnT b{font:600 11px/1.18 Montserrat,sans-serif}
+.bnI{display:flex;align-items:center;gap:4px;white-space:nowrap}.bnI small{font:600 10.5px/1 Montserrat,sans-serif;color:#fff}.bnI svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round}.bnI .cmc{flex:none;width:12px;height:12px;margin:0}.bnI em{font:700 9.5px/1 Montserrat,sans-serif;font-style:normal;padding:2px 3px;color:#1f1405;background:#ffb347}
+.bnO{position:absolute;right:9px;bottom:5px;z-index:2;display:flex;gap:3px}.bnO i{position:relative;width:7px;height:7px;display:grid;place-items:center}.bnO i::before{content:'';width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.5)}.bnO .on::before{background:#fff}
+.bnO svg{position:absolute;inset:-1.5px;width:10px;height:10px;transform:rotate(-90deg);opacity:0}.bnO circle{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:35.2;stroke-dashoffset:35.2}.bnO .on svg{opacity:1}.bnO .on circle{animation:bnR 6s linear forwards}
+.bnS.nx{animation:bnN .36s cubic-bezier(.2,.8,.3,1)}.bnS.pv{animation:bnP .36s cubic-bezier(.2,.8,.3,1)}.bnS.out{opacity:0}.bnS.out.nx{animation:bnNo .3s ease-in}.bnS.out.pv{animation:bnPo .3s ease-in}
+@keyframes bnR{to{stroke-dashoffset:0}}@keyframes bnN{from{transform:translateX(26px);opacity:0}}@keyframes bnP{from{transform:translateX(-26px);opacity:0}}@keyframes bnNo{from{opacity:1}to{transform:translateX(-22px);opacity:0}}@keyframes bnPo{from{opacity:1}to{transform:translateX(22px);opacity:0}}
+@media (max-width:790px){#hangarUI .bn{width:144px;height:47px}#hOffers{gap:12px}.bnS>img.tk{width:72px;height:39px}.bnS>img.tk.ant{height:51px}.bnS>img{width:62px;height:39px}.bnT{width:74px;left:8px}.bnT b{font-size:10px}}
 #hSess{position:absolute;right:var(--edgeR);bottom:86px;width:46px;height:46px;border-radius:12px;border:2px solid #c4b5ff;background:linear-gradient(180deg,#8a72ff,#5a3fe0);display:grid;place-items:center}
 #hTank{position:absolute;left:calc(var(--side) + 92px);bottom:140px;display:flex;align-items:center;gap:5px;padding:3px 10px;min-height:0;border-radius:10px;background:var(--pan);border:2px solid var(--line)}
 #hTank b{font:700 14px Montserrat,sans-serif}#hTank small{font-size:10px;color:#aab4bf}#hTank .info{width:16px;height:16px;border-radius:50%;border:1.5px solid #aab4bf;display:grid;place-items:center;font:700 10px Montserrat,sans-serif;color:#aab4bf}
@@ -242,14 +247,11 @@ body:not(.touch) #ammo{right:120px;bottom:30px}
 /* компактнее на низких экранах */
 @media (max-height:430px){
   #hEvents{gap:5px}.evc{width:66px}.evart{width:48px;height:32px}.evart .i{width:24px;height:24px}
-  #hOffers{width:160px;gap:4px}.ofc{min-height:40px}.ofart{width:32px;height:28px}
   #hBottom{height:62px}#hKit{bottom:72px;padding-top:11px}#hTank{bottom:124px}#hSess{bottom:76px;width:40px;height:40px}
   .tc{width:116px}.tc img{width:72px;height:31px}
 }
 @media (max-width:920px){
   #hRes .xp{display:none}
-  #hOffers{width:62px;gap:4px}
-  .ofc{flex-direction:column-reverse;min-height:0;padding:3px;gap:1px;align-items:center}.ofc>div{text-align:center}.ofc b,.ofc small:not(.tm){display:none}.ofart{width:44px;height:30px}
 }
 @media (max-width:640px){#hEvents,#hTank small{display:none}.sideB small{display:none}#hRes{gap:6px}.r{font-size:11px}}
 .shopi .tg{grid-column:1/-1}
@@ -737,6 +739,7 @@ body>#hToast{position:fixed;z-index:95;color:#fff;background:rgba(20,24,30,.94);
 .shK{--m:#8a3f16}.shK.th-ic{--m:#22507d}.shK.th-rd{--m:#7d241c}.shK.th-gd{--m:#8a6418}.shK.th-gr{--m:#46582a}.shK.th-pu{--m:#53338a}
 .shKz.in::before{animation:shKd .3s ease-out}.shKz.in .shK{animation:shK .46s cubic-bezier(.18,1.18,.36,1)}.shKz.in .shKs>*{animation:shKi .42s .13s cubic-bezier(.2,.9,.3,1) backwards}.shKz.in .shKr>*{animation:shKr .32s .14s ease-out backwards}.shKz.in .shKr>:nth-child(2){animation-delay:.18s}.shKz.in .shKr>:nth-child(3){animation-delay:.22s}.shKz.in .shKr>:nth-child(4){animation-delay:.26s}
 .shKz.bye{pointer-events:none}.shKz.bye::before{opacity:0}.shKz.bye .shK{transform:translateY(118%);opacity:.4}
+.shKz.late::before,.shKz.late .shK{animation-delay:.24s!important;animation-fill-mode:backwards!important}.shKz.late .shKs>*,.shKz.late .shKr>*{animation-delay:.4s!important}
 @keyframes shKd{from{opacity:0}}@keyframes shK{from{transform:translateY(112%) scale(.95)}}@keyframes shKi{from{transform:translateY(26px) scale(.9);opacity:0}}@keyframes shKr{from{transform:translateY(16px);opacity:0}}
 .shKh{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 14px 0 4px}.shKh h3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.2 Montserrat,sans-serif}
 #hangarUI .shKx{width:44px;height:40px;min-width:0;min-height:0;padding:0;background:none;color:#fff;display:grid;place-items:center}.shKx svg{width:16px;height:16px}
@@ -5696,6 +5699,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.39','Баннеры в ангаре','Справа в ангаре теперь два баннера с предложениями: танки и наборы. Они листаются сами, можно и пальцем. Нажал — откроется магазин на этом месте и окно покупки. Таймер стоит только у тех предложений, которые правда заканчиваются.'],
   ['обновление 2.38','Магазин одной лентой','Теперь магазин можно просто листать вниз: все разделы идут подряд, а вкладка слева сама переключается. Нажал на вкладку — лента плавно доедет до раздела. После покупки остаёшься на том же месте.'],
   ['обновление 2.37','Новый магазин','Магазин теперь на весь экран: 11 разделов, крупные карточки и новые наборы. Нажми на товар — снизу выедет окно: что внутри, сколько стоит, шансы у контейнеров и характеристики у танков. Ещё появились премиум на 14 и 30 дней, контейнеры пачками, пять слотов разом и покупка расходников сразу по несколько штук. Плюсик у золота и серебра открывает нужный раздел. Всё за игровое золото и серебро.'],
   ['обновление 2.36','Редактор карт 2.0','Теперь 100 блоков и 16 материалов: железная дорога с поездами, город, военное, завод, природа. Блоки крутятся на любой угол, наклоняются и опускаются в землю, а на рампу, площадку, ступени и перрон танк может заехать. Новое: «Линия» и «Группа», горы за границей карты, вода, небо и вид границы. Для примера есть готовая карта «Станция».'],
@@ -5850,17 +5854,9 @@ function drawEvents(){
   if(t.in)tr.appendChild(H_('em','badge',String(t.pts)));
   tr.addEventListener('click',()=>openPanel('tours'));box.appendChild(tr);
 }
-function drawOffers(){
-  const box=$('hOffers');box.textContent='';
-  const card=(cls,title,sub,tkey,fn,art)=>{const b=H_('button','ofc '+cls,`<div><b>${title}</b><small>${sub}</small>${tkey?`<small class="tm" data-t="${tkey}"></small>`:''}</div><span class="ofart">${art}</span>`);b.addEventListener('click',fn);box.appendChild(b)};
-  card('of1','Розыгрыш «Стальной вал»','попытка — 150 золота','sun',()=>openPanel('raffle'),ico('tours'));
-  const day=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
-  card('of2','Персональная поставка №'+day,PROF.offer.date===dayStr()&&PROF.offer.bought?'куплено сегодня':'скидка до −40%','mid',()=>openPanel('shop','personal'),ico('gift'));
-  const ads=PROF.ads.date===dayStr()?PROF.ads.n:0;
-  card('of3',ico('play','pl')+' Контейнер за рекламу',ads>=5?'на сегодня всё':'осталось '+(5-ads)+' из 5','',()=>openPanel('ad'),ico('storage'));
-}
+function drawOffers(){if(window.__shReady)bnDraw($('hOffers'))} // сами баннеры — в shop.js
 function drawTimers(){
-  for(const e of document.querySelectorAll('#hangarUI .tm')){const t=e.dataset.t;e.textContent=(t==='mid2'?'':'⏱ ')+left(t==='ev'?eventEnd()-Date.now():t==='tour'||t==='sun'?msToSunday():msToMidnight())}
+  for(const e of document.querySelectorAll('#hangarUI .tm[data-t]')){const t=e.dataset.t;e.textContent=(t.endsWith('2')?'':'⏱ ')+left(t==='ev'?eventEnd()-Date.now():t==='tour'||t==='sun2'?msToSunday():msToMidnight())}
   const fw=PROF.fw[PROF.tank]!==dayStr();
   // ×2 за первую победу дня на этом танке: горит красным, пока не забрал; потом серым — сколько ждать нового
   $('hBonus').innerHTML=`<span class="hbT"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5"/><path d="M6 3v3.200H8.300"/></svg><small class="tm" data-t="mid2">${left(msToMidnight())}</small></span><b>×2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 7.100 7.700.8-5.800 5.200 1.700 7.600L12 18.300l-6.800 3.900 1.700-7.600L1.100 9.400l7.700-.8z"/></svg></b>`;$('hBonus').title=fw?'Первая победа дня: опыт ×2':'Сегодня ×2 уже получен, новый — через';
@@ -8278,7 +8274,7 @@ const shNew=s=>s==='gift'||s==='main'?(PROF.gift!==new Date().toLocaleDateString
 // одна лента: все разделы подряд, вкладки слева прыгают к своему месту и сами переключаются при листании
 function drawShop(b){b.textContent='';const L=shItems();const it=SH.it&&L.find(p=>p.id===SH.it);
   fsTop(b,'Магазин',()=>closeTab());const cr=b.querySelector&&b.querySelector('.fsCur');if(cr)cr.insertAdjacentHTML('afterbegin',`<span class="r prem${premOn()?'':' off'}">${premIco()}<b>${premOn()?left(PROF.prem-Date.now()):'0д'}</b></span>`);
-  const w=H_('div','shW'),nav=H_('nav','shN'),g=H_('div','shG'),tab={},sec={},cards=[];nav.setAttribute('aria-label','Разделы магазина');w.appendChild(nav);w.appendChild(g);
+  const w=H_('div','shW'),nav=H_('nav','shN'),g=H_('div','shG'),tab={},sec={},el={},cards=[];nav.setAttribute('aria-label','Разделы магазина');w.appendChild(nav);w.appendChild(g);
   for(const [k,n,p] of SH_SEC){const ls=L.filter(p=>p.s===k||p.s2===k);if(!ls.length)continue;
     const x=tab[k]=H_('button','',`<svg viewBox="0 0 24 25" aria-hidden="true"><path fill-rule="evenodd" d="${p}"/></svg><span>${n}</span>`),c=shNew(k);if(c)x.appendChild(H_('em','badge',String(c)));x.addEventListener('click',()=>jump(k,true));nav.appendChild(x);
     const S=sec[k]=H_('section','shSn');S.setAttribute('aria-label',n);g.appendChild(S);
@@ -8286,7 +8282,7 @@ function drawShop(b){b.textContent='';const L=shItems();const it=SH.it&&L.find(p
     hs.forEach((h,i)=>{S.appendChild(H_('h3','shH',`<svg viewBox="0 0 24 25" aria-hidden="true"><path fill-rule="evenodd" d="${p}"/></svg>${k==='main'||k==='tanks'||k==='prem'||k==='test'||h===n?h:`${n} <span>/ ${h}</span>`}`));
       if(!i&&k==='prem')S.appendChild(H_('p','shNt',premOn()?'Премиум активен: осталось '+left(PROF.prem-Date.now())+'.':'Премиум сейчас не активен. С ним +50% серебра и опыта за каждый бой.'));
       if(!i&&k==='box')S.appendChild(H_('p','shNt','Шансы видны внутри каждого контейнера. Купленные пачкой лежат в «Хранилище».'));
-      const r=H_('div','shR');for(const p of ls)if((p.s!==k&&p.h2||p.h)===h){const c=shCard(p);if(SH.fl[p.id])c.fill();else cards.push(c);r.appendChild(c)}S.appendChild(r)})}
+      const r=H_('div','shR');for(const p of ls)if((p.s!==k&&p.h2||p.h)===h){const c=shCard(p);if(p.s===k)el[p.id]=c;if(SH.fl[p.id])c.fill();else cards.push(c);r.appendChild(c)}S.appendChild(r)})}
   g.appendChild(H_('p','shNt end','Игра офлайн: настоящие деньги здесь не нужны. Золото дают задачи, события, турниры, подарки и контейнеры.'));
   b.appendChild(w);if(!b.querySelector){cards.forEach(c=>c.fill());return}
   const mark=k=>{if(mark.k===k)return;mark.k=SH.sec=k;for(const n in tab){tab[n].classList.toggle('on',n===k);tab[n].setAttribute('aria-current',n===k)}
@@ -8297,7 +8293,7 @@ function drawShop(b){b.textContent='';const L=shItems();const it=SH.it&&L.find(p
   const jump=(k,sm)=>{lock=k;mark(k);g.scrollTo({top:topOf(k),behavior:sm?'smooth':'auto'})};
   g.addEventListener('scroll',spy,{passive:true});for(const e of ['pointerdown','touchstart','wheel'])g.addEventListener(e,()=>{if(lock!==null){lock=null;g.scrollTo({top:g.scrollTop})}},{passive:true});
   if(typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);if(e.target.fill)e.target.fill()}},{root:g,rootMargin:'320px 0px'});cards.forEach(c=>io.observe(c))}else cards.forEach(c=>c.fill());
-  if(SH.go){const k=sec[SH.go]?SH.go:'main';SH.go=null;jump(k)}else{g.scrollTop=SH.scroll;if(sec[SH.sec]&&SH.lk){lock=SH.sec;mark(SH.sec)}else spy()}SH.lk=0;mark.r=1;
+  if(SH.go){const k=sec[SH.go]?SH.go:'main';SH.go=null;jump(k);const c=it&&el[it.id];if(c){const y=c.getBoundingClientRect(),G=g.getBoundingClientRect();if(y.bottom>G.bottom-4||y.top<G.top)g.scrollTop+=y.top-G.top-(G.height-y.height)/2}if(it)SH.late=1}else{g.scrollTop=SH.scroll;if(sec[SH.sec]&&SH.lk){lock=SH.sec;mark(SH.sec)}else spy()}SH.lk=0;mark.r=1;
   if(it)b.appendChild(shDetail(b,it));else SH.on=null}
 /* ---- карточка товара: выезжает снизу на весь экран ----
    Слева картинка и листание по содержимому, справа описание, состав и покупка. */
@@ -8321,8 +8317,8 @@ function shPage(i){if(i.a==='G:cons'||i.a==='G:amu'){const m=i.a==='G:cons'?CONS
   if(i.a==='G:cmo')return `<div class="shSg cm">${CAMOS.filter(c=>c.price.box).map(c=>c.id).map(c=>`<i style="background-image:url(${cmSwatch(c)})"></i>`).join('')}</div>`;
   return `<div class="shSc k1${i.a[1]===':'?' tk':''}"><img class="s0${i.a==='prem'||i.a==='fxp'?' ic':''}" ${shSrc(i.a)} alt=""></div>`}
 function shClose(){const k=document.querySelector('.shKz:not(.bye)');SH.it=null;SH.on=null;if(!k)return;k.classList.add('bye');k.style.opacity='';k.firstChild.style.transform='';setTimeout(()=>k.remove(),300)}
-function shDetail(b,p){const z=H_('div','shKz'+(SH.on===p.id?'':' in')),d=H_('div','shK th-'+p.th),left0=shLeft(p),old=shOld(p),its=shIn(p),N=its.length>1?its.length+1:1;if(SH.on!==p.id)SH.pg=0;SH.on=p.id;SH.pg=Math.min(SH.pg||0,N-1);
-  z.appendChild(d);z.addEventListener('click',e=>{if(e.target===z)shClose()});d.setAttribute('role','dialog');d.setAttribute('aria-label',p.n);
+function shDetail(b,p){const z=H_('div','shKz'+(SH.on===p.id?'':' in')+(SH.late?' late':'')),d=H_('div','shK th-'+p.th),left0=shLeft(p),old=shOld(p),its=shIn(p),N=its.length>1?its.length+1:1;if(SH.on!==p.id)SH.pg=0;SH.on=p.id;SH.pg=Math.min(SH.pg||0,N-1);
+  SH.late=0;z.appendChild(d);z.addEventListener('click',e=>{if(e.target===z)shClose()});d.setAttribute('role','dialog');d.setAttribute('aria-label',p.n);
   const hd=H_('div','shKh',`<h3>${p.s==='prem'?'Премиум: ':''}${p.n}</h3><span class="shKc">${p.g||p.sv?`<i class="cmc ${p.g?'g':'s'}"></i>${fmt(p.g?PROF.gold:PROF.silver)}`:''}</span>`),x=H_('button','shKx',SH_X);x.setAttribute('aria-label','Закрыть');x.addEventListener('click',shClose);hd.insertBefore(x,hd.firstChild);d.appendChild(hd);
   const w=H_('div','shKw');d.appendChild(w);
   // слева
@@ -8371,6 +8367,26 @@ function shGot(b,p,got){const s=H_('div','shW2',`<div class="shGt"><div class="s
 PANELS.shop=(b,a)=>{SH.on=null;const k={'Премиум аккаунт':'prem','Подарок':'gift','Обмен':'exch'}[a]||a;if(SH.keep)SH.lk=1;else{SH.q=1;SH.it=null;SH.scroll=0;SH.go='main';if(SH_SEC.some(s=>s[0]===k))SH.go=k;else if(k){const p=shItems().find(p=>p.id===k);if(p){SH.go=p.s;SH.it=k}}}drawShop(b)};
 // из осмотра танка — назад к тому же товару
 function shBack(){const r=SH.ret;if(!r)return false;SH.ret=null;SH.it=r.it;SH.keep=1;openPanel('shop');SH.keep=0;return true}
+/* ---- баннеры в ангаре справа: предложения листаются, нажал — магазин на этом месте и карточка товара ---- */
+const BN={i:[0,0],t:[0,0],el:[],L:[]},BN_SEC=6000;
+const BN_CLK='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5"/><path d="M6 3v3.200H8.300"/></svg>';
+const BN_BG='<svg class="bnB" viewBox="0 0 446 145" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h446v145H0z" fill="rgba(24,30,37,.74)"/><path class="c" d="M446 22v36l-120 42 120-8v53H140l92-39-62-14 120-8z"/><path d="M5 5h420l16 16v119H20L5 125z" fill="none" stroke="rgba(214,224,232,.34)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
+function bnLists(){const L=shItems(),by=id=>L.find(p=>p.id===id),ok=p=>p&&shLeft(p)>0,A=[],B=[];
+  for(const [p,c] of [[by('t_e100p'),'#1c86e8'],[by('t_fv183'),'#e2452f'],...L.filter(p=>p.tank&&p.id!=='t_e100p'&&p.id!=='t_fv183').map(p=>[p,'#8a54e6'])])if(ok(p))A.push({p,n:p.n,c,art:'t:'+p.tank});
+  A.splice(2);A.push({n:'Розыгрыш ИС-7',c:'#4f9d3a',art:'t:is7',tm:'sun2',fn:()=>openPanel('raffle')});
+  for(const [id,n,c,art] of [['kit','Набор «Командир»','#f0861f','bb'],['personal','Поставка<br>дня','#8a54e6',null],['s_fv','Королевский молот','#e2452f','t:fv183'],['s_e1','Золотая крепость','#e0a21e','t:e100p'],['s_tr','Ящик трофеев','#1c86e8','many']]){const p=by(id);if(ok(p)&&B.length<4)B.push({p,n,c,art:art||p.art[0],tm:id==='personal'?'mid2':''})}
+  return [A,B]}
+function bnSlide(b,k,dir){const L=BN.L[k],x=L[BN.i[k]=(BN.i[k]+L.length)%L.length],p=x.p,old=p&&shOld(p),s=H_('span','bnS'+(dir?(dir>0?' nx':' pv'):''),`<img class="${x.art==='t:fv183'?'tk ant':x.art[1]===':'?'tk':x.art==='prem'?'ic':''}" ${shSrc(x.art)} alt=""><span class="bnT"><b>${x.n}</b>${x.tm?`<span class="bnI">${BN_CLK}<small class="tm" data-t="${x.tm}">${left(x.tm==='mid2'?msToMidnight():msToSunday())}</small></span>`:`<span class="bnI">${old?`<em>−${Math.round((1-p.g/old)*100)}%</em>`:''}<small>${fmt(p.g)}</small><i class="cmc g"></i></span>`}</span>`);
+  const o=b.querySelector&&b.querySelector('.bnS:not(.out)');if(o){if(dir){o.className='bnS out'+(dir>0?' nx':' pv');setTimeout(()=>o.remove(),380)}else o.remove()}
+  if(b.style.setProperty)b.style.setProperty('--c',x.c);b.setAttribute('aria-label',x.n.replace('<br>',' '));b.appendChild(s);BN.t[k]=Date.now();
+  if(b.querySelectorAll)b.querySelectorAll('.bnO i').forEach((e,i)=>{e.className='';if(i===BN.i[k]){void e.getBoundingClientRect();e.className='on'}})}
+function bnDraw(box){box.textContent='';BN.L=bnLists();BN.el=BN.L.map((L,k)=>{if(!L.length)return null;const b=H_('button','bn',BN_BG+(L.length>1?`<span class="bnO">${L.map(()=>'<i><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.600"/></svg></i>').join('')}</span>`:''));
+  let x0=null,mv=false;b.addEventListener('pointerdown',e=>{x0=e.clientX;mv=false});b.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>22&&L.length>1){mv=true;BN.i[k]+=d<0?1:-1;bnSlide(b,k,d<0?1:-1);setTimeout(()=>mv=false,60)}});b.addEventListener('pointercancel',()=>x0=null);
+  b.addEventListener('click',()=>{if(mv)return;const x=L[BN.i[k]];if(x.fn)x.fn();else openPanel('shop',x.p.id)});
+  bnSlide(b,k,0);box.appendChild(b);return b})}
+// листаются сами по очереди, пока открыт ангар и ничего поверх не открыто
+setInterval(()=>{if(phase!=='hangar'||document.hidden)return;const n=Date.now(),idle=!!curPanel;BN.el.forEach((b,k)=>{if(!b)return;if(idle){BN.t[k]=n;return}if(BN.L[k].length>1&&n-BN.t[k]>=BN_SEC+k*900){BN.i[k]++;bnSlide(b,k,1)}})},300);
+window.__shReady=1;if(phase==='hangar')drawOffers();
 
 }
 </script>
