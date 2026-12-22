@@ -712,7 +712,7 @@ body>#hToast{position:fixed;z-index:95;color:#fff;background:rgba(20,24,30,.94);
 #hangarUI .shN button{position:relative;flex:1 0 43px;max-height:60px;min-height:0;padding:0;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#dfe4e8}.shN svg{width:20px;height:20px;fill:currentColor}.shN span{font:600 9px/1 Montserrat,sans-serif}
 #hangarUI .shN .on{color:#ffb347;background:linear-gradient(90deg,transparent,rgba(255,179,71,.24));box-shadow:inset -3px 0 0 #ffb347}.shN .badge{top:3px;right:12px;border-radius:2px;box-shadow:none;background:#e8261b}
 .shG{flex:1;min-width:0;overflow-y:auto;padding:6px max(14px,var(--sr)) 18px 16px;scrollbar-width:none}
-.shH{display:flex;align-items:center;gap:8px;margin:12px 0 9px;padding-bottom:6px;font:500 17px/1.1 Montserrat,sans-serif;color:#f1f3f5;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,#f1f3f5 0 34%,rgba(255,255,255,.18) 34%) 1}.shH svg{width:17px;height:17px;fill:#ffb347}.shH:first-child{margin-top:4px}
+.shH{display:flex;align-items:center;gap:8px;margin:12px 0 9px;padding-bottom:6px;font:500 17px/1.1 Montserrat,sans-serif;color:#f1f3f5;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,#f1f3f5 0 34%,rgba(255,255,255,.18) 34%) 1}.shH svg{width:17px;height:17px;fill:#ffb347}.shSn:first-child .shH:first-child{margin-top:4px}.shSn+.shSn{margin-top:22px}.shH span{color:#9aa4ad;font-size:14.5px}.shNt.end{margin-top:18px}.shG{overscroll-behavior:contain}
 .shR{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px 12px}
 #hangarUI .shC{min-width:0;min-height:0;padding:0;background:none;border-radius:0;display:flex;flex-direction:column;text-align:left}.shC.big{grid-column:span 2}
 .shB{position:relative;display:block;width:100%;height:146px;overflow:hidden;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}.shC.sq .shB{height:112px}
@@ -5696,6 +5696,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.38','Магазин одной лентой','Теперь магазин можно просто листать вниз: все разделы идут подряд, а вкладка слева сама переключается. Нажал на вкладку — лента плавно доедет до раздела. После покупки остаёшься на том же месте.'],
   ['обновление 2.37','Новый магазин','Магазин теперь на весь экран: 11 разделов, крупные карточки и новые наборы. Нажми на товар — снизу выедет окно: что внутри, сколько стоит, шансы у контейнеров и характеристики у танков. Ещё появились премиум на 14 и 30 дней, контейнеры пачками, пять слотов разом и покупка расходников сразу по несколько штук. Плюсик у золота и серебра открывает нужный раздел. Всё за игровое золото и серебро.'],
   ['обновление 2.36','Редактор карт 2.0','Теперь 100 блоков и 16 материалов: железная дорога с поездами, город, военное, завод, природа. Блоки крутятся на любой угол, наклоняются и опускаются в землю, а на рампу, площадку, ступени и перрон танк может заехать. Новое: «Линия» и «Группа», горы за границей карты, вода, небо и вид границы. Для примера есть готовая карта «Станция».'],
   ['обновление 2.35','Редактор карт','Собери свою карту: слева открой «Карты» и начни с пустого поля, случайных холмов или копии «Бетонки». Ставь дома, стены, контейнеры и деревья, поднимай холмы, крась землю и двигай базы. Проверь её кнопкой «ИГРАТЬ», а потом нажми «Выбрать» — и обычные бои пойдут на ней. Картой можно поделиться с другом через код.'],
@@ -5923,7 +5924,7 @@ function openPanel(id,arg){
   (PANELS[id]||(()=>{}))(b,arg);
 }
 const openTab=openPanel;
-function refreshPanel(){if(curPanel==='shop'&&!$('hPanel').hidden){drawShop($('hPanelB'));return}if(curPanel&&!$('hPanel').hidden&&curPanel!=='prize'&&curPanel!=='settings'&&curPanel!=='chat'){const b=$('hPanelB'),y=b.scrollTop;b.textContent='';(PANELS[curPanel]||(()=>{}))(b,curArg);b.scrollTop=y}}
+function refreshPanel(){if(curPanel==='shop'&&!$('hPanel').hidden){SH.lk=1;drawShop($('hPanelB'));return}if(curPanel&&!$('hPanel').hidden&&curPanel!=='prize'&&curPanel!=='settings'&&curPanel!=='chat'){const b=$('hPanelB'),y=b.scrollTop;b.textContent='';(PANELS[curPanel]||(()=>{}))(b,curArg);b.scrollTop=y}}
 /* кнопка «Назад» на телефоне (APK): закрывает окна по очереди, в бою открывает меню; в пустом ангаре — выход из игры */
 window.onAndroidBack=function(){try{{const md=document.querySelector('.cmModal');if(md){md.remove();return true}}
   const ch=document.getElementById('ctlHelp');if(ch&&!ch.hidden){ch.hidden=true;return true}
@@ -8162,7 +8163,7 @@ function mapPaste(){const s=meSheet('Вставить код карты','<texta
 /* ================= МАГАЗИН =================
    Весь экран: слева разделы, справа карточки наборов. Игра офлайн, поэтому всё — за игровое золото и серебро.
    Скидка считается честно: цена набора против тех же вещей по одной. */
-const SH={sec:'main',it:null,q:1,scroll:0};
+const SH={sec:'main',it:null,q:1,scroll:0,go:null,fl:{}};
 const shPD=n=>n+' '+(n%10===1&&n%100!==11?'день':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'дня':'дней');
 /* ---- товары: картинки снимаются с наших же объёмных моделей ---- */
 const shA={};
@@ -8268,21 +8269,36 @@ const shPrice=(p,q=1)=>{if(p.free)return '<b>Бесплатно</b>';if(p.go&&p.
 const shSub=p=>typeof p.sub==='function'?p.sub():p.sub||'';
 function shPic(p){if(p.pic)return `<img class="a1" src="${p.pic}" alt="">`;if(p.sw)return `<span class="sw" style="background-image:url(${p.sw})"></span>`;
   return (p.art||[]).map((a,i)=>{const t=a.startsWith('t:'),s=t?shTank(a.slice(2)):`src="${a==='prem'?PREM_IMG:a==='fxp'?STAR_FXP:shArt(a)}"`;return `<img class="a${i+1}${t?' tk':''}${a==='prem'||a==='fxp'?' ic':''}" ${s} alt="">`}).reverse().join('')}
-function shCard(p){const left0=shLeft(p),out=!left0||p.off&&p.off(),old=shOld(p),its=p.rw&&!p.tank?rwItems(p.rw):[];
-  const c=H_('button','shC'+(p.big?' big':'')+(p.sq?' sq':'')+(out?' out':''),`<span class="shB th-${p.th}${p.art&&p.art.length>1?' two':''}">${shPic(p)}<span class="shT"><span>${p.n}</span>${p.lim&&left0<1e9&&!p.tank?`<small>Осталось: ${left0}</small>`:p.have?`<small>есть ${p.have()}</small>`:''}</span>${old&&!out?`<em class="shD">−${Math.round((1-p.g/old)*100)}%</em>`:''}${p.tm&&!out?`<small class="shTm">⏱ ${left(p.tm())}</small>`:''}${its.length>1||p.big&&its.length?`<span class="shI">${its.map(i=>`<i class="it">${i.img}<u>${i.n}</u></i>`).join('')}</span>`:shSub(p)?`<span class="shS">${shSub(p)}</span>`:''}${out?`<span class="shO">${p.tank||p.rw&&p.rw.tank?'Уже в ангаре':p.g===0?'Получено':'Куплено'}</span>`:''}</span><span class="shP">${out?'':(old?`<s>${fmt(old)}</s>`:'')+shPrice(p)}</span>`);
-  c.addEventListener('click',()=>{if(p.go){if(!(p.off&&p.off()))openPanel(p.go);return}if(p.cm){CM.sea=p.cm.s==='all'?CM.sea:p.cm.s;openPanel('camo');CM.pick=p.cm.id;cmDraw($('hPanelB'));cmPreview();return}const g=$('hPanelB').querySelector('.shG');SH.scroll=g?g.scrollTop:0;SH.it=p.id;SH.q=1;const o=document.querySelector('.shKz');if(o)o.remove();$('hPanelB').appendChild(shDetail($('hPanelB'),p))});return c}
+function shCard(p){const left0=shLeft(p),out=!left0||p.off&&p.off(),old=shOld(p),ls=()=>p.rw&&!p.tank?rwItems(p.rw):[],n=p.rw&&!p.tank?Object.keys(p.rw).filter(k=>k!=='n').length:0;
+  const c=H_('button','shC'+(p.big?' big':'')+(p.sq?' sq':'')+(out?' out':''),`<span class="shB th-${p.th}${p.art&&p.art.length>1?' two':''}"><span class="shT"><span>${p.n}</span>${p.lim&&left0<1e9&&!p.tank?`<small>Осталось: ${left0}</small>`:p.have?`<small>есть ${p.have()}</small>`:''}</span>${old&&!out?`<em class="shD">−${Math.round((1-p.g/old)*100)}%</em>`:''}${p.tm&&!out?`<small class="shTm">⏱ ${left(p.tm())}</small>`:''}${n>1||p.big&&n?'<span class="shI"></span>':shSub(p)?`<span class="shS">${shSub(p)}</span>`:''}${out?`<span class="shO">${p.tank||p.rw&&p.rw.tank?'Уже в ангаре':p.g===0?'Получено':'Куплено'}</span>`:''}</span><span class="shP">${out?'':(old?`<s>${fmt(old)}</s>`:'')+shPrice(p)}</span>`);
+  // картинки ставятся, когда карточка подходит к экрану: лента длинная, открываться должна сразу
+  c.fill=()=>{c.fill=null;SH.fl[p.id]=1;if(!c.querySelector)return;c.firstChild.insertAdjacentHTML('afterbegin',shPic(p));const u=c.querySelector('.shI');if(u)u.innerHTML=ls().map(i=>`<i class="it">${i.img}<u>${i.n}</u></i>`).join('')};
+  c.addEventListener('click',()=>{if(p.go){if(!(p.off&&p.off()))openPanel(p.go);return}if(p.cm){CM.sea=p.cm.s==='all'?CM.sea:p.cm.s;openPanel('camo');CM.pick=p.cm.id;cmDraw($('hPanelB'));cmPreview();return}SH.it=p.id;SH.q=1;const o=document.querySelector('.shKz');if(o)o.remove();$('hPanelB').appendChild(shDetail($('hPanelB'),p))});return c}
 const shNew=s=>s==='gift'||s==='main'?(PROF.gift!==new Date().toLocaleDateString('ru-RU')?1:0)+(s==='main'&&!(PROF.offer.date===dayStr()&&PROF.offer.bought)?1:0):0;
+// одна лента: все разделы подряд, вкладки слева прыгают к своему месту и сами переключаются при листании
 function drawShop(b){b.textContent='';const L=shItems();const it=SH.it&&L.find(p=>p.id===SH.it);
   fsTop(b,'Магазин',()=>closeTab());const cr=b.querySelector&&b.querySelector('.fsCur');if(cr)cr.insertAdjacentHTML('afterbegin',`<span class="r prem${premOn()?'':' off'}">${premIco()}<b>${premOn()?left(PROF.prem-Date.now()):'0д'}</b></span>`);
-  const w=H_('div','shW'),nav=H_('nav','shN');nav.setAttribute('aria-label','Разделы магазина');w.appendChild(nav);
-  for(const [k,n,p] of SH_SEC){const x=H_('button',SH.sec===k?'on':'',`<svg viewBox="0 0 24 25" aria-hidden="true"><path fill-rule="evenodd" d="${p}"/></svg><span>${n}</span>`),c=shNew(k);if(c)x.appendChild(H_('em','badge',String(c)));x.setAttribute('aria-pressed',SH.sec===k);x.addEventListener('click',()=>{SH.sec=k;SH.it=null;SH.scroll=0;SH.nv=nav.scrollTop;drawShop(b)});nav.appendChild(x)}
-  {const g=H_('div','shG'),ls=L.filter(p=>p.s===SH.sec||p.s2===SH.sec),hs=[...new Set(ls.map(p=>p.s!==SH.sec&&p.h2||p.h))];
-    if(SH.sec==='prem')g.appendChild(H_('p','shNt',premOn()?'Премиум активен: осталось '+left(PROF.prem-Date.now())+'.':'Премиум сейчас не активен. С ним +50% серебра и опыта за каждый бой.'));
-    if(SH.sec==='box')g.appendChild(H_('p','shNt','Шансы видны внутри каждого контейнера. Купленные пачкой лежат в «Хранилище».'));
-    for(const h of hs){const ic=SH_SEC.find(s=>s[0]===SH.sec)[2];g.appendChild(H_('h3','shH',`<svg viewBox="0 0 24 25" aria-hidden="true"><path fill-rule="evenodd" d="${ic}"/></svg>${h}`));const r=H_('div','shR');for(const p of ls)if((p.s!==SH.sec&&p.h2||p.h)===h)r.appendChild(shCard(p));g.appendChild(r)}
-    if(SH.sec==='main')g.appendChild(H_('p','shNt','Игра офлайн: настоящие деньги здесь не нужны. Золото дают задачи, события, турниры, подарки и контейнеры.'));
-    w.appendChild(g)}
-  b.appendChild(w);if(!b.querySelector)return;nav.scrollTop=SH.nv||0;const on=nav.querySelector('.on');if(on&&on.scrollIntoView&&(on.offsetTop<nav.scrollTop||on.offsetTop+on.offsetHeight>nav.scrollTop+nav.clientHeight))on.scrollIntoView({block:'nearest'});const g=b.querySelector('.shG');if(g)g.scrollTop=SH.scroll;if(it)b.appendChild(shDetail(b,it));else SH.on=null}
+  const w=H_('div','shW'),nav=H_('nav','shN'),g=H_('div','shG'),tab={},sec={},cards=[];nav.setAttribute('aria-label','Разделы магазина');w.appendChild(nav);w.appendChild(g);
+  for(const [k,n,p] of SH_SEC){const ls=L.filter(p=>p.s===k||p.s2===k);if(!ls.length)continue;
+    const x=tab[k]=H_('button','',`<svg viewBox="0 0 24 25" aria-hidden="true"><path fill-rule="evenodd" d="${p}"/></svg><span>${n}</span>`),c=shNew(k);if(c)x.appendChild(H_('em','badge',String(c)));x.addEventListener('click',()=>jump(k,true));nav.appendChild(x);
+    const S=sec[k]=H_('section','shSn');S.setAttribute('aria-label',n);g.appendChild(S);
+    const hs=[...new Set(ls.map(p=>p.s!==k&&p.h2||p.h))];
+    hs.forEach((h,i)=>{S.appendChild(H_('h3','shH',`<svg viewBox="0 0 24 25" aria-hidden="true"><path fill-rule="evenodd" d="${p}"/></svg>${k==='main'||k==='tanks'||k==='prem'||k==='test'||h===n?h:`${n} <span>/ ${h}</span>`}`));
+      if(!i&&k==='prem')S.appendChild(H_('p','shNt',premOn()?'Премиум активен: осталось '+left(PROF.prem-Date.now())+'.':'Премиум сейчас не активен. С ним +50% серебра и опыта за каждый бой.'));
+      if(!i&&k==='box')S.appendChild(H_('p','shNt','Шансы видны внутри каждого контейнера. Купленные пачкой лежат в «Хранилище».'));
+      const r=H_('div','shR');for(const p of ls)if((p.s!==k&&p.h2||p.h)===h){const c=shCard(p);if(SH.fl[p.id])c.fill();else cards.push(c);r.appendChild(c)}S.appendChild(r)})}
+  g.appendChild(H_('p','shNt end','Игра офлайн: настоящие деньги здесь не нужны. Золото дают задачи, события, турниры, подарки и контейнеры.'));
+  b.appendChild(w);if(!b.querySelector){cards.forEach(c=>c.fill());return}
+  const mark=k=>{if(mark.k===k)return;mark.k=SH.sec=k;for(const n in tab){tab[n].classList.toggle('on',n===k);tab[n].setAttribute('aria-current',n===k)}
+    const t=tab[k],y=t.offsetTop-nav.offsetTop,h=nav.clientHeight;if(y<nav.scrollTop+4||y+t.offsetHeight>nav.scrollTop+h-4)nav.scrollTo({top:y-(h-t.offsetHeight)/2,behavior:mark.r?'smooth':'auto'})};
+  const topOf=k=>Math.max(0,Math.min(g.scrollHeight-g.clientHeight,sec[k].offsetTop-g.offsetTop-(k==='main'?99:2)));
+  // пока едем к вкладке сами, подсветка не прыгает по разделам, мимо которых проезжаем
+  let lock=null;const spy=()=>{SH.scroll=g.scrollTop;if(lock!==null)return;const m=g.scrollHeight-g.clientHeight,H=g.clientHeight,y=g.scrollTop+g.offsetTop+H*.28+H*.72*clamp((g.scrollTop-(m-H*.8))/(H*.8),0,1);let k=null;for(const n in sec)if(k===null||sec[n].offsetTop<=y)k=n;mark(k)};
+  const jump=(k,sm)=>{lock=k;mark(k);g.scrollTo({top:topOf(k),behavior:sm?'smooth':'auto'})};
+  g.addEventListener('scroll',spy,{passive:true});for(const e of ['pointerdown','touchstart','wheel'])g.addEventListener(e,()=>{if(lock!==null){lock=null;g.scrollTo({top:g.scrollTop})}},{passive:true});
+  if(typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);if(e.target.fill)e.target.fill()}},{root:g,rootMargin:'320px 0px'});cards.forEach(c=>io.observe(c))}else cards.forEach(c=>c.fill());
+  if(SH.go){const k=sec[SH.go]?SH.go:'main';SH.go=null;jump(k)}else{g.scrollTop=SH.scroll;if(sec[SH.sec]&&SH.lk){lock=SH.sec;mark(SH.sec)}else spy()}SH.lk=0;mark.r=1;
+  if(it)b.appendChild(shDetail(b,it));else SH.on=null}
 /* ---- карточка товара: выезжает снизу на весь экран ----
    Слева картинка и листание по содержимому, справа описание, состав и покупка. */
 const SH_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>';
@@ -8348,11 +8364,11 @@ function shBuy(b,p){const q=p.q?SH.q:1;let got;
   saveProf();renderHangar();shGot(b,p,got)}
 // «получено»
 function shGot(b,p,got){const s=H_('div','shW2',`<div class="shGt"><div class="shGa th-${p.th}${p.art&&p.art.length>1?' two':''}${p.pic?' one':''}">${shPic(p)}</div><h3>${p.box?BOXES[p.box].name+' открыт':'Получено'}</h3><ul>${got.filter(Boolean).map(t=>`<li>${t}</li>`).join('')}</ul></div>`),r=H_('div','shGb');
-  const close=()=>{s.remove();SH.q=1;const g=b.querySelector('.shG');if(g)SH.scroll=g.scrollTop;drawShop(b);if(!shLeft(shItems().find(x=>x.id===p.id)||p))shClose()};
+  const close=()=>{s.remove();SH.q=1;SH.lk=1;drawShop(b);if(!shLeft(shItems().find(x=>x.id===p.id)||p))shClose()};
   if(p.box&&PROF.gold>=p.g){const m=H_('button','cmB buy','Ещё · '+p.g);m.addEventListener('click',()=>{s.remove();shBuy(b,p)});r.appendChild(m)}
   const o=H_('button','cmB put','Отлично');o.addEventListener('click',close);r.appendChild(o);s.firstChild.appendChild(r);b.appendChild(s)}
 // arg — раздел или сразу товар
-PANELS.shop=(b,a)=>{SH.on=null;const k={'Премиум аккаунт':'prem','Подарок':'gift','Обмен':'exch'}[a]||a;if(k&&!SH.keep){if(SH_SEC.some(s=>s[0]===k)){SH.sec=k;SH.it=null}else{const p=shItems().find(p=>p.id===k);if(p){SH.sec=p.s;SH.it=k}}}else if(!SH.keep){SH.sec='main';SH.it=null}if(!SH.keep){SH.scroll=0;SH.q=1}drawShop(b)};
+PANELS.shop=(b,a)=>{SH.on=null;const k={'Премиум аккаунт':'prem','Подарок':'gift','Обмен':'exch'}[a]||a;if(SH.keep)SH.lk=1;else{SH.q=1;SH.it=null;SH.scroll=0;SH.go='main';if(SH_SEC.some(s=>s[0]===k))SH.go=k;else if(k){const p=shItems().find(p=>p.id===k);if(p){SH.go=p.s;SH.it=k}}}drawShop(b)};
 // из осмотра танка — назад к тому же товару
 function shBack(){const r=SH.ret;if(!r)return false;SH.ret=null;SH.it=r.it;SH.keep=1;openPanel('shop');SH.keep=0;return true}
 
