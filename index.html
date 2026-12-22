@@ -5166,6 +5166,19 @@ setInterval(()=>{if(phase!=='hangar'||cQueue.length||cBusy)return;
 
 /* ================= загрузка при запуске ================= */
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
+// обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет сайт и качает новую версию;
+// скачалась — перезапускаемся уже в ней, нет обновления или нет сети — грузимся дальше как обычно
+function bootUpdate(){return new Promise(res=>{const t0=performance.now();let last=-1;
+  const tick=()=>{let st;try{st=JSON.parse(window.CHUpd.state())}catch(_){res();return}
+    const el=performance.now()-t0;
+    if(st.s==='ready'){$('bootText').textContent='Обновление '+(st.v||'')+' загружено, перезапуск…';setTimeout(()=>{try{window.CHUpd.restart()}catch(_){res()}},400);return}
+    if(st.s==='down'){const p=Math.max(0,Math.min(1,st.p||0));$('bootText').textContent='Загрузка обновления '+(st.v||'')+'…';
+      $('bootPct').textContent=Math.floor(p*100)+'%';$('bootArc').style.strokeDashoffset=(276.5*(1-p)).toFixed(1);$('bootTime').textContent=st.mb?st.mb:'…';
+      if(p!==last){last=p;tick.stall=el}else if(el-(tick.stall||el)>25000){res();return} // загрузка встала на 25 с — играем в то, что есть (докачается в следующий раз)
+      setTimeout(tick,200);return}
+    if(st.s==='check'&&el<6000){$('bootText').textContent='Проверка обновлений…';setTimeout(tick,200);return}
+    res()};
+  tick()})}
 function boot(){
   phase='boot';setupHangarUI();applySettings();
   const tips=['Совет: борт и корма Т-62А заметно тоньше лба.','Совет: у ИС-7 слабое место — нижний лобовой лист.','Совет: ИС-7 открывается в дереве исследований за опыт.','Совет: зелёный маркер — пробьёшь, красный — нет.','Совет: свободный обзор — держи палец в зоне справа внизу.','Совет: ремкомплект — клавиша 1, аптечка — 2, огнетушитель — 3.','Совет: в настройках можно снизить детализацию — загрузка станет в разы быстрее.'];
@@ -5173,6 +5186,7 @@ function boot(){
   const q=SET.q,A=assembleSteps(q,[...new Set([modelFor(PROF.tank),'is7','t62a'])]);
   // [вес — примерная доля времени, название ресурса, работа]
   const steps=[
+    ...(window.CHUpd?[[2,'Проверка обновлений',bootUpdate]]:[]),   // только в приложении: новая версия качается здесь, до входа в ангар
     [1,'Текстуры и материалы',()=>{}],
     ...A.map(x=>[x.w,x.name,x.fn]),
     [8,'Ангар',()=>{buildHangar()}],
@@ -5194,8 +5208,10 @@ function boot(){
   const next=()=>{
     if(i>=steps.length){doneW=total;info(' · готово');$('bootText').textContent='Всё загружено';$('bootGo').hidden=false;$('bootGo').focus();if(window.HILLTEST||window.AUTOB)setTimeout(()=>$('bootGo').click(),300);return}
     const [w,t,fn]=steps[i];lis[i].className='now';$('bootText').textContent=t+'…';info();
-    setTimeout(()=>{try{fn()}catch(err){console.error(err);lis[i].className='err';$('bootText').textContent='Ошибка: '+t+' — '+err.message;return}
-      lis[i].className='ok';doneW+=w;i++;next()},40);
+    const fail=err=>{console.error(err);lis[i].className='err';$('bootText').textContent='Ошибка: '+t+' — '+err.message};
+    const ok=()=>{lis[i].className='ok';doneW+=w;i++;next()};
+    setTimeout(()=>{let r;try{r=fn()}catch(err){fail(err);return}
+      if(r&&r.then)r.then(ok,fail);else ok()},40);
   };
   next();
 }
