@@ -4521,7 +4521,7 @@ function frame(now){
   frameN++;const dt=Math.min(0.05,(now-last)/1000);last=now;hudDt=dt;
   fpsN++;fpsT+=dt;if(fpsT>=0.5){const f=fpsN/fpsT;if(SET.showFps)$('fps').textContent=Math.round(f)+' к/с'+(DYN.k<1?' · '+Math.round(DYN.k*100)+'%':'');fpsN=0;fpsT=0;dynRes(f)}
   if(phase==='loading')updLoading(dt);
-  updTopBar(dt);
+  updTopBar(dt);tickCons();
   if(phase==='countdown'){updCountdown(dt);update(dt)}
   else if(phase==='battle'||phase==='end'){if(phase==='battle')phaseT+=dt;update(dt)}
   else if(phase==='hangar'||phase==='boot'){if(MB.t62a.GEO&&hangar.userData.built)hangarFrame(dt)}
@@ -5173,9 +5173,10 @@ function bootUpdate(){return new Promise(res=>{const t0=performance.now();let la
     const el=performance.now()-t0;
     if(st.s==='ready'){$('bootText').textContent='Обновление '+(st.v||'')+' загружено, перезапуск…';setTimeout(()=>{try{window.CHUpd.restart()}catch(_){res()}},400);return}
     if(st.s==='down'){const p=Math.max(0,Math.min(1,st.p||0));$('bootText').textContent='Загрузка обновления '+(st.v||'')+'…';
-      $('bootPct').textContent=Math.floor(p*100)+'%';$('bootArc').style.strokeDashoffset=(276.5*(1-p)).toFixed(1);$('bootTime').textContent=st.mb?st.mb:'…';
+      $('bootPct').textContent=Math.floor(p*100)+'%';$('bootArc').style.strokeDashoffset=(276.5*(1-p)).toFixed(1);$('bootTime').textContent=st.mb?st.mb:'…';{const bl=document.querySelector('#boot .bl');if(bl&&bl.textContent!=='скачано')bl.textContent='скачано'}
       if(p!==last){last=p;tick.stall=el}else if(el-(tick.stall||el)>25000){res();return} // загрузка встала на 25 с — играем в то, что есть (докачается в следующий раз)
       setTimeout(tick,200);return}
+    {const bl=document.querySelector('#boot .bl');if(bl&&bl.textContent!=='осталось'&&st.s!=='down')bl.textContent='осталось'}
     if(st.s==='check'&&el<6000){$('bootText').textContent='Проверка обновлений…';setTimeout(tick,200);return}
     res()};
   tick()})}
@@ -5374,6 +5375,7 @@ function tourState(){const id=weekId();if(PROF.tour.id!==id)PROF.tour={id,pts:0,
 const CLANS=[{tag:'СТАЛЬ',name:'Стальной кулак',n:48,rate:1840},{tag:'БАРС',name:'Снежные барсы',n:37,rate:1712},{tag:'ГРОМ',name:'Гром и молния',n:42,rate:1655},{tag:'Т-62',name:'Клуб Т-62',n:21,rate:1490},{tag:'ЩУКА',name:'Щучий нос',n:29,rate:1433}];
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.28','Снаряжение — сколько угодно раз','Ремкомплект, аптечку и огнетушитель можно применять несколько раз за бой, пока они есть в запасе. Между применениями — перезарядка 40 с, на кнопке виден отсчёт. Если чинить нечего, снаряжение не тратится, а на экране пишется почему.'],
   ['обновление 2.27','Боты научились играть','Боты прокладывают маршрут по карте и больше не застревают у стен, делятся разведкой и едут туда, где видели врага, целятся в уязвимые места, выезжают из-за укрытия на выстрел и не стреляют через своих. Таймер боя снова идёт: через 10 минут побеждает команда, у которой осталось больше машин.'],
   ['обновление 2.24','Камуфляж как в Blitz','Настоящие узоры на броне: пятна, цифровой, осколочный, тигровый, побелка и легендарные «Айс» с неоном и «Магма» с раскалёнными трещинами. У каждой машины три слота — лето, зима, пустыня, камуфляж даёт от +2 до +5% к маскировке. Часть узоров покупается, а Магма, Партизан, Наст и Самум выпадают только из Большого контейнера — новые помечаются «!».'],
   ['обновление 2.26','Камуфляж — для одной машины','Камуфляж наносится на конкретный танк: на других машинах его не будет. Выпавший из контейнера лежит в запасе, пока не нанесёшь, купленный ставится сразу. На своём танке камуфляж можно снять и поставить снова бесплатно. Перед покупкой игра переспрашивает.'],
@@ -5702,7 +5704,7 @@ const PANELS={
     if(!cnt)g.appendChild(H_('p','hint','Все окраски уже куплены.'));
     b.appendChild(g);
   },
-  cons(b){hint(b,'Снаряжение применяется в бою кнопками сверху или клавишами 1, 2, 3. Каждое — один раз за бой.');for(const c of CONS)hrow(b,c.name+' · '+(PROF.cons[c.id]||0)+' шт.',c.desc+'; клавиша '+c.key,'Купить · 3 000 сер.',PROF.silver>=c.price,()=>{PROF.silver-=c.price;PROF.cons[c.id]=(PROF.cons[c.id]||0)+1},ico('cons'))},
+  cons(b){hint(b,'Снаряжение применяется в бою кнопками внизу или клавишами 1, 2, 3. Можно применять несколько раз за бой, пока есть в запасе: каждое применение тратит одну штуку, между применениями — перезарядка 40 с.');for(const c of CONS)hrow(b,c.name+' · '+(PROF.cons[c.id]||0)+' шт.',c.desc+'; клавиша '+c.key,'Купить · 3 000 сер.',PROF.silver>=c.price,()=>{PROF.silver-=c.price;PROF.cons[c.id]=(PROF.cons[c.id]||0)+1},ico('cons'))},
   amu(b){
     hint(b,'Включённая амуниция расходуется по одной штуке в начале боя и действует весь бой.');
     for(const a of AMU){const d=hrow(b,a.name+' · '+(PROF.amu[a.id]||0)+' шт.',a.desc,'Купить · '+fmt(a.price)+' сер.',PROF.silver>=a.price,()=>{PROF.silver-=a.price;PROF.amu[a.id]=(PROF.amu[a.id]||0)+1},ico(a.ic));
@@ -5982,22 +5984,33 @@ function toBattle(){
   // боекомплект
   const am=ammoOf(PROF.tank);player.ammo={ap:am.ap,apcr:am.apcr,he:am.he};player.ammoUsed={};player.shell=['ap','apcr','he'].find(k=>am[k]>0)||'ap';
   saveProf();
-  for(const k in BSTAT)BSTAT[k]=0;consUsed.rep=consUsed.med=consUsed.ext=false;drawCons();drawAmmo();
+  for(const k in BSTAT)BSTAT[k]=0;consUsed.rep=consUsed.med=consUsed.ext=false;consAt.rep=consAt.med=consAt.ext=-1e9;drawCons();drawAmmo();
   startLoading();
   if(amuUsed.length)setTimeout(()=>{if(phase==='loading')$('bNote').textContent='Амуниция в бою: '+amuUsed.join(', ')},400);
   if(!isTouch){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
 }
 /* ---- снаряжение и снаряды в бою ---- */
-const consUsed={rep:false,med:false,ext:false};
+// снаряжение можно применять несколько раз за бой (пока есть в запасе), между применениями — перезарядка
+const CONS_CD=40,consUsed={rep:false,med:false,ext:false},consAt={rep:-1e9,med:-1e9,ext:-1e9};
+function consCD(id){return Math.max(0,CONS_CD-(phaseT-consAt[id]))}
 function useCons(id){
-  if(phase!=='battle'||player.dead||consUsed[id]||(PROF.cons[id]||0)<=0)return;
+  if(phase!=='battle'||player.dead)return;
+  const c=CONS.find(x=>x.id===id),name=c?c.name:'';
+  if((PROF.cons[id]||0)<=0){showMsg(name,'нет в запасе — купи в ангаре');return}
+  const cd=consCD(id);if(cd>0){showMsg(name,'перезарядка: ещё '+Math.ceil(cd)+' с');return}
   const P=player;
-  if(id==='rep'){if(Object.values(P.mod).every(v=>v))return;for(const k in P.mod)P.mod[k]=1;for(const s of [-1,1]){P.links[s].gap=null;P.placeLinks(s)}showMsg('Ремкомплект','модули и гусеницы в строю')}
-  if(id==='med'){if(CREW.every(c=>P.crew[c]>=100))return;for(const c of CREW)P.crew[c]=100;showMsg('Аптечка','экипаж снова в строю')}
-  if(id==='ext'){if(P.burn<=0)return;P.burn=0;showMsg('Огнетушитель','пожар потушен')}
-  consUsed[id]=true;PROF.cons[id]--;saveProf();drawCons();
+  if(id==='rep'){const broken=Object.keys(P.mod).filter(k=>!P.mod[k]);if(!broken.length){showMsg(name,'всё исправно — чинить нечего');return}
+    for(const k in P.mod)P.mod[k]=1;P.repair.L=P.repair.R=0;for(const s of [-1,1]){P.links[s].gap=null;P.placeLinks(s)}showMsg(name,'модули и гусеницы в строю')}
+  if(id==='med'){if(CREW.every(c=>P.crew[c]>=100)){showMsg(name,'экипаж цел — лечить некого');return}for(const c of CREW)P.crew[c]=100;showMsg(name,'экипаж снова в строю')}
+  if(id==='ext'){if(P.burn<=0){showMsg(name,'пожара нет');return}P.burn=0;showMsg(name,'пожар потушен')}
+  consUsed[id]=true;consAt[id]=phaseT;PROF.cons[id]--;saveProf();drawCons();
 }
-function drawCons(){const box=$('cons');box.textContent='';for(const c of CONS){const b=document.createElement('button');b.textContent=c.name.slice(0,3)+' '+(PROF.cons[c.id]||0);b.title=c.name+' ('+c.key+')';b.disabled=consUsed[c.id]||(PROF.cons[c.id]||0)<=0;b.addEventListener('pointerdown',e=>{e.preventDefault();useCons(c.id)});box.appendChild(b)}}
+let consShown='';
+function drawCons(){const box=$('cons');box.textContent='';const sig=[];for(const c of CONS){const b=document.createElement('button'),n=PROF.cons[c.id]||0,cd=Math.ceil(consCD(c.id));
+  b.textContent=c.name.slice(0,3)+' '+(cd>0&&n>0?cd+'с':n);b.title=c.name+' ('+c.key+')';b.disabled=n<=0||cd>0;sig.push(n+':'+cd);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();useCons(c.id)});box.appendChild(b)}consShown=sig.join(',')}
+// раз в кадр: если отсчёт перезарядки сменился — перерисовать кнопки
+function tickCons(){if(phase!=='battle')return;const sig=CONS.map(c=>(PROF.cons[c.id]||0)+':'+Math.ceil(consCD(c.id))).join(',');if(sig!==consShown)drawCons()}
 function selShell(k){if(!player.ammo||!(player.ammo[k]>0)||player.dead)return;player.shell=k;drawAmmo()}
 function drawAmmo(){
   const box=$('ammo');if(!box)return;box.textContent='';if(!player.ammo)return;
