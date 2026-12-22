@@ -108,11 +108,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#9fb4c4;color:var(--in
 #hMore{flex:none;width:64px;height:12px;display:grid;place-items:center;color:#c3c9cf;pointer-events:none}#hMore svg{width:12px;height:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#hMore.end{visibility:hidden}
 @media (max-width:790px){#hNick{font-size:12px;max-width:180px}#hRes{gap:8px}#hCenter{column-gap:9px}#hCenter #hBattle{width:134px;font-size:20px}}
 body:has(#hangarUI:not([hidden])) #fps{left:calc(72px + var(--sl));top:calc(max(6px,env(safe-area-inset-top)) + 18px)}
-#hEvents{position:absolute;left:calc(var(--side) + 8px);top:calc(max(6px,env(safe-area-inset-top)) + 32px);display:flex;flex-direction:column;gap:8px}
-.evc{position:relative;width:74px;padding:4px 4px 5px;border-radius:12px;border:2px solid var(--line);background:var(--pan);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0}
-.evart{width:56px;height:42px;border-radius:9px;display:grid;place-items:center;color:#fff}.evart .i{width:30px;height:30px}
-.ev1 .evart{background:radial-gradient(circle at 40% 35%,#ffb36b,#c94f2c 70%)}.ev2 .evart{background:radial-gradient(circle at 40% 35%,#8e7bff,#3b2ac9 70%)}
-.evc b{font:600 9.5px/1.1 Montserrat,sans-serif;text-align:center}.evc small,.tm{font-size:9.5px;color:#cfd6dd;white-space:nowrap}
+.tm{font-size:9.5px;color:#cfd6dd;white-space:nowrap}
 /* взвод · «В бой!» · режим: без плашек, кнопка всегда ровно по центру */
 #hCenter{position:absolute;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 34px);transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;column-gap:12px;align-items:start}
 .sideB{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:0;background:none;border-radius:0}
@@ -130,7 +126,7 @@ body:has(#hangarUI:not([hidden])) #fps{left:calc(72px + var(--sl));top:calc(max(
 #hBonus .hbT{display:flex;align-items:center;gap:5px;padding:0 6px}#hBonus svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #hBonus b{display:flex;align-items:center;gap:3px;height:100%;padding:0 6px;background:#e8261b;font:700 11.5px/1 Montserrat,sans-serif}#hBonus.off b{background:#4a5058;color:#c3c9cf}
 #hBonus .tm{font:inherit;color:inherit}#hBonus b svg{width:12px;height:12px;fill:#fff;stroke:none}
-#hangarUI::before{content:"";position:absolute;left:0;right:0;top:0;height:112px;background:linear-gradient(180deg,rgba(10,13,17,.72),rgba(10,13,17,.42) 50%,transparent);pointer-events:none}
+#hangarUI::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,13,17,.72),rgba(10,13,17,.42) 56px,transparent 112px),linear-gradient(0deg,rgba(19,27,37,.95),rgba(19,27,37,.86) 74px,rgba(19,27,37,.62) 122px,rgba(19,27,37,.25) 166px,transparent 206px);pointer-events:none}
 body.cmOn #hangarUI::before{display:none}
 /* верхняя строка: ник и клан слева, валюты текстом, магазин в углу */
 #hRes{position:absolute;right:calc(var(--edgeR) + 56px);top:env(safe-area-inset-top,0px);height:36px;display:flex;gap:12px;align-items:center}
@@ -155,8 +151,6 @@ body.cmOn #hangarUI::before{display:none}
 @keyframes bnR{to{stroke-dashoffset:0}}@keyframes bnN{from{transform:translateX(26px);opacity:0}}@keyframes bnP{from{transform:translateX(-26px);opacity:0}}@keyframes bnNo{from{opacity:1}to{transform:translateX(-22px);opacity:0}}@keyframes bnPo{from{opacity:1}to{transform:translateX(22px);opacity:0}}
 @media (max-width:790px){#hangarUI .bn{width:144px;height:47px}#hOffers{gap:12px}.bnS>img.tk{width:72px;height:39px}.bnS>img.tk.ant{height:51px}.bnS>img{width:62px;height:39px}.bnT{width:74px;left:8px}.bnT b{font-size:10px}}
 #hSess{position:absolute;right:var(--edgeR);bottom:86px;width:46px;height:46px;border-radius:12px;border:2px solid #c4b5ff;background:linear-gradient(180deg,#8a72ff,#5a3fe0);display:grid;place-items:center}
-#hTank{position:absolute;left:calc(var(--side) + 92px);bottom:140px;display:flex;align-items:center;gap:5px;padding:3px 10px;min-height:0;border-radius:10px;background:var(--pan);border:2px solid var(--line)}
-#hTank b{font:700 14px Montserrat,sans-serif}#hTank small{font-size:10px;color:#aab4bf}#hTank .info{width:16px;height:16px;border-radius:50%;border:1.5px solid #aab4bf;display:grid;place-items:center;font:700 10px Montserrat,sans-serif;color:#aab4bf}
 #hKit{position:absolute;left:calc(var(--side) + 92px);right:62px;bottom:80px;display:flex;gap:2px;align-items:stretch;padding:12px 6px 4px;border-radius:12px;border:2px solid var(--line);background:var(--pan);overflow-x:auto;pointer-events:auto;scrollbar-width:none;width:max-content;max-width:calc(100% - var(--side) - 154px)}
 #hKit .kt{position:absolute;left:10px;top:-1px;font:700 8.5px Montserrat,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
 .kit{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:2px 6px;background:none;border-radius:8px;flex:none}
@@ -178,9 +172,6 @@ body.cmOn #hangarUI::before{display:none}
 .sh-ap{color:#ffd23f}.sh-apcr{color:#7fd3ff}.sh-he{color:#ff8a5b}
 .eqs{width:22px;height:22px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35);display:grid;place-items:center;color:rgba(255,255,255,.35)}.eqs .i{width:14px;height:14px}.eqs.on{border:1.5px solid var(--acc);color:var(--acc)}
 #hBottom{position:absolute;left:calc(var(--side) + 8px);right:var(--edgeR);bottom:max(6px,env(safe-area-inset-bottom));height:70px;display:flex;gap:6px;pointer-events:auto}
-#hBottom>button,#hCarousel{border-radius:12px;border:2px solid var(--line);background:var(--pan)}
-#hOffer{width:94px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(135deg,rgba(40,60,120,.9),rgba(14,18,24,.9))!important}
-#hOffer b{font:600 10.5px Montserrat,sans-serif}#hOffer small{font-size:9.5px;color:#ffd23f}
 #hCarousel{flex:1;min-width:0;display:flex;gap:5px;padding:3px;overflow-x:auto;scroll-snap-type:x mandatory}
 .tc{position:relative;flex:none;width:128px;height:100%;border-radius:9px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px 4px 3px;overflow:hidden;border:2px solid transparent}
 .tc::before{content:'★';position:absolute;right:6px;top:4px;font-size:34px;color:rgba(255,215,90,.18);line-height:1}
@@ -246,14 +237,11 @@ body:not(.touch) #ammo{right:120px;bottom:30px}
 .rdet{grid-column:1/-1;text-align:left;font-size:12.5px;background:rgba(255,255,255,.04);border-radius:10px;padding:6px 10px}.rdet div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.rdet span{color:var(--mut)}.rn{grid-column:1/-1;color:#cfd6dd}
 /* компактнее на низких экранах */
 @media (max-height:430px){
-  #hEvents{gap:5px}.evc{width:66px}.evart{width:48px;height:32px}.evart .i{width:24px;height:24px}
-  #hBottom{height:62px}#hKit{bottom:72px;padding-top:11px}#hTank{bottom:124px}#hSess{bottom:76px;width:40px;height:40px}
-  .tc{width:116px}.tc img{width:72px;height:31px}
 }
 @media (max-width:920px){
   #hRes .xp{display:none}
 }
-@media (max-width:640px){#hEvents,#hTank small{display:none}.sideB small{display:none}#hRes{gap:6px}.r{font-size:11px}}
+@media (max-width:640px){.sideB small{display:none}#hRes{gap:6px}.r{font-size:11px}}
 .shopi .tg{grid-column:1/-1}
 .tc.n-ger::before{content:'✠';color:rgba(255,255,255,.16)}
 .tc.n-fra::before{content:'⚜';color:rgba(255,255,255,.18)}
@@ -773,6 +761,36 @@ body>#hToast{position:fixed;z-index:95;color:#fff;background:rgba(20,24,30,.94);
 @keyframes shUp{from{transform:scale(.86);opacity:0}}@media (prefers-reduced-motion:reduce){.shGa{animation:none}}
 .shGt h3{margin:10px 0 6px;font:700 19px Montserrat,sans-serif;color:#ffb347}.shGt ul{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}.shGt li{font:600 13.5px/1.35 Montserrat,sans-serif;color:#fff}.shGb{display:flex;gap:10px;justify-content:center}#hangarUI .shGb .cmB{min-width:130px}
 .fsCur .r.prem .premI{width:17px;height:17px}.fsCur .r.prem{color:#fff}.fsCur .r.prem.off b{color:#ff3b2e}
+/* ===== низ ангара: всё ровно на тёмной виньетке, без рамок =====
+   комплектация колонками ровно под кнопкой «В бой!», справа статистика над фильтром */
+#hangarUI #hKit{left:50%;right:auto;transform:translateX(-50%);width:min(590px,calc(100% - 2*(var(--side) + 12px)));max-width:none;bottom:calc(80px + env(safe-area-inset-bottom));height:50px;padding:0;border:0;border-radius:0;background:none;gap:0;justify-content:space-between}
+#hangarUI .kit{height:50px;padding:0 3px;gap:6px;border-radius:0;justify-content:flex-start;background:none}#hangarUI .kit:active{filter:brightness(1.3)}
+.kl{font:600 11px/1.1 Montserrat,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
+.kit .kb{position:relative;height:30px;gap:6px;justify-content:center;min-width:44px}.kit .kb>span>.i{width:23px;height:23px;display:block;color:#eef2f5}
+.kit .kb .warn{position:absolute;right:1px;top:-3px;font-size:13px}.kM{width:34px;height:26px;object-fit:contain;filter:brightness(1.35) drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.k-crew .kb,.k-upg .kb{align-items:flex-start}.kBar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.34)}.kBar u{display:block;height:100%;background:#ffb347}
+.kit .cn{width:25px;height:25px;border-radius:2px 5px 2px 5px;background:none;box-shadow:none}.kit .cn.emp{width:21px;height:21px;margin:0 2px;background:#3b4148}.kit .cn.cs svg{width:23px;height:23px}.kit .cn.cs img.csI,.kit .cn.cs img{width:27px;height:27px;max-width:none;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}.kit .cn i{right:-4px;bottom:-1px;font-size:10.5px;line-height:1;text-shadow:0 0 3px #000,0 1px 2px #000}
+.kit .cmK{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 2px 5px rgba(0,0,0,.5)}.kit .cmKw{display:block;height:24px;margin-top:1px}.kit .nwK{right:-7px;top:-4px}.kit .eqm{height:26px;color:rgba(255,255,255,.85)}.kit .eqm svg{width:20px;height:20px}
+#hangarUI #hSess{right:var(--edgeR);bottom:calc(82px + env(safe-area-inset-bottom));width:42px;height:44px;min-height:0;min-width:0;border:0;border-radius:0;background:linear-gradient(180deg,rgba(29,38,48,.62),rgba(20,26,33,.86));color:#fff}#hSess .i{width:21px;height:21px}
+@media (max-width:790px){.kit .kb{gap:4px}#hangarUI .kit{padding:0 2px}}
+#hangarUI:not(.pnl) #hToast{top:calc(max(6px,env(safe-area-inset-top)) + 108px);z-index:5}
+#hangarUI .mcP button.ok,.mcP button.ok{box-shadow:inset 0 0 0 1.5px #ffb347;color:#ffb347}
+#hangarUI .mcP button.fl,.mcP button.fl{background:linear-gradient(180deg,#ffc061,#ff9a2b);color:#1f1405}
+/* ===== лента танков, как в Блице: без общей рамки, выбранный — полоской снизу ===== */
+#hBottom{left:calc(var(--side) + 10px);bottom:0;height:calc(72px + env(safe-area-inset-bottom));gap:8px;align-items:flex-start}
+#hangarUI #hCarousel{flex:1;height:72px;gap:6px;padding:0;border:0;border-radius:0;background:none;scrollbar-width:none;scroll-snap-type:none}
+#hangarUI .tc{width:112px;height:63px;min-height:0;padding:0;border:0;border-radius:0;overflow:visible;box-shadow:none;background:none}
+#hangarUI .tc::before{content:'';display:block;position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(24,32,41,.85) 96%),linear-gradient(105deg,transparent 38%,rgba(29,38,48,.8) 88%),linear-gradient(rgba(22,28,36,.22),rgba(22,28,36,.22)),var(--flag,linear-gradient(120deg,#4a4e54,#22262c)) center/cover no-repeat,#1f2831}
+#hangarUI .tc::after{content:'';position:absolute;left:0;right:0;bottom:-9px;height:5px;background:#ffb347;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 100%,0 100%);opacity:0;transform:scaleX(.6);transition:opacity .18s,transform .18s}#hangarUI .tc.sel::after{opacity:1;transform:none}
+#hangarUI .tc.sel::before{box-shadow:inset 0 0 0 1px rgba(255,179,71,.55)}
+.tcI{position:absolute;inset:0;overflow:hidden}#hangarUI .tcI img{position:absolute;left:auto;right:2px;bottom:4px;width:98px;height:53px;object-fit:contain;object-position:50% 65%;transition:transform .18s}#hangarUI .tcI img.ant{height:64px;bottom:3px}#hangarUI .tcI img:not(.r3){width:80px;height:36px;bottom:9px}
+#hangarUI .tc .tct{left:5px;top:4px;gap:4px;display:flex;align-items:center}#hangarUI .tc .tct img.ti{width:15px;height:15px}#hangarUI .tc .tct .tier{font-size:12.5px;line-height:1}
+.tc .x2{right:3px;top:3px;display:flex;align-items:center;gap:2px;padding:2px 3px;border-radius:0;background:#e8261b;font-size:9.5px;line-height:1;text-shadow:none!important}.tc .x2 svg{width:9px;height:9px;fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:2.4}
+#hangarUI .tc>b{position:absolute;left:5px;bottom:4px;max-width:calc(100% - 10px);font:600 12px/1.15 Montserrat,sans-serif;text-shadow:0 1px 3px #000,0 0 2px rgba(0,0,0,.7)}.tc.pr>b,.tc .tct .tier.pr{color:#ffc02e}
+.tc .pin{z-index:2;right:2px;bottom:3px;opacity:0}.tc.sel .pin{opacity:.45}.tc .pin.on{opacity:1}
+#hangarUI .bb{position:relative;width:96px;height:63px;min-height:0;padding:0 4px;border:0;border-radius:0;background:linear-gradient(180deg,rgba(29,38,48,.62),rgba(20,26,33,.86));color:#fff;gap:3px}.bb b{font:600 11px/1.1 Montserrat,sans-serif}.bb small{font:500 9.5px/1 Montserrat,sans-serif;color:#b9c3cc}.bb .i{width:20px;height:20px;color:#ffb347}
+#hangarUI #hFilter{width:42px;height:63px;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:linear-gradient(180deg,rgba(29,38,48,.62),rgba(20,26,33,.86));color:#fff}#hFilter .i{width:19px;height:19px}#hFilter .fon{background:#ffb347;border-radius:0;left:0;right:0;bottom:0}
+#hCarousel .hint{flex:none;width:170px;align-self:flex-start;margin:14px 8px 0;color:#dfe5ea;text-shadow:0 1px 3px #000}
 @media (max-width:790px){.shR{grid-template-columns:repeat(4,1fr);gap:9px}.shB{height:132px}.shT>span{font-size:10.5px}.shC:not(.big):not(.sq) .shT small{display:none}}
 </style>
 </head>
@@ -1177,14 +1195,12 @@ body.pdead #ammo,body.pdead #cons,body.pdead #zoom,body.pdead #lock,body.pdead #
 <div id="hangarUI" hidden>
  <div id="hSide"><button id="hAva" aria-label="Профиль"></button><nav id="hFeed" aria-label="Лента разделов"></nav><i id="hMore" aria-hidden="true"><svg viewBox="0 0 12 7"><path d="M1 1l5 5 5-5"/></svg></i></div>
  <button id="hNick"><b id="hNickT"></b><span id="hClanT"></span></button>
- <div id="hEvents"></div>
  <div id="hCenter"><button id="hPlat" class="sideB"></button><div class="hbw"><button id="hBattle">В БОЙ!</button><div id="hBonus"></div></div><button id="hMode" class="sideB"></button></div>
  <div id="hRes" aria-label="Ресурсы"></div><button id="hShop" aria-label="Магазин"></button>
  <div id="hOffers"></div>
  <button id="hSess" aria-label="Сессионная статистика"></button>
- <button id="hTank" aria-label="Характеристики танка"></button>
  <div id="hKit"></div>
- <div id="hBottom"><button id="hOffer"></button><div id="hCarousel"></div><button id="hRestore" class="bb"></button><button id="hSlot" class="bb"></button><button id="hFilter" aria-label="Фильтр техники"></button></div>
+ <div id="hBottom"><div id="hCarousel"><button id="hSlot" class="bb"></button><button id="hRestore" class="bb"></button></div><button id="hFilter" aria-label="Фильтр техники"></button></div>
  <section id="hPanel" hidden><header><h2 id="hPanelT"></h2><button id="hClose">Закрыть</button></header><div id="hPanelB"></div></section>
  <div id="hAd" hidden></div>
  <div id="hToast"></div>
@@ -5699,6 +5715,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.40','Новый низ ангара','Лента танков и комплектация теперь стоят на мягком затемнении, без рамок и ровно по центру. Кружок камуфляжа показывает тот, что выбран последним. Нажми на выбранный танк ещё раз — откроются характеристики. Карту из редактора можно сохранить файлом или скопировать код частями — большие карты больше не обрезаются. Для сохранения файлом нужен новый APK.'],
   ['обновление 2.39','Баннеры в ангаре','Справа в ангаре теперь два баннера с предложениями: танки и наборы. Они листаются сами, можно и пальцем. Нажал — откроется магазин на этом месте и окно покупки. Таймер стоит только у тех предложений, которые правда заканчиваются.'],
   ['обновление 2.38','Магазин одной лентой','Теперь магазин можно просто листать вниз: все разделы идут подряд, а вкладка слева сама переключается. Нажал на вкладку — лента плавно доедет до раздела. После покупки остаёшься на том же месте.'],
   ['обновление 2.37','Новый магазин','Магазин теперь на весь экран: 11 разделов, крупные карточки и новые наборы. Нажми на товар — снизу выедет окно: что внутри, сколько стоит, шансы у контейнеров и характеристики у танков. Ещё появились премиум на 14 и 30 дней, контейнеры пачками, пять слотов разом и покупка расходников сразу по несколько штук. Плюсик у золота и серебра открывает нужный раздел. Всё за игровое золото и серебро.'],
@@ -5799,11 +5816,9 @@ function setupHangarUI(){
   // «+» у валюты открывает магазин сразу на нужном разделе
   $('hRes').addEventListener('click',e=>{const x=e.target.closest('[data-sec]');if(!x)return;const sec=x.dataset.sec;openPanel('shop',sec)});
   $('hSess').addEventListener('click',()=>openPanel('sess'));
-  $('hOffer').addEventListener('click',()=>openPanel('shop','kit'));
   $('hRestore').addEventListener('click',()=>openPanel('restore'));
   $('hSlot').addEventListener('click',()=>openPanel('slot'));
   $('hFilter').addEventListener('click',()=>openPanel('filter'));
-  $('hTank').addEventListener('click',()=>openPanel('tank',PROF.tank));
   BATTLE.mode=MODES[PROF.mode]?PROF.mode:'std';BATTLE.platoon=(PROF.platoon||[]).slice(0,2);
   setInterval(()=>{if(phase==='hangar')drawTimers()},20000);
 }
@@ -5828,10 +5843,9 @@ function renderHangar(){
   const np=BATTLE.platoon.length;
   $('hPlat').innerHTML=`<span class="tx"><b>${np?'Взвод '+(np+1)+'/3':'Соло'}</b><small>${np?'Изменить взвод':'Играть взводом'}</small></span>${platIco(np+1)}`;
   $('hMode').innerHTML=modeIco(BATTLE.mode)+`<span class="tx"><b>${MODE_SH[BATTLE.mode]||MODES[BATTLE.mode].n}</b><small>Сменить режим</small></span>`;
-  drawFeed();drawEvents();drawOffers();drawTimers();drawKit();drawCarousel();drawBottom();
+  drawFeed();drawOffers();drawTimers();drawKit();drawCarousel();drawBottom();
   const M=MODELS[PROF.tank];
   const PM=player.M&&baseOf(player.mid)===PROF.tank?player.M:M;
-  $('hTank').innerHTML=`${typeIcon(M.type)}<i class="tier">${RM(M.tier)}</i><b>${M.name}</b><small>${TYPES[M.type].n} · ${PM.gun}</small><span class="info">i</span>`;
   $('hSess').innerHTML=ico('stats')+(SESS.battles?'<em class="badge">'+SESS.battles+'</em>':'');
 }
 function drawFeed(){
@@ -5845,15 +5859,6 @@ function drawFeed(){
   }
   nav.scrollTop=keep;feedMore();
 }
-function drawEvents(){
-  const box=$('hEvents');box.textContent='';
-  const ev=H_('button','evc ev1',`<div class="evart">${ico('gift')}</div><b>Зимний марафон</b><small class="tm" data-t="ev">${left(eventEnd()-Date.now())}</small>`);
-  const evDone=EV_STAGES.some((s,i)=>!PROF.ev.claimed.includes(i)&&PROF.ev[s.stat]>=s.goal);if(evDone)ev.appendChild(H_('em','badge','!'));
-  ev.addEventListener('click',()=>openPanel('event'));box.appendChild(ev);
-  const t=tourState(),tr=H_('button','evc ev2',`<div class="evart">${ico('tours')}</div><b>Турнир выходного дня</b><small class="tm" data-t="tour">${left(msToSunday())}</small>`);
-  if(t.in)tr.appendChild(H_('em','badge',String(t.pts)));
-  tr.addEventListener('click',()=>openPanel('tours'));box.appendChild(tr);
-}
 function drawOffers(){if(window.__shReady)bnDraw($('hOffers'))} // сами баннеры — в shop.js
 function drawTimers(){
   for(const e of document.querySelectorAll('#hangarUI .tm[data-t]')){const t=e.dataset.t;e.textContent=(t.endsWith('2')?'':'⏱ ')+left(t==='ev'?eventEnd()-Date.now():t==='tour'||t==='sun2'?msToSunday():msToMidnight())}
@@ -5864,25 +5869,27 @@ function drawTimers(){
   const p=$('cPrem');if(p){p.textContent=premOn()?left(PROF.prem-Date.now()):'0д';if(p.parentNode)p.parentNode.classList.toggle('off',!premOn())}
 }
 function drawKit(){
-  const box=$('hKit');box.textContent='';box.appendChild(H_('span','kt','Комплектация танка'));
+  const box=$('hKit');box.textContent='';
   const id=PROF.tank,am=ammoOf(id),tree=(TREES[id]||[]).filter(n=>!n.stock),inst=tree.filter(n=>PROF.inst.includes(n.id)).length;
-  const v=VARIANTS.find(v=>v.id===PROF.sel)||VARIANTS[0];
+  // полоска под значком: насколько прокачано
+  const bar=(a,n)=>`<i class="kBar" title="${a} из ${n}"><u style="width:${n?Math.min(100,a/n*100):100}%"></u></i>`;
   const body={
-    crew:(crewAny()?'<span class="warn">!</span>':'')+`<span>${ico('crew')}</span><em class="pill">${crewSum()}/140</em>`,
-    upg:`<span>${ico('upg')}</span><em class="pill">${inst}/${tree.length}</em>`,
+    crew:(crewAny()?'<span class="warn">!</span>':'')+`<span>${ico('crew')}</span>`+bar(crewSum(),140),
+    upg:`<img class="kM" src="${MOD_IMG[(MODELS[id].nation==='ger'?'ger_':'')+'eng1']}" alt="">`+bar(inst,tree.length),
     camo:window.__cmReady?cmKitHTML():'',
     cons:consSlots(PROF.tank).map(cid=>cid?`<span class="cn cs">${CONS_SVG[cid]}</span>`:'<span class="cn emp" title="Пусто"></span>').join(''),
     amu:amuSlots(PROF.tank).map(a=>a?`<span class="cn cs">${amuPic(a)}</span>`:'<span class="cn emp" title="Пусто"></span>').join(''),
     ammo:['ap','apcr','he'].map(k=>`<span class="cn cs" title="${shN(PROF.tank,k,1)}">${bkPic(PROF.tank,k)}<i>${am[k]}</i></span>`).join(''),
     equip:eqMini(id)
   };
-  for(const [k,label] of KIT){const b=H_('button','kit',`<span class="kl">${label}</span><span class="kb">${body[k]}</span>`);b.addEventListener('click',()=>openPanel(k));box.appendChild(b)}
+  for(const [k,label] of KIT){const b=H_('button','kit k-'+k,`<span class="kl">${label}</span><span class="kb">${body[k]}</span>`);b.addEventListener('click',()=>openPanel(k));box.appendChild(b)}
 }
 function nationBg(id){if(MODELS[id]&&MODELS[id].nation==='uk')return 'background:linear-gradient(120deg,rgba(28,70,46,.9),rgba(10,26,18,.9))';if(MODELS[id]&&MODELS[id].nation==='fra')return 'background:linear-gradient(120deg,rgba(30,60,140,.88),rgba(12,20,48,.9))';return MODELS[id]&&MODELS[id].nation==='ger'?'background:linear-gradient(120deg,rgba(70,74,80,.9),rgba(24,26,30,.9))':'background:linear-gradient(120deg,rgba(150,24,20,.85),rgba(60,12,10,.85))'}
 // значок класса на карточках: белый, у премиум-машин — жёлтый
 const clsIcon=M=>`<img class="ti tiw" src="${(M.premium?ICO_Y:ICO_W)[M.type]}" alt="${TYPES[M.type].n}" draggable="false">`;
 function drawCarousel(){
-  const car=$('hCarousel');car.textContent='';
+  // «Купить слот» и «Восстановить» — последние карточки самой ленты, как в Блице
+  const car=$('hCarousel'),tail=[$('hSlot'),$('hRestore')],keep=car.scrollLeft;car.textContent='';
   const tint=(VARIANTS.find(v=>v.id===PROF.sel)||VARIANTS[0]).tint;
   if(!PROF.filter.nations)PROF.filter.nations=[];
   // в карусели ангара — только свои машины; остальные покупаются в дереве исследований
@@ -5890,17 +5897,18 @@ function drawCarousel(){
   ids.sort((a,b)=>(PROF.pins.includes(b)?1:0)-(PROF.pins.includes(a)?1:0)||(PROF.tanks.includes(b)?1:0)-(PROF.tanks.includes(a)?1:0));
   for(const id of ids){const M=MODELS[id],st=tankState(id),b=H_('button','tc n-'+M.nation+(st==='sel'?' sel':'')+(st==='res'||st==='lock'||st==='prem'?' locked':'')+(M.premium?' pr':''));b.setAttribute('style',FLAG_CARD[M.nation]?`--flag:url(${FLAG_CARD[M.nation]})`:nationBg(id));
     b.innerHTML=`<span class="tct">${clsIcon(M)}<i class="tier${M.premium?' pr':''}">${RM(M.tier)}</i></span>`+
-      (PROF.fw[id]!==dayStr()?'<em class="x2">×2</em>':'')+
-      `<img class="${tankImg(id)?'r3':''}" src="${tankImg(id)||thumb(st==='sel'||st==='own'?tint:[1,1,1],id)}" alt=""><b>${M.name}</b>`;
+      (PROF.fw[id]!==dayStr()?'<em class="x2">×2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 7.100 7.700.8-5.800 5.200 1.700 7.600L12 18.300l-6.800 3.900 1.700-7.600L1.100 9.400l7.700-.8z"/></svg></em>':'')+
+      `<span class="tcI"><img class="${tankImg(id)?'r3'+(id==='fv183'?' ant':''):''}" ${tankImg(id)&&window.__shReady?shTank(id):`src="${tankImg(id)||thumb(st==='sel'||st==='own'?tint:[1,1,1],id)}"`} alt=""></span><b>${M.name}</b>`;
     const pin=H_('span','pin'+(PROF.pins.includes(id)?' on':''),'📌');pin.title='Закрепить';
     pin.addEventListener('click',e=>{e.stopPropagation();const i=PROF.pins.indexOf(id);if(i<0)PROF.pins.push(id);else PROF.pins.splice(i,1);saveProf();drawCarousel()});
     b.appendChild(pin);b.addEventListener('click',()=>pickTank(id));car.appendChild(b)}
   if(!ids.length)car.appendChild(H_('p','hint',PROF.filter.types.length||PROF.filter.nations.length?'Под фильтр не попала ни одна твоя машина':'Купи машину в дереве исследований'));
+  for(const e of tail)if(e)car.appendChild(e);car.scrollLeft=keep||0;
+  const on=car.querySelector&&car.querySelector('.sel');if(on&&drawCarousel.on!==PROF.tank){drawCarousel.on=PROF.tank;const x=on.offsetLeft-car.offsetLeft;if(x<car.scrollLeft||x+on.offsetWidth>car.scrollLeft+car.clientWidth)car.scrollLeft=x-(car.clientWidth-on.offsetWidth)/2}
 }
 function drawBottom(){
-  $('hOffer').innerHTML=`<span class="tct">${ico('gift')}</span><b>Набор «Командир»</b><small>${PROF.kitBought?'куплен':'скидка −'+(window.__cmReady?(k=>Math.round((1-k.g/shOld(k))*100))(shItems().find(p=>p.id==='kit')):52)+'%'}</small>`;
-  $('hRestore').innerHTML=`<small>Можно вернуть: ${PROF.sold.length}</small>${ico('restore')}<b>Восстановить танк</b>`;
-  $('hSlot').innerHTML=`<small>Свободных: ${Math.max(0,PROF.slots-PROF.tanks.length)}</small>${ico('plus')}<b>Купить слот</b>`;
+  $('hRestore').innerHTML=`${ico('restore')}<b>Восстановить</b><small>продано: ${PROF.sold.length}</small>`;
+  $('hSlot').innerHTML=`${ico('plus')}<b>Купить слот</b><small>свободно: ${Math.max(0,PROF.slots-PROF.tanks.length)}</small>`;
   $('hFilter').innerHTML=ico('filter')+(PROF.filter.types.length||(PROF.filter.nations||[]).length?'<em class="fon"></em>':'');
 }
 
@@ -6164,7 +6172,7 @@ function thumb(t,id){
   }
   return thumbCache[k]=c.toDataURL();
 }
-function pickTank(id){if(PROF.tanks.includes(id)){if(PROF.tank!==id)selectTank(id);return}openPanel('tank',id)}
+function pickTank(id){if(PROF.tanks.includes(id)){if(PROF.tank!==id)selectTank(id);else openPanel('tank',id);return}openPanel('tank',id)}
 function selectTank(id){
   PROF.tank=id;saveProf();applyLoadout();
   player.reset(0,HZ,0.5);player.build();player.setLod(false);player.root.visible=true;
@@ -6589,7 +6597,7 @@ function cmAsk(b,c){const old=document.querySelector('.cmModal');if(old)old.remo
   no.addEventListener('click',()=>md.remove());md.addEventListener('click',e=>{if(e.target===md)md.remove()});
   yes.addEventListener('click',()=>{md.remove();cmBuy(c);cmDraw(b)});
   row.appendChild(no);row.appendChild(yes);bx.appendChild(row);md.appendChild(bx);b.appendChild(md)}
-function cmSlotSet(id){const t=PROF.tank;const s=PROF.cm.slot[t]=PROF.cm.slot[t]||{};s[CM.sea]=id;CM.pick=null;CM.conf=null;saveProf();cmPreview()}
+function cmSlotSet(id){const t=PROF.tank;const s=PROF.cm.slot[t]=PROF.cm.slot[t]||{};s[CM.sea]=id;(PROF.cm.last=PROF.cm.last||{})[t]=CM.sea;CM.pick=null;CM.conf=null;saveProf();cmPreview()}
 // купить: оплата и сразу на машину (прежний камуфляж в этом слоте пропадает)
 function cmBuy(c){const id=PROF.tank;if(c.price.event){openPanel('event');return}
   if(c.price.gold){if(PROF.gold<c.price.gold){toast('Не хватает золота');return}PROF.gold-=c.price.gold}else{if(PROF.silver<c.price.silver){toast('Не хватает серебра');return}PROF.silver-=c.price.silver}
@@ -6606,7 +6614,7 @@ function cmTabs(act){act=act||'camo';
   const row=H_('div','cmTabs'),id=PROF.tank;
   for(const [k,label] of KIT){let body='';
     try{if(k==='crew')body=`<span class="ci">${ico('crew')}</span>`+(crewAny()?'<em class="bd wr">!</em>':`<em class="bd n">${crewSum()}/140</em>`);
-      else if(k==='camo')body=`<img class="sw" src="${cmSwatch(cmSlot(id,'sum'))}" alt="">`+(cmFreshAny()?'<em class="bd nwb">!</em>':'');
+      else if(k==='camo')body=`<img class="sw" src="${cmSwatch(cmLast(id))}" alt="">`+(cmFreshAny()?'<em class="bd nwb">!</em>':'');
       else if(k==='cons')body=consSlots(id).map(c=>c?`<span class="csMini">${CONS_SVG[c]}</span>`:'<span class="csMini emp"></span>').join('');
       else if(k==='amu')body=amuSlots(id).map(c=>c?`<span class="csMini">${amuPic(c)}</span>`:'<span class="csMini emp"></span>').join('');
       else if(k==='ammo'){const am=ammoOf(id);body=['ap','apcr','he'].map(s=>`<span class="csMini sh">${bkPic(id,s)}<em>${am[s]}</em></span>`).join('')}
@@ -6679,7 +6687,9 @@ PANELS.camo=function(b,inShop){
   if(inShop===true){b.appendChild(H_('p','hint','Камуфляж покупается для каждой машины отдельно: летний, зимний и пустынный слот. Каждый даёт бонус к маскировке.'));
     b.appendChild(hbtn('Открыть камуфляж '+MODELS[PROF.tank].name,()=>openPanel('camo')));return}
   if(!CM.on){CM.dist=hcam.dist;hcam.dist=Math.min(hcam.dist,112)}CM.on=true;document.body.classList.add('cmOn');cmDraw(b);cmPreview()};
-function cmKitHTML(){return `<span class="cmKw"><img class="cmK" src="${cmSwatch(cmSlot(PROF.tank,'sum'))}" alt="">${cmFreshAny()?'<i class="nwK">!</i>':''}</span>`}
+// в ангаре — тот камуфляж, который выбрали последним; снят — любой другой надетый, иначе заводская краска
+function cmLast(id){for(const k of [(PROF.cm.last||{})[id],'sum','win','des'])if(k&&cmSlot(id,k)!=='none')return cmSlot(id,k);return 'none'}
+function cmKitHTML(){return `<span class="cmKw"><img class="cmK" src="${cmSwatch(cmLast(PROF.tank))}" alt="">${cmFreshAny()?'<i class="nwK">!</i>':''}</span>`}
 window.__cmReady=1;camoInstall(player.mat);camoPlayer(false);try{if(phase==="hangar")renderHangar()}catch(_){}
 
 /* ================= «Улучшения» в стиле окна камуфляжа (как в Blitz) =================
@@ -8151,8 +8161,32 @@ function mapMenu(id,n){const s=meSheet(esc(n),'',[['Закрыть',()=>{}]]),r=
   it('Скопировать код карты',()=>mapCode(id));
   it('Удалить',()=>meSheet('Удалить «'+esc(n)+'»?','<p>Карту нельзя будет вернуть.</p>',[['Оставить',()=>{}],['Удалить',()=>{mapDel(id);refreshPanel()}]]),'red');
   s.firstChild.insertBefore(r,s.firstChild.lastChild)}
-function mapCode(id){const c='CHMAP1:'+b64(new TextEncoder().encode(JSON.stringify(mapPack(mapLoad(id)))));const s=meSheet('Код карты','<p>Отправь его другу или мне — карта откроется через «Вставить код».</p><textarea readonly rows="3" aria-label="Код карты"></textarea>',[['Закрыть',()=>{}],['Скопировать',()=>{const t=s.querySelector('textarea');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(c).catch(()=>{});toast('Код скопирован');return true}]]);s.querySelector('textarea').value=c}
-function mapPaste(){const s=meSheet('Вставить код карты','<textarea rows="3" placeholder="CHMAP1:…" aria-label="Код карты"></textarea>',[['Отмена',()=>{}],['Добавить',()=>{try{const t=s.querySelector('textarea').value.replace(/\s/g,'');if(!t.startsWith('CHMAP1:'))throw 0;const d=mapUnpack(JSON.parse(new TextDecoder().decode(unb64(t.slice(7)))));if(mapSave(mapNew(),d)){refreshPanel();toast('Карта «'+d.n+'» добавлена')}}catch(_){toast('Это не код карты или он скопирован не целиком');return false}}]])}
+// код карты сжимается и делится на части: буфер обмена на телефонах режет длинный текст (часто на 20 000 знаков)
+const MC_PART=15000;
+async function mcZip(u,un){const S=un?DecompressionStream:CompressionStream;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer())}
+async function mapCodeText(d){const u=new TextEncoder().encode(JSON.stringify(mapPack(d)));try{return 'CHMAP2:'+b64(await mcZip(u))}catch(_){return 'CHMAP1:'+b64(u)}}
+const mcSplit=c=>{if(c.length<=MC_PART)return [c];const n=Math.ceil(c.length/MC_PART),q=Math.random().toString(36).slice(2,6);return Array.from({length:n},(_,i)=>`CHP${i+1}/${n}/${q}:`+c.slice(i*MC_PART,(i+1)*MC_PART)+';')};
+// текст → карта; части можно вставить сразу все, в любом порядке
+async function mapFromText(t){t=t.replace(/[\s\ufeff]/g,'');const ps=[...t.matchAll(/CHP(\d+)\/(\d+)\/(\w+):([A-Za-z0-9+\/=:]+);?/g)].map(m=>({i:+m[1],n:+m[2],q:m[3],s:m[4]}));
+  if(ps.length){const l=ps[ps.length-1],ok=ps.filter(p=>p.q===l.q),got=new Map(ok.map(p=>[p.i,p.s])),miss=[];for(let i=1;i<=l.n;i++)if(!got.has(i))miss.push(i);if(miss.length)throw Error('Не хватает '+(miss.length>1?'частей ':'части ')+miss.join(', ')+' из '+l.n);t=Array.from({length:l.n},(_,i)=>got.get(i+1)).join('')}
+  const z=t.startsWith('CHMAP2:');if(!z&&!t.startsWith('CHMAP1:'))throw Error('Это не код карты');
+  try{let u=unb64(t.slice(7));if(z)u=await mcZip(u,true);return mapUnpack(JSON.parse(new TextDecoder().decode(u)))}catch(_){throw Error('Код скопирован не целиком')}}
+function mcCopy(t,el,done){el.value=t;el.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});toast(done)}
+// файл с картой: новый APK пишет его в «Загрузки» сам, в браузере — обычное скачивание
+const mcApp=()=>{try{return window.CHUpd&&typeof CHUpd.saveFile==='function'}catch(_){return false}};
+const mcOldApp=()=>!!window.CHUpd&&!mcApp();
+function mapFile(d,code){const n=((d.n||'Карта').replace(/[^\wа-яё ()-]/gi,'').trim()||'Карта')+'.txt';
+  if(mcApp()){CHUpd.saveFile(n,code);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Файл «'+n+'» — в «Загрузках»')}
+// ответ приложения: файл записан, открыто окно «куда сохранить» или ошибка
+window.onFileSaved=(ok,where)=>toast(ok?'Сохранено: '+where:where||'Не получилось сохранить файл');
+async function mapCode(id){const d=mapLoad(id),code=await mapCodeText(d),ps=mcSplit(code),many=ps.length>1,old=mcOldApp();
+  const s=meSheet('Код карты',`<p>${old?'Сохранять файлом умеет только новый APK. Пока скопируй код'+(many?' по частям и отправь каждую отдельным сообщением.':'.'):'Сохрани карту файлом и отправь его другу или мне. Файл появится в «Загрузках».'}</p><div class="meShM mcP"></div><textarea readonly rows="1" aria-label="Код карты"></textarea>`,[['Готово',()=>{}]]),ta=s.querySelector('textarea'),g=s.querySelector('.mcP');ta.value=ps[0];
+  if(!old){g.appendChild(meBtn('fl','Сохранить файлом',()=>mapFile(d,code)));if(mcApp()&&typeof CHUpd.shareFile==='function')g.appendChild(meBtn('fl','Отправить файл…',()=>CHUpd.shareFile((d.n||'Карта').replace(/[^\wа-яё ()-]/gi,'').trim()+'.txt',code)))}
+  ps.forEach((p,i)=>{const b=meBtn('',many?`Скопировать часть ${i+1} из ${ps.length}`:'Скопировать код',()=>{mcCopy(p,ta,many?`Часть ${i+1} из ${ps.length} скопирована`:'Код скопирован');b.classList.add('ok')});g.appendChild(b)})}
+function mapAdd(t,s){return mapFromText(t).then(d=>{if(mapSave(mapNew(),d)){s.remove();refreshPanel();toast('Карта «'+d.n+'» добавлена')}}).catch(e=>toast(e.message))}
+function mapPaste(){const s=meSheet('Вставить код карты','<p>Открой файл с картой или вставь код. Если он в нескольких частях, вставь их одну за другой.</p><div class="meShM mcP"></div><textarea rows="2" placeholder="CHMAP…" aria-label="Код карты"></textarea>',[['Отмена',()=>{}],['Добавить',()=>{mapAdd(s.querySelector('textarea').value,s);return false}]]);
+  if(!mcOldApp()){const f=document.createElement('input');f.type='file';f.accept='.txt,text/plain';f.hidden=true;f.addEventListener('change',()=>{const x=f.files&&f.files[0];if(x)x.text().then(t=>mapAdd(t,s))});s.querySelector('.mcP').append(f,meBtn('fl','Открыть файл с картой',()=>f.click()))}}
 // выбор карты прямо в «Режиме боя»
 {const m0=PANELS.modes;PANELS.modes=b=>{m0(b);hh(b,'Карта');const n=PROF.map&&PROF.map!=='std'&&(mapList().find(x=>x.id===PROF.map)||{}).n;hrow(b,n?esc(n):'Бетонка',n?'твоя карта':'обычная карта игры','Сменить',true,()=>openPanel('maps'))}}
 
