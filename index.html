@@ -712,7 +712,31 @@ body>#hToast{position:fixed;z-index:95;color:#fff;background:rgba(20,24,30,.94);
 .pfN{position:absolute!important;z-index:2!important;left:0;top:0;bottom:0;width:var(--sd);box-sizing:border-box;padding:max(48px,13vh) 0 10px var(--sl);display:flex;flex-direction:column;justify-content:center;gap:2px;overflow-y:auto;scrollbar-width:none;background-color:rgba(27,38,49,.93);background-size:auto}
 #hangarUI .pfN button{position:relative;flex:0 1 56px;min-height:42px;padding:0 4px;background:none;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff}
 .pfN svg{width:19px;height:19px;fill:currentColor}.pfN span{font:600 10px/1.15 Montserrat,sans-serif;text-align:center}
-#hangarUI .pfN .on{background:repeating-linear-gradient(135deg,rgba(255,179,71,.16) 0 3px,rgba(255,179,71,.06) 3px 7px);box-shadow:inset 3px 0 0 #ffb347}
+#hangarUI .pfN .on{isolation:isolate}.pfN .on::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,179,71,.16) 0 3px,rgba(255,179,71,.06) 3px 7px);box-shadow:inset 3px 0 0 #ffb347}
+/* анимации вкладок профиля */
+.pfW{--eo:cubic-bezier(.22,1,.36,1);--bk:cubic-bezier(.34,1.56,.64,1)}.pfN path{transform-box:fill-box;transform-origin:50% 50%}
+.an .pfN .on::before{animation:pfMk .34s cubic-bezier(.65,0,.25,1) backwards}@keyframes pfMk{from{transform:translateY(var(--dy,0))}}
+.an .fsTop h3 span{display:inline-block;animation:pfL .32s var(--eo) backwards}
+@keyframes pfL{from{opacity:0;transform:translateX(-18px)}}@keyframes pfR{from{opacity:0;transform:translateX(26px)}}@keyframes pfUp{from{opacity:0;transform:translateY(26px)}}@keyframes pfF{from{opacity:0}}
+.an:not(.an-main) .pfT4{animation:pfL .34s var(--eo) backwards}.an .pfNt,.an .pfU.go{animation:pfUp .36s var(--eo) .3s backwards}
+/* Главная: экран собирается из частей */
+.an-main .pfN .on path{animation:pfSq .4s var(--bk) calc(var(--i)*55ms) backwards}@keyframes pfSq{from{opacity:0;transform:scale(.2)}}
+.an-main .pfA>svg{animation:pfWg .5s var(--bk) .1s backwards}@keyframes pfWg{from{opacity:0;transform:scaleX(.45)}}.an-main .pfA .hx{animation:pfHx .46s var(--bk) backwards}@keyframes pfHx{from{opacity:0;transform:scale(.5) rotate(-50deg)}}
+.an-main .pfNk,.an-main .pfB{animation:pfL .4s var(--eo) .08s backwards}.an-main .pfH .pfU{animation:pfR .4s var(--eo) .08s backwards}
+.an-main .pfR4>*{animation:pfUp .42s var(--eo) calc(90ms + var(--i)*50ms) backwards}.an-main .pfR2>:first-child{animation:pfL2 .46s var(--eo) .26s backwards}.an-main .pfR2>:last-child{animation:pfR2 .46s var(--eo) .26s backwards}@keyframes pfL2{from{opacity:0;transform:translateX(-46px)}}@keyframes pfR2{from{opacity:0;transform:translateX(46px)}}
+/* Статистика: ячейки вырастают столбиками, числа набегают */
+.an-stat .pfN .on path{transform-origin:50% 100%;animation:pfBr .46s var(--bk) calc(var(--i)*80ms) backwards}@keyframes pfBr{from{transform:scaleY(.08)}}
+.an-stat .pfV>*{animation:pfCl .44s var(--eo) calc(var(--i)*45ms) backwards}@keyframes pfCl{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}.an-stat .pfTb{animation:pfUp .42s var(--eo) .34s backwards}
+/* Награды: медали переворачиваются, по полученным пробегает блик */
+.an-med .pfN .on svg{transform-origin:50% 0;animation:pfSw .72s ease-out backwards}@keyframes pfSw{0%{transform:rotate(-34deg)}30%{transform:rotate(24deg)}55%{transform:rotate(-13deg)}78%{transform:rotate(6deg)}to{transform:none}}
+.an-med .pfM>*{animation:pfFl .5s var(--eo) calc(var(--i)*50ms) backwards}@keyframes pfFl{from{opacity:0;transform:perspective(420px) rotateY(-95deg)}50%{opacity:1}to{transform:perspective(420px)}}
+.pfM .on{position:relative;overflow:hidden}.an-med .pfM .on::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,240,205,.5) 50%,transparent 64%);animation:pfSh .55s ease-in-out calc(330ms + var(--i)*70ms) both}@keyframes pfSh{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+/* Бои: строки въезжают лентой */
+.pfG{overflow-x:hidden!important}.an-hist .pfN .on path{animation:pfPl .42s var(--eo) calc((2 - var(--i))*80ms) backwards}@keyframes pfPl{from{opacity:0;transform:translateX(22px)}}
+.an-hist .pfHs>*{animation:pfRow .46s var(--eo) calc(var(--i)*48ms) backwards}@keyframes pfRow{from{opacity:0;transform:translateX(130px)}}
+/* История турниров: таблица раскладывается сверху вниз, кубок подпрыгивает */
+.an-tour .pfN .on svg,.an-tour .pfHs i svg{transform-origin:50% 100%;animation:pfJp .62s ease-out backwards}.an-tour .pfHs i svg{animation-delay:calc(260ms + var(--i)*100ms)}@keyframes pfJp{0%{transform:scale(.7,.6)}35%{transform:translateY(-8px) scale(.94,1.1)}62%{transform:translateY(0) scale(1.12,.86)}82%{transform:translateY(-2px) scale(.98,1.03)}to{transform:none}}
+.an-tour .pfHs>*{transform-origin:50% 0;animation:pfDn .5s var(--eo) calc(var(--i)*100ms) backwards}@keyframes pfDn{from{opacity:0;transform:perspective(520px) rotateX(-88deg)}to{transform:perspective(520px)}}
 .pfG{flex:1;min-height:0;margin-left:var(--sd);padding:0 max(14px,var(--sr)) 12px 14px;overflow-y:auto;scrollbar-width:none}.pfG::-webkit-scrollbar,.pfN::-webkit-scrollbar{display:none}
 .pfC{width:min(100%,clamp(500px,66vw,760px));min-height:100%;margin:0 auto;display:flex;flex-direction:column}
 .pfH{display:flex;align-items:center;gap:9px;padding-top:4px}
@@ -4797,7 +4821,7 @@ function frame(now){
   updTopBar(dt);tickCons();tickCrew(dt);
   if(phase==='countdown'){updCountdown(dt);update(dt)}
   else if(phase==='battle'||phase==='end'){if(phase==='battle')phaseT+=dt;update(dt)}
-  else if(phase==='hangar'||phase==='boot'){if(MB.t62a.GEO&&hangar.userData.built)hangarFrame(dt);if(phase==='hangar'&&curPanel==='shop')return} // магазин закрывает ангар целиком — не рисуем его зря
+  else if(phase==='hangar'||phase==='boot'){if(MB.t62a.GEO&&hangar.userData.built)hangarFrame(dt);if(phase==='hangar'&&(curPanel==='shop'||curPanel==='profile'))return} // магазин и профиль закрывают ангар целиком — не рисуем его зря
   else if(phase==='mapedit'){if(!meFrame(dt))return}
   else if(phase==='loading'){cam.position.set(-2100,120,300);cam.lookAt(0,10,0)}
   else if(player.T){player.st.ty+=dt*0.2;player.turretG.rotation.y=player.st.ty;cam.position.set(player.st.x+110,45,player.st.z-120);cam.lookAt(player.st.x+10,14,player.st.z)}
@@ -6047,6 +6071,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.43','Живой профиль','Вкладки профиля теперь открываются с анимацией, у каждой она своя: «Главная» собирается из частей, в «Статистике» вырастают ячейки и набегают числа, медали переворачиваются с бликом, бои въезжают лентой, турниры раскладываются сверху вниз.'],
   ['обновление 2.42','Новый профиль','Нажми на свой ник в ангаре. Внутри статистика по каждому танку, медали, последние 30 боёв и история турниров. В «Кастомизации» можно выбрать эмблему и фон, а ник теперь меняется в отдельном окне за 2 500 золота.'],
   ['обновление 2.41','Карта «Каньон» и захват базы','Новая карта по наброску командира: песчаный каньон для лёгких, плато для средних, город для тяжёлых и станция для ПТ, а в центре — площадь с базой. Держи круг: чем больше своих внутри, тем быстрее идёт захват, 100 очков — победа. Пробили захватчика — его очки сгорают, оба в круге — захват стоит. Своё направление видно на миникарте в начале боя, у баз стоят указатели. Деревья, фонари и заборы падают под танком, легковушки сминаются, на скалы больше не заехать. Боты научились держать позиции, выезжать на выстрел, прятаться на перезарядке, брать и сбивать базу; союзники теперь воюют не хуже врагов. Карту можно сменить в разделе «Карты», а в редакторе появился круг захвата.'],
   ['обновление 2.40','Новый низ ангара','Лента танков и комплектация теперь стоят на мягком затемнении, без рамок и ровно по центру. Кружок камуфляжа показывает тот, что выбран последним. Нажми на выбранный танк ещё раз — откроются характеристики. Карту из редактора можно сохранить файлом или скопировать код частями — большие карты больше не обрезаются. Для сохранения файлом нужен новый APK.'],
@@ -6252,6 +6277,7 @@ const TITLES={news:'Новости',tree:'Дерево исследований'
   profile:'Профиль',platoon:'Взвод',modes:'Режим боя',shop:'Магазин',sess:'Сессионная статистика',kitOffer:'Предложение',restore:'Восстановление техники',slot:'Слоты в ангаре',filter:'Фильтр техники',
   crew:'Экипаж',upg:'Улучшения',camo:'Камуфляж',cons:'Снаряжение',amu:'Амуниция',ammo:'Боекомплект',equip:'Оборудование',event:'Событие «Зимний марафон»',raffle:'Розыгрыш «Стальной вал»',personal:'Персональная поставка',ad:'Контейнер за рекламу',buy:'Покупка',prize:'Награда'};
 function openPanel(id,arg){
+  if(id==='profile'){PF.an=1;PF.from=null}
   if(curPanel==='camo'&&id!=='camo'&&window.__cmReady)cmEnd();
   if(window.__cmReady){CS_INFO=CS_SLOT=AM_INFO=AM_SLOT=BK_INFO=EQ_PICK=CR_PICK=null} // окошки с прошлого раза закрыты
   if(id!=='ammo')BK_DRAFT=null; // непринятые изменения боекомплекта сбрасываются
@@ -8977,15 +9003,15 @@ const PRF_IMG={canyon:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
 
 /* ================= ПРОФИЛЬ =================
    Главная, статистика, награды, история боёв и турниров; эмблема и фон выбираются в «Кастомизации». */
-const PF={tab:'main',cu:false,edit:false};
+const PF={tab:'main',cu:false,edit:false,an:1,from:null};
 const PF_BG=[['','Без фона'],['canyon','Каньон'],['city','Город'],['rail','Станция'],['plaza','Площадь']];
 const PF_TABS=[
-  ['main','Главная','M3 3h8v9H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 14h8v7H3z'],
-  ['stat','Статистика','M3 13h5v8H3zM9.500 3h5v18h-5zM16 9h5v12h-5z'],
+  ['main','Главная','M3 3h8v9H3z|M13 3h8v5h-8z|M13 10h8v11h-8z|M3 14h8v7H3z'],
+  ['stat','Статистика','M3 13h5v8H3z|M9.500 3h5v18h-5z|M16 9h5v12h-5z'],
   ['med','Награды','M4 2h5l3 5 3-5h5l-5 8h-6zM12 9l2.300 4.200 4.700.800-3.300 3.400.700 4.800-4.400-2.100-4.400 2.100.700-4.800L5 14l4.700-.800z'],
-  ['hist','Бои','M5 2h14v2H5zM3 6h18v2H3zM2 10h20v12H2zM10 12.500v7l6-3.500z'],
+  ['hist','Бои','M5 2h14v2H5z|M3 6h18v2H3z|M2 10h20v12H2zM10 12.500v7l6-3.500z'],
   ['tour','История турниров','M7 2h10v2h4v3c0 3-2 5-4.600 5.300-.700 1.500-1.800 2.500-3.400 2.900V18h3v3H8v-3h3v-2.800c-1.600-.400-2.700-1.400-3.400-2.900C5 12 3 10 3 7V4h4zM5 6v1c0 1.500.700 2.600 2 3.100V6zM19 6h-2v4.100c1.300-.500 2-1.600 2-3.100z']];
-const pfI=(d,c)=>`<svg class="${c||''}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`;
+const pfI=(d,c)=>`<svg class="${c||''}" viewBox="0 0 24 24" aria-hidden="true">${d.split('|').map((x,i)=>`<path style="--i:${i}" fill-rule="evenodd" d="${x}"/>`).join('')}</svg>`;
 // значки карточек: белый контур и оранжевая заливка в ромбе
 const pfS=(a,b)=>`<svg class="pfS" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 45 24 24 45 3 24z" fill="none" stroke="#fff" stroke-width="1.600"/><path d="${a}" fill="#ffb347" stroke="#23282c" stroke-width="1.200"/><path d="${b}" fill="#fff" stroke="#23282c" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
 const PF_IC={
@@ -9001,15 +9027,25 @@ const pf1=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:1}),pf2=n=>n.toLoca
 const pfWr=(w,b)=>b?w/b*100:0,pfCol=v=>v>=65?'#c58bff':v>=55?'#a5e07f':v>=49?'#f4f1e8':'#ff8d6b';
 function pfCopy(t){const old=()=>{const a=H_('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'Ник скопирован':'Не получилось скопировать')};
   try{navigator.clipboard.writeText(t).then(()=>toast('Ник скопирован'),old)}catch(_){old()}}
+/* ---- анимация открытия: у каждой вкладки своя, играет только при переходе, а не при любой перерисовке ---- */
+const PF_ST={main:['.pfR4>*'],stat:['.pfV>*'],med:['.pfM>*'],hist:['.pfHs>*'],tour:['.pfHs>*']};
+function pfAnim(w,k){if(!w.querySelectorAll||typeof requestAnimationFrame==='undefined')return;w.classList.add('an','an-'+k);
+  for(const s of PF_ST[k])w.querySelectorAll(s).forEach((e,i)=>e.style.setProperty('--i',k==='stat'?i%4+(i>>2)*1.5:Math.min(i,8)));
+  const on=w.querySelector('.pfN .on');if(on&&PF.from!==null)on.style.setProperty('--dy',(PF.from-on.offsetTop)+'px');
+  if(k==='stat'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)w.querySelectorAll('.pfV b').forEach((b,i)=>pfCount(b,i%4*45+(i>>2)*68));
+  clearTimeout(PF.tm);PF.tm=setTimeout(()=>w.classList.remove('an','an-'+k),1500)}
+// число набегает от нуля до своего значения
+function pfCount(b,d){const n=b.firstChild;if(!n||n.nodeType!==3)return;const s=n.data,m=s.match(/^([+\-]?)([\d\s\u00a0\u202f]+)(.*)$/s);if(!m)return;const v=+m[2].replace(/\D/g,'');if(!v)return;const t0=performance.now()+d;
+  const f=t=>{if(!b.isConnected)return;const q=Math.min(1,Math.max(0,(t-t0)/620));if(q>=1){n.data=s;return}n.data=m[1]+fmt(Math.round(v*(1-Math.pow(1-q,4))))+m[3];requestAnimationFrame(f)};n.data=m[1]+'0'+m[3];requestAnimationFrame(f)}
 function pfBack(){if(PF.edit){PF.edit=false;refreshPanel();return true}if(PF.cu){PF.cu=false;refreshPanel();return true}return false}
 PANELS.profile=function(b){b.textContent='';const tab=PF_TABS.find(t=>t[0]===PF.tab)||PF_TABS[0],bg=PRF_IMG[PROF.pbg]?PROF.pbg:'';
   const w=H_('div','pfW'+(bg?' im':'')+(PF.cu?' cu':'')+(tab[0]==='main'?'':' sub'));if(bg&&w.style)w.style.setProperty('--im','url('+PRF_IMG[bg]+')');b.appendChild(w);
   const top=fsTop(w,'Профиль <span>/ '+tab[1]+'</span>',()=>{if(!pfBack())closeTab()});
   const cr=top.querySelector&&top.querySelector('.fsCur');if(cr)cr.insertAdjacentHTML('afterbegin',`<span class="r prem${premOn()?'':' off'}">${premIco()}<b>${premOn()?left(PROF.prem-Date.now()):'0д'}</b></span>`);
   const fx=top.querySelector&&top.querySelector('.fsX');if(fx){const sh=H_('button','cmShop',ico('cart'));sh.setAttribute('aria-label','Магазин');sh.addEventListener('click',()=>openPanel('shop'));fx.replaceWith(sh)}
-  const nav=H_('nav','pfN');nav.setAttribute('aria-label','Разделы профиля');for(const [k,n,d] of PF_TABS){const x=H_('button',k===tab[0]?'on':'',pfI(d)+'<span>'+n+'</span>');x.setAttribute('aria-current',k===tab[0]);x.addEventListener('click',()=>{PF.tab=k;PF.cu=PF.edit=false;b.scrollTop=0;PANELS.profile(b)});nav.appendChild(x)}
+  const nav=H_('nav','pfN');nav.setAttribute('aria-label','Разделы профиля');for(const [k,n,d] of PF_TABS){const x=H_('button',k===tab[0]?'on':'',pfI(d)+'<span>'+n+'</span>');x.setAttribute('aria-current',k===tab[0]);x.addEventListener('click',()=>{if(PF.tab!==k||PF.cu){const o=nav.querySelector('.on');PF.from=o?o.offsetTop:null;PF.an=1}PF.tab=k;PF.cu=PF.edit=false;b.scrollTop=0;PANELS.profile(b)});nav.appendChild(x)}
   {const s=$('hSide');if(s&&typeof getComputedStyle!=='undefined')nav.style.backgroundImage=getComputedStyle(s).backgroundImage}
-  w.appendChild(nav);const g=H_('div','pfG'),c=H_('div','pfC');g.appendChild(c);w.appendChild(g);PF_DRAW[tab[0]](c,b);if(PF.edit&&tab[0]==='main'){const m=pfNick(b),i=m.querySelector&&m.querySelector('input');w.appendChild(m);if(i&&i.focus&&PROF.gold>=NICK_G)i.focus()}};
+  w.appendChild(nav);const g=H_('div','pfG'),c=H_('div','pfC');g.appendChild(c);w.appendChild(g);PF_DRAW[tab[0]](c,b);if(PF.an){PF.an=0;pfAnim(w,tab[0]);PF.from=null}if(PF.edit&&tab[0]==='main'){const m=pfNick(b),i=m.querySelector&&m.querySelector('input');w.appendChild(m);if(i&&i.focus&&PROF.gold>=NICK_G)i.focus()}};
 // окно смены ника: стоит золота, платим только после удачной проверки
 const NICK_G=2500,NICK_MIN=3,NICK_MAX=16,nickClean=t=>String(t).replace(/[^\p{L}\p{N} _\-.]/gu,'').replace(/\s+/g,' ').slice(0,NICK_MAX);
 const nickBad=v=>v.length<NICK_MIN?'Минимум '+NICK_MIN+' символа':v===PROF.nick?'Это твой нынешний ник':FRIENDS.some(f=>f.toLowerCase()===v.toLowerCase())?'Такой ник уже занят':'';
