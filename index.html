@@ -4036,7 +4036,7 @@ try{
 const STD_OBJ=[];try{for(const m of STATIC_M){const q=m.geometry.parameters;STD_OBJ.push({mat:m.material,x:m.position.x,y:m.position.y,z:m.position.z,w:q.width,h:q.height,d:q.depth})}}catch(_){} // для копии карты в редакторе
 mergeStatic();
 /* ================= команды ================= */
-const NAMES_A=['Сокол','Барс','Кедр','Ворон','Рысь','Тайга','Ястреб','Колос','Утёс'],NAMES_E=['Гром','Шторм','Вихрь','Медведь','Беркут','Сапсан','Буран','Клык','Таран','Гранит'];
+const NAMES_A=['Sokol','Bars','Kedr','Voron','Rys','Taiga','Yastreb','Kolos','Utes'],NAMES_E=['Grom','Shtorm','Vikhr','Medved','Berkut','Sapsan','Buran','Klyk','Taran','Granit'];
 const TEAM_N=10;
 const player=new Tank(true);player.team=0;player.name='Ты';
 const bots=[];
@@ -5842,10 +5842,16 @@ const CONS=[
   {id:'prot',name:'Защитный комплект',kind:'защита',desc:'15 с модули и экипаж повреждаются вдвое реже',about:'На 15 секунд вдвое снижает шанс, что попадание выведет из строя модуль или ранит экипаж. Включай перед рывком под огонь или ближним боем — танк дольше останется в строю.',cd:90,price:3600,dur:15}
 ];
 const PROF={silver:60000,gold:250,xp:0,fxp:500,owned:['base'],sel:'base',res:[],inst:[],tank:'t62a',tanks:['t62a'],resT:['t62a'],cons:{rep:3,med:3,ext:3},consSlots:{},consAuto:true,gift:'',battles:0,wins:0,frags:0,
-  nick:'Командир',ava:0,clan:null,prem:0,fw:{},equip:{},amu:{fb:2,kit:2},amuSlots:{},amuAuto:true,
+  nick:'Commander',ava:0,clan:null,prem:0,fw:{},equip:{},amu:{fb:2,kit:2},amuSlots:{},amuAuto:true,
   ammo:{},boxes:{small:1,big:0},tasks:{date:'',list:[]},ev:{battles:0,pens:0,wins:0,kills:0,claimed:[]},tour:{id:'',pts:0,claimed:[],in:false},
   slots:4,sold:[],pins:[],filter:{types:[]},ads:{date:'',n:0},offer:{date:'',bought:false},raffle:0,mode:'std',platoon:[],best:{pens:0,kills:0},medals:[],pensT:0,winStreak:0};
 try{const p=JSON.parse(localStorage.getItem('t62a_profile')||'null');if(p)Object.assign(PROF,p)}catch(_){}
+/* ники: только английские буквы, цифры и / \\ | - _ ; правило одно для игрока и ботов. Старые русские ники переводятся в английские буквы */
+const NICK_MAX=16,NICK_SYM='/ \\ | - _',nickClean=t=>String(t).replace(/[^A-Za-z0-9\/\\|\-_]/g,'').slice(0,NICK_MAX);
+const NICK_TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const nickLat=t=>nickClean([...String(t).trim().replace(/[\s.]+/g,'_')].map(c=>{const l=c.toLowerCase(),q=NICK_TR[l];return q===undefined?c:c===l?q:q.charAt(0).toUpperCase()+q.slice(1)}).join(''));
+{const o=PROF.nick;if(o==='Командир'||!o)PROF.nick='Commander';else if(nickClean(o)!==o){const n=nickLat(o);PROF.nick=/[A-Za-z]/.test(n)&&n.length>2?n:'Commander';PROF.nkF=1} // сменили из-за правила — одна смена бесплатно
+  PROF.platoon=(PROF.platoon||[]).map(n=>({'Рысь_08':'Rys_08','Утёс_23':'Utes_23'})[n]||nickLat(n))}
 if(!MODELS[PROF.tank]||!PROF.tanks.includes(PROF.tank))PROF.tank='t62a';
 function saveProf(){try{localStorage.setItem('t62a_profile',JSON.stringify(PROF))}catch(_){}}
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
@@ -6078,10 +6084,10 @@ canvas.addEventListener('wheel',e=>{if(phase!=='hangar')return;hcam.dist=clamp(h
 const CHAT=[];
 // у каждого бота свой характер и манера писать
 const CBOTS=[
- {n:'Сокол_17',tag:'RED',c:'#7fd3ff',st:'vet'},{n:'Барс_42',tag:'RED',c:'#ff9a6b',st:'grump'},{n:'Гром_09',tag:'',c:'#a6f04a',st:'noob'},
- {n:'Шторм_73',tag:'WOLF',c:'#ffd23f',st:'joke'},{n:'Кедр_55',tag:'',c:'#c7a6ff',st:'stat'},{n:'Беркут_31',tag:'WOLF',c:'#6fe3c8',st:'is7'},
- {n:'Вихрь_88',tag:'',c:'#ff7ab8',st:'caps'},{n:'Медведь_12',tag:'RED',c:'#9fb8ff',st:'calm'},{n:'Танкист_2007',tag:'',c:'#ffb347',st:'noob'},
- {n:'Фугасник',tag:'BOOM',c:'#ff6b5a',st:'grump'},{n:'Тень_404',tag:'',c:'#b4c0cc',st:'lc'},{n:'Лёха_ИС',tag:'BOOM',c:'#8de07c',st:'is7'}];
+ {n:'Sokol_17',tag:'RED',c:'#7fd3ff',st:'vet'},{n:'Bars_42',tag:'RED',c:'#ff9a6b',st:'grump'},{n:'Grom_09',tag:'',c:'#a6f04a',st:'noob'},
+ {n:'Shtorm_73',tag:'WOLF',c:'#ffd23f',st:'joke'},{n:'Kedr_55',tag:'',c:'#c7a6ff',st:'stat'},{n:'Berkut_31',tag:'WOLF',c:'#6fe3c8',st:'is7'},
+ {n:'Vikhr_88',tag:'',c:'#ff7ab8',st:'caps'},{n:'Medved_12',tag:'RED',c:'#9fb8ff',st:'calm'},{n:'Tankist_2007',tag:'',c:'#ffb347',st:'noob'},
+ {n:'Fugasnik',tag:'BOOM',c:'#ff6b5a',st:'grump'},{n:'Ten_404',tag:'',c:'#b4c0cc',st:'lc'},{n:'Leha_IS',tag:'BOOM',c:'#8de07c',st:'is7'}];
 const cRand=a=>a[R()*a.length|0];
 // манера письма: строчные без точек, капс, смайлы, опечатки новичка
 function cStyle(b,t){
@@ -6170,7 +6176,7 @@ const CHAT_REACT=[
  [/\?\s*$/,['хороший вопрос','не знаю, сам интересуюсь','погугли)','спроси в клане, там подскажут']],
 ];
 function chatReact(txt){
-  const nick=PROF.nick||'Командир',hits=CHAT_REACT.filter(([re])=>re.test(txt));
+  const nick=PROF.nick||'Commander',hits=CHAT_REACT.filter(([re])=>re.test(txt));
   const lines=hits.length?hits[0][1]:CHAT_FALLBACK;
   const bs=cPick(hits.length?(R()<0.55?2:1):(R()<0.6?1:0),[]);
   let first=null;
@@ -6192,14 +6198,14 @@ function drawChat(b){
 cNewThread(true);cNewThread(true);
 // новые разговоры, пока ты в ангаре; иногда кто-то обращается к тебе
 setInterval(()=>{if(phase!=='hangar'||cQueue.length||cBusy)return;
-  if(R()<0.12){const b=cRand(CBOTS);cQueue.push({b,text:'@'+(PROF.nick||'Командир')+' '+cRand(['ты на чём катаешь?','го во взвод?','видел тебя в бою, красиво','какой камуфляж поставил?','у тебя какой процент побед?'])});cRun();return}
+  if(R()<0.12){const b=cRand(CBOTS);cQueue.push({b,text:'@'+(PROF.nick||'Commander')+' '+cRand(['ты на чём катаешь?','го во взвод?','видел тебя в бою, красиво','какой камуфляж поставил?','у тебя какой процент побед?'])});cRun();return}
   if(R()<0.55)cNewThread(false)},14000);
 
 /* ================= загрузка при запуске ================= */
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.26.2',76]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.26.3',77]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -6430,8 +6436,9 @@ const CLAN_MAX=5,CLAN_SYM='- _ . ! ? * + = ~',CLAN_RE=/[^A-Za-z0-9\-_.!?*+=~]/g,
 const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9]/.test(t),clanBusy=t=>CLANS.some(c=>c.tag.toLowerCase()===t.toLowerCase());
 {const c=PROF.clan&&CLANS.find(c=>c.old===PROF.clan.tag);if(c){PROF.clan={tag:c.tag,name:c.name};saveProf()}} // старые русские теги → новые
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
-const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
+const FRIENDS=['Sokol_17','Bars_42','Kedr_55','Voron_31','Rys_08','Yastreb_64','Utes_23','Kolos_90'];
 const NEWS2=[
+  ['обновление 2.51','Ники на английском','Ник теперь может состоять только из английских букв, цифр и знаков / \\ | - _ . Правило одно для всех, у ботов имена тоже стали английскими. Если у тебя был русский ник, он записан английскими буквами, а сменить его один раз можно бесплатно.'],
   ['обновление 2.50','Эмоции после боя и примерка','Эмоции теперь ставятся только после боя, в таблице команд. Нажми на смайлик у любого игрока, хоть союзника, хоть противника, и выбери эмоцию. Каждому можно поставить одну, и она останется в его строке. Тебе тоже могут поставить: нажми на свою, чтобы увидеть, кто и что. Из самого боя кнопка с эмоциями убрана. А в «Кастомизации» аватар и фон теперь примеряются прямо на твоём профиле: видно, как будет, и тут же можно поставить, снять или купить.'],
   ['обновление 2.49','Анимации после боя','Экраны после боя теперь плавно листаются на любой графике: слайды едут, камера облетает танк, цифры набегают, строки таблицы въезжают с двух сторон, вкладки в окне статистики сдвигаются. Раньше на низкой графике всё переключалось рывком.'],
   ['обновление 2.48','Новый экран после боя','После боя теперь три экрана: твой бой со знаками, награды и таблица команд. Камера облетает твой танк, полоски сверху показывают, где ты, листать можно пальцем. Кнопка со столбиками открывает полный расчёт опыта и серебра и разбор: что ты сделал с каждым противником. Нажми на игрока в таблице — увидишь его карточку и профиль, на смайлик — отправишь ему реакцию. Игра считает урон, помощь союзникам и отбитые снаряды, за помощь дают опыт и серебро. Ещё фон профиля больше не светлеет, когда открываешь «Кастомизацию».'],
@@ -6714,7 +6721,7 @@ const PANELS={
     if(!t.in){b.appendChild(hbtn('Участвовать',()=>{t.in=true;saveProf();renderHangar();refreshPanel();toast('Ты в турнире')}))}
     hh(b,'Награды');for(const [i,r] of TOUR_RW.entries()){const ok=t.in&&t.pts>=r.pts&&!t.claimed.includes(i);hrow(b,r.pts+' очков',rwText(r.rw),t.claimed.includes(i)?'Получено':'Забрать',ok,()=>{t.claimed.push(i);give(r.rw)},ico('tours'))}
     hh(b,'Таблица');
-    const r=seedR(t.id),frac=1-msToSunday()/(7*864e5),rows=FRIENDS.concat(['Гранит_11','Буран_77']).map(n=>({n,p:Math.round(r()*55*frac)}));
+    const r=seedR(t.id),frac=1-msToSunday()/(7*864e5),rows=FRIENDS.concat(['Granit_11','Buran_77']).map(n=>({n,p:Math.round(r()*55*frac)}));
     if(t.in)rows.push({n:PROF.nick+' (ты)',p:t.pts,me:1});
     rows.sort((a,c)=>c.p-a.p);const ol=H_('ol','tour');for(const x of rows)ol.appendChild(H_('li',x.me?'me':'',`<span>${esc(x.n)}</span><b>${x.p}</b>`));b.appendChild(ol);
   },
@@ -9467,19 +9474,19 @@ PANELS.profile=function(b){b.textContent='';const tab=PF_TABS.find(t=>t[0]===PF.
   const fx=top.querySelector&&top.querySelector('.fsX');if(fx){const sh=H_('button','cmShop',ico('cart'));sh.setAttribute('aria-label','Магазин');sh.addEventListener('click',()=>openPanel('shop'));fx.replaceWith(sh)}
   const nav=H_('nav','pfN');nav.setAttribute('aria-label','Разделы профиля');for(const [k,n,d] of PF_TABS){const x=H_('button',k===tab[0]?'on':'',pfI(d)+'<span>'+n+'</span>'+(k==='main'&&cuNew()?'<em class="cuB">'+cuNew()+'</em>':''));x.setAttribute('aria-current',k===tab[0]);x.addEventListener('click',()=>{if(PF.tab!==k||PF.cu){const o=nav.querySelector('.on');PF.from=o?o.offsetTop:null;PF.an=1}PF.tab=k;PF.cu=PF.edit=false;b.scrollTop=0;PANELS.profile(b)});nav.appendChild(x)}
   {const s=$('hSide');if(s&&typeof getComputedStyle!=='undefined')nav.style.backgroundImage=getComputedStyle(s).backgroundImage}
-  w.appendChild(nav);const g=H_('div','pfG'),c=H_('div','pfC');g.appendChild(c);w.appendChild(g);PF_DRAW[tab[0]](c,b);if(PF.an){PF.an=0;pfAnim(w,tab[0]);PF.from=null}if(PF.edit&&tab[0]==='main'){const m=pfNick(b),i=m.querySelector&&m.querySelector('input');w.appendChild(m);if(i&&i.focus&&PROF.gold>=NICK_G)i.focus()}};
+  w.appendChild(nav);const g=H_('div','pfG'),c=H_('div','pfC');g.appendChild(c);w.appendChild(g);PF_DRAW[tab[0]](c,b);if(PF.an){PF.an=0;pfAnim(w,tab[0]);PF.from=null}if(PF.edit&&tab[0]==='main'){const m=pfNick(b),i=m.querySelector&&m.querySelector('input');w.appendChild(m);if(i&&i.focus&&PROF.gold>=nickG())i.focus()}};
 // окно смены ника: стоит золота, платим только после удачной проверки
-const NICK_G=2500,NICK_MIN=3,NICK_MAX=16,nickClean=t=>String(t).replace(/[^\p{L}\p{N} _\-.]/gu,'').replace(/\s+/g,' ').slice(0,NICK_MAX);
-const nickBad=v=>v.length<NICK_MIN?'Минимум '+NICK_MIN+' символа':v===PROF.nick?'Это твой нынешний ник':FRIENDS.some(f=>f.toLowerCase()===v.toLowerCase())?'Такой ник уже занят':'';
-function pfNick(b){const m=H_('div','pfMd'),f=H_('form','pfMw'),i=H_('input'),poor=PROF.gold<NICK_G,no=H_('button','pfMb','Отменить'),ok=H_('button','pfMb ok','Изменить'),er=H_('p','pfMe',' ');
+const NICK_G=2500,NICK_MIN=3,nickG=()=>PROF.nkF?0:NICK_G;
+const nickBad=v=>v.length<NICK_MIN?'Минимум '+NICK_MIN+' символа':!/[A-Za-z]/.test(v)?'Нужна хотя бы одна буква':v===PROF.nick?'Это твой нынешний ник':FRIENDS.some(f=>f.toLowerCase()===v.toLowerCase())?'Такой ник уже занят':'';
+function pfNick(b){const m=H_('div','pfMd'),f=H_('form','pfMw'),i=H_('input'),poor=PROF.gold<nickG(),no=H_('button','pfMb','Отменить'),ok=H_('button','pfMb ok','Изменить'),er=H_('p','pfMe',' ');
   m.setAttribute('role','dialog');m.setAttribute('aria-label','Ник в игре');const close=()=>{PF.edit=false;PANELS.profile(b)};
   f.appendChild(H_('h4','','Ник в игре'));i.placeholder='Новый ник';i.maxLength=NICK_MAX;i.autocomplete='off';i.spellcheck=false;i.setAttribute('aria-label','Новый ник');i.setAttribute('enterkeyhint','done');
   const n=H_('span','pfMn','0 / '+NICK_MAX),w=H_('div','pfMi');w.appendChild(i);w.appendChild(n);f.appendChild(w);f.appendChild(er);
-  const chk=()=>{const v=i.value.trim(),e=v?nickBad(v):'';er.textContent=poor?'Не хватает '+fmt(NICK_G-PROF.gold)+' золота':e||'\u00a0';ok.disabled=poor||!v||!!e;n.textContent=i.value.length+' / '+NICK_MAX};
-  i.addEventListener('input',e=>{if(!e.isComposing){const v=nickClean(i.value);if(v!==i.value)i.value=v}chk()});
-  no.type='button';no.addEventListener('click',close);const r=H_('div','pfMr');r.appendChild(no);r.appendChild(ok);f.appendChild(r);
-  f.appendChild(H_('p','pfMc'+(poor?' bad':''),'Стоимость изменения ника: <b>'+fmt(NICK_G)+'</b><i class="gd"></i>'));
-  f.addEventListener('submit',e=>{e.preventDefault();const v=nickClean(i.value).trim();if(PROF.gold<NICK_G||nickBad(v)){chk();return}PROF.gold-=NICK_G;PROF.nick=v;saveProf();renderHangar();close();toast('Ник изменён: '+esc(v))});
+  let bad=false;const chk=()=>{const v=i.value.trim(),e=v?nickBad(v):'';er.textContent=poor?'Не хватает '+fmt(nickG()-PROF.gold)+' золота':bad?'Только английские буквы, цифры и '+NICK_SYM:e||'\u00a0';ok.disabled=poor||!v||!!e;n.textContent=i.value.length+' / '+NICK_MAX};
+  i.addEventListener('input',e=>{if(!e.isComposing){const v=nickClean(i.value);bad=v!==i.value.slice(0,NICK_MAX);if(v!==i.value)i.value=v}chk()});i.addEventListener('compositionend',()=>{const v=nickClean(i.value);bad=v!==i.value;if(bad)i.value=v;chk()});
+  no.type='button';no.addEventListener('click',close);const r=H_('div','pfMr');r.addEventListener('mousedown',e=>e.preventDefault());r.appendChild(no);r.appendChild(ok);f.appendChild(r);
+  f.appendChild(H_('p','pfMc'+(poor?' bad':''),PROF.nkF?'Эта смена ника:&nbsp;<b>бесплатно</b>':'Стоимость изменения ника: <b>'+fmt(NICK_G)+'</b><i class="gd"></i>'));
+  f.addEventListener('submit',e=>{e.preventDefault();const v=nickClean(i.value).trim();if(PROF.gold<nickG()||nickBad(v)){chk();return}PROF.gold-=nickG();delete PROF.nkF;PROF.nick=v;saveProf();renderHangar();close();toast('Ник изменён: '+esc(v))});
   m.addEventListener('click',e=>{if(e.target===m)close()});m.appendChild(f);chk();return m}
 // уменьшает шрифт, пока текст не влезет в свою ширину
 function pfFit(e,a,z){const go=()=>{if(!e.isConnected)return;for(let f=a;f>=z;f-=.5){e.style.fontSize=f+'px';if(e.scrollWidth<=e.clientWidth)break}};requestAnimationFrame(go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go)}
