@@ -1202,63 +1202,16 @@ body.rosEo #top{right:calc(max(0px,var(--sr)) + var(--rosEw,160px) + 6px)!import
 .fsTop h3{margin:0;font:700 17px Montserrat,sans-serif;color:#f0f3f5;white-space:nowrap}.fsTop h3 span{color:#8f99a2;font-size:14px}
 .fsCur{margin-left:auto;display:flex;gap:12px;align-items:center}
 .fsBody{flex:1;display:flex;min-height:0}
-.natSide{flex:none;width:calc(76px + var(--sl));box-sizing:border-box;overflow-y:auto;background:rgba(0,0,0,.32);display:flex;flex-direction:column;padding:4px 0 10px;padding-left:var(--sl)}
-.natSide button{background:none;border:0;border-left:3px solid transparent;border-radius:0;min-height:0;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#aab3bb}
-.natSide button small{font-size:10px;line-height:1}
-.natSide .flag{width:36px;height:24px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
-.natSide button.on{border-left-color:#ffcf3a;background:linear-gradient(90deg,rgba(255,207,58,.18),transparent);color:#fff}
-.natSide button:disabled{opacity:.35}
-.ttScroll{flex:1;overflow:auto;padding:8px 14px 14px;-webkit-overflow-scrolling:touch}
-.ttArea{position:relative;flex:none}
-.ttCol{position:absolute;top:4px;text-align:center;font:700 15px Montserrat,sans-serif;color:#8f99a2}
-.ttLines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.ttLines .ln{stroke:#4d555c;stroke-width:2;fill:none}.ttLines .ln.on{stroke:#d3d9de}
-.ttLines .ar{stroke:#d3d9de;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tcard{position:absolute;width:126px;height:78px;min-height:0;padding:4px 6px 3px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#eef2f4;border-radius:6px;border:1.5px solid #5a626a;background:linear-gradient(#454c53,#2d3237);box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .tcT{display:flex;align-items:center;gap:3px;font-size:11px;line-height:1}
 .tcT .tci{height:14px;width:auto;filter:brightness(1.7) saturate(.7)!important}.tcT b{font:700 12px Montserrat,sans-serif;color:#e9edf0}
 .tcT span{margin-left:auto;display:flex;align-items:center;gap:2px;font:600 11px Montserrat,sans-serif}
-.tcard img{height:32px;width:auto;align-self:center;image-rendering:pixelated}
 .tcB{display:flex;align-items:center;gap:4px}.tcB b{font:600 11.5px Montserrat,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck{margin-left:auto;color:#8fd14f;font-style:normal;font-weight:700}
 .cok{color:#a9e06a}.cg{color:#ffd35a}
 .xps{display:inline-block;width:11px;height:11px;background:#7fd3ff;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .sv,.gd{display:inline-block;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a9afb6)}.gd{background:radial-gradient(circle at 35% 35%,#fff3b0,#e6a516)}
-.tcard.lock{background:linear-gradient(#2c3135,#1f2326);border-color:#41484e}.tcard.lock img{opacity:.55;filter:grayscale(.5)}
-.tcard.own{border-color:#8fc33a}.tcard.sel{border-color:#b9e85c;box-shadow:0 0 0 2px rgba(160,225,70,.35),0 2px 6px rgba(0,0,0,.45)}
-.tcard.pr,.tcard.prem{border-color:#d9a63a;background:linear-gradient(#5a4b2a,#2f2a1f)}
-.tcard.soon{border-style:dashed;border-color:#4a5258;background:rgba(40,45,50,.35);box-shadow:none;opacity:.7}
-.tcard.soon em{align-self:center;margin-bottom:22px;color:#78828a;font-size:11px}.tcard.soon .tci{opacity:.5}
-.ttPrem{margin-top:6px}.ttPrem h4{margin:4px 0 8px;font:700 14px Montserrat,sans-serif;color:#ffd35a}
-.ttPremRow{display:flex;gap:12px;flex-wrap:wrap}.ttPremRow .tcard{position:static}
-.ttHint{max-width:640px}
-.mtScroll{flex:1;overflow:auto;padding:12px max(14px,var(--sr)) 16px max(14px,var(--sl));-webkit-overflow-scrolling:touch}
-.mtRow{display:flex;align-items:center;width:max-content}
-.mtCard{flex:none;width:196px;padding:7px 9px 9px;border-radius:8px;border:1.5px solid #5f676f;background:linear-gradient(#454c53,#2a2f34);box-shadow:0 3px 10px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:3px}
-.mtCard.sel,.mtCard.own{border-color:#8fc33a}.mtCard.prem{border-color:#d9a63a}
-.mtCard img{height:52px;width:auto;align-self:center;image-rendering:pixelated;margin:2px 0}
-.mtCard h4{margin:0;font:700 17px Montserrat,sans-serif}.mtCard>small{color:#9aa4ad;font-size:11px}
-.mtActs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.mtActs button,.mtDet button{min-height:34px;padding:6px 10px;font:600 13px Montserrat,sans-serif;border-radius:6px}
 button.act.gold{background:linear-gradient(#ffe35d,#f0ad1c);color:#3b2b00;border:0}button.act.gold:disabled{background:#4a4f54;color:#9aa2a8}
 button.act.red{background:linear-gradient(#ff6a58,#d2372a);color:#fff;border:0}
-.mtArea{position:relative;flex:none;margin-left:0}
-.mnode{position:absolute;width:116px;height:66px;min-height:0;padding:3px 5px;border-radius:6px;border:1.5px solid #5a626a;background:linear-gradient(#41484f,#2b3035);color:#eef2f4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
-.mnode .mic{width:44px;height:34px;flex:none;margin-top:3px;align-self:flex-start;margin-left:6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.mnode>span{position:absolute;right:5px;top:3px;display:flex;align-items:center;gap:2px;font:600 10.5px Montserrat,sans-serif}
-.mnode b{font:500 10px/1.1 Montserrat,sans-serif;max-height:2.2em;overflow:hidden;width:100%}
-.mnode.inst{border-color:#8fc33a;background:linear-gradient(#4b5a3a,#2c3527)}
-.mnode.res{border-color:#c9d2d9}
-.mnode.lock{background:linear-gradient(#2b3034,#1e2225);border-color:#40474d;color:#97a0a7}.mnode.lock .mic{opacity:.5}
-.mnode.sel{outline:2px solid #ffcf3a;outline-offset:1px}
-.mtNote{margin-left:24px;max-width:320px;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;background:rgba(80,64,30,.5);border:1px solid #d9a63a}.mtNote b{color:#ffd35a}
-.mtDet{margin-top:14px;max-width:760px;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
-.mtDet .mic{width:42px;height:38px;flex:none}.mtDet div{flex:1;display:flex;flex-direction:column;gap:2px}.mtDet span{color:#aeb7be;font-size:12.5px}
-.mtDet.pop{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(640px,calc(100vw - 40px));z-index:20;background:#15191d;border:1.5px solid #ffcf3a;box-shadow:0 6px 20px rgba(0,0,0,.6)}
-.mtDet.pop>div{flex:1;min-width:0}.mtDet>button.act{flex:none;width:auto;max-width:46%;white-space:nowrap}
-.mtX{min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:#30363c;border:1px solid #59616a;color:#cfd6dc;flex:none}
-.mtDet>b{font:700 14px Montserrat,sans-serif}.mtDet>b+span{flex:1}
-.mtInfo{margin-top:12px;max-width:760px}.mtDesc{color:#c4ccd2;font-size:13px;line-height:1.45;margin:0 0 10px}
 @media (max-height:420px){.fsTop{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}.fsTop h3{font-size:15px}.fsBack{height:34px}}
 #errBar{position:fixed;left:50%;transform:translateX(-50%);top:58px;z-index:200;max-width:90vw;background:#a3221a;color:#fff;font:600 12px Montserrat,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.5)}#errBar[hidden]{display:none}
 #hBattle{touch-action:manipulation;position:relative;z-index:5}#hCenter{z-index:6}
@@ -1288,8 +1241,6 @@ button.act.red{background:linear-gradient(#ff6a58,#d2372a);color:#fff;border:0}
 .tc.locked img.r3{opacity:.9;filter:grayscale(.3) brightness(.9) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .tc .tct,.tc .x2,.tc .lk{z-index:1;text-shadow:0 1px 2px #000}
 .tc .tct img.ti{width:16px;height:16px;position:static;image-rendering:auto}.tc .tct .tier{font-size:12px;text-shadow:0 1px 2px #000}
-.tcard img,.mtCard img{image-rendering:auto}.tcard img{height:46px;max-width:112px;object-fit:contain}.mtCard img{height:74px;max-width:178px;object-fit:contain}
-.natSide button{flex:none;height:auto}.natSide img.flag{width:40px;height:auto;box-shadow:none;border-radius:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .fflags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.fflags .ff{min-height:0;padding:3px;border-radius:7px;background:rgba(255,255,255,.04);border:1.5px solid #4a5258}
 .fflags .ff img.flag,.fflags .ff svg.flag{width:42px;height:auto;display:block}.fflags .ff.on{border-color:#ffcf3a;background:rgba(255,207,58,.15)}.fflags .ff:disabled{opacity:.3}
 .tc .tct img.tiw,.tcT img.tiw{filter:none!important}.tcT img.tiw{height:14px;width:auto}.tc .tct .tier{color:#fff}.tc .tct .tier.pr{color:#ffce3a}
@@ -1476,6 +1427,83 @@ body.rpOn :is(#joyZone,#fire,#fire2,#zoom,#lock,#eyeBtn,#lookZone,#ammo,#cons,#t
 @media (max-width:790px){.nwG{width:80%}.nwT b{font-size:12px}.s4 .nwT b{font-size:14px}.nwT small{-webkit-line-clamp:1}#hangarUI .nwN>button{grid-template-columns:88px minmax(0,1fr) 104px 92px;gap:10px}}
 @media (prefers-reduced-motion:reduce){.an .nwC,.an .nwN>*,.nwH img{animation:none}}
 .rboL{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:#1c242a;color:#fff;font:600 15px Montserrat,sans-serif;transition:opacity .24s ease-out}.rboL.bye{opacity:0;pointer-events:none}.rboL span{display:flex;align-items:center;gap:11px}.rboL svg{width:26px;height:26px;fill:#ffb347}.nwB .nt{margin:9px 0 0;font-size:11.500px;color:#98a2aa}
+/* ================= дерево танков, страница машины и «Улучшения»: один стиль ================= */
+#hPanel{--sd:calc(68px + var(--sl))}
+.trBg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,rgba(17,20,24,.97),rgba(22,25,29,.95))}
+.trBg img{position:absolute;right:-4%;bottom:-8%;width:92%;max-width:none;opacity:.34;filter:saturate(.9);-webkit-mask:linear-gradient(100deg,transparent 4%,#000 60%);mask:linear-gradient(100deg,transparent 4%,#000 60%)}
+#hPanel.cm .fsTop:has(~.trSide),#hPanel.cm .fsTop:has(~.ugSide){padding-left:0;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:5px;background:rgba(20,23,27,.72)}
+#hangarUI #hPanel.cm .fsTop:has(~.trSide) .fsBack,#hangarUI #hPanel.cm .fsTop:has(~.ugSide) .fsBack{width:var(--sd);height:30px;padding-left:var(--sl);box-sizing:border-box;flex:none}
+#hPanel.cm .fsTop:has(~.trSide) .fsBack svg,#hPanel.cm .fsTop:has(~.ugSide) .fsBack svg{width:20px;height:20px}
+#hPanel.cm .fsTop:has(~.trSide) h3,#hPanel.cm .fsTop:has(~.ugSide) h3{font-weight:700;margin-left:6px}
+.trSide,.ugSide{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22110%22%20height%3D%22220%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.05%22%3E%3Cpath%20d%3D%22M-5%2020c30-14%2048%2010%2070%202s30-24%2055-12M-5%2034c28-12%2046%2014%2072%205s28-22%2053-12M-5%2050c24-10%2044%2018%2074%208s26-18%2051-11%22/%3E%3Cpath%20d%3D%22M20%2096c-10%2014%204%2030%2022%2028s34-12%2028-26-38-18-50-2zM28%20100c-6%209%203%2019%2015%2018s22-8%2018-17-26-12-33-1zM36%20104c-3%205%202%209%208%208s11-4%209-8-14-5-17%200z%22/%3E%3Cpath%20d%3D%22M-5%20160c20%2014%2040-8%2064%204s34%2020%2056%206M-5%20174c22%2012%2040-6%2062%205s36%2018%2058%206M-5%20190c24%2010%2038-4%2060%205s38%2016%2060%206%22/%3E%3C/svg%3E") 0 0/110px 220px,rgba(33,38,45,.88)}
+.trSide{position:absolute;left:0;top:var(--cmTop);bottom:0;width:var(--sd);box-sizing:border-box;padding:0 0 10px var(--sl);overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;pointer-events:auto;z-index:2}.trSide::-webkit-scrollbar{display:none}
+.ugSide{width:var(--sd);padding:0 0 0 var(--sl);gap:0;justify-content:center;border-right:0;top:var(--cmTop)}
+#hangarUI .trSide button,#hangarUI .ugS{position:relative;flex:none;min-height:0;min-width:0;width:100%;height:50px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#d5dbe0;transition:background .18s,color .18s}
+.trSide small,.ugS b{font:600 9px/1 Montserrat,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.trSide .flag{width:32px;height:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#hangarUI .trSide button:disabled{opacity:.32}
+#hangarUI .trSide button.on,#hangarUI .ugS.on{color:#fff;background:linear-gradient(90deg,rgba(255,179,71,.26),rgba(255,179,71,.04));box-shadow:inset 3px 0 0 #ffb347}
+.ugS .sq,.ugS.on .sq{width:24px;height:24px;background:none;box-shadow:none}.ugS .sq svg{width:24px;height:24px;color:inherit}
+.trSc{position:absolute;left:var(--sd);right:0;top:var(--cmTop);bottom:0;overflow:auto;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:none;z-index:1;-webkit-overflow-scrolling:touch}.trSc::-webkit-scrollbar{display:none}
+.trIn{position:relative;min-height:100%;display:flex;flex-direction:column}
+.trBand{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.022);pointer-events:none}
+.trH{position:relative;margin:8px 20px 10px;height:22px;border-bottom:1.5px solid rgba(255,255,255,.62);font:600 11px/18px Montserrat,sans-serif;color:#fff}
+.trH span{position:sticky;left:20px;display:inline-flex;align-items:center;gap:6px;height:22px;padding-right:16px}.trH span::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:currentColor}
+.trH.pr{color:#ffce3a;border-color:rgba(255,206,58,.6)}
+#hangarUI .trH button{position:relative;width:15px;height:15px;min-width:0;min-height:0;padding:0;border:0;border-radius:2px 4px 2px 4px;background:#ffce3a;color:#231a00;font:800 10px/15px Montserrat,sans-serif;box-shadow:none}.trH button::after{content:"";position:absolute;inset:-10px -40px -10px -12px}
+.trA{position:relative;flex:none;margin-bottom:8px}
+.trE{margin:6px 20px;font:500 12px/1.45 Montserrat,sans-serif;color:rgba(255,255,255,.7)}
+.trL{z-index:0}
+#hangarUI .trC{position:absolute;box-sizing:border-box;min-width:0;min-height:0;padding:0;overflow:hidden;border:0;border-radius:2px 9px 2px 9px;color:#fff;text-align:left;background:linear-gradient(160deg,rgba(116,124,133,.74),rgba(84,91,99,.74));box-shadow:inset 0 0 0 1.5px rgba(214,220,226,.6);transition:transform .12s,filter .12s}
+#hangarUI button.trC:active{transform:scale(.965);filter:brightness(1.15)}
+#hangarUI .trC.res,#hangarUI .trC.own,#hangarUI .trC.sel{background:linear-gradient(160deg,rgba(20,23,27,.9),rgba(32,36,41,.9))}
+#hangarUI .trC.own::after,#hangarUI .trC.sel::after{content:"";position:absolute;right:0;bottom:0;width:52%;height:70%;background:radial-gradient(ellipse at 100% 100%,rgba(126,224,90,.34),transparent 70%);pointer-events:none}
+#hangarUI .trC.sel{box-shadow:inset 0 0 0 2px #ffb347,0 0 12px rgba(255,179,71,.22)}
+#hangarUI .trC.pr{background:linear-gradient(160deg,rgba(40,35,20,.92),rgba(96,76,22,.82));box-shadow:inset 0 0 0 1.5px #e8bd3c}#hangarUI .trC.pr.sel{box-shadow:inset 0 0 0 2px #ffb347,0 0 12px rgba(255,179,71,.22)}
+.trC .tk{position:absolute;left:54%;top:46%;height:102%;width:auto;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.trC .t,.trC .n{position:absolute;left:9px;right:9px;z-index:1;display:flex;align-items:center;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.trC .t{top:6px;gap:5px}.trC .t b{font:700 12px/1 Montserrat,sans-serif}.trC .t .tiw{height:13px;width:auto}
+.trC .t s{margin-left:auto;text-decoration:none;font:700 8.5px/1 Montserrat,sans-serif;color:#ffb347}
+.trC .n{bottom:6px;justify-content:space-between;gap:6px}.trC .n b{font:700 11.5px/1.1 Montserrat,sans-serif;white-space:nowrap}
+.trC .n em{display:inline-flex;align-items:center;gap:3px;font:700 11px/1 Montserrat,sans-serif;white-space:nowrap}.trC .n em.no{color:#c3c8cd}.trC .n em .cmc,.trC .n em .xps{width:12px;height:12px}.trC .xps,.ugCard .t .xps,.ugNo .xps{filter:brightness(1.75) saturate(.8)}.ugNo .cmc,.ugNo .xps{width:10px;height:10px;vertical-align:-1px;margin-left:2px}
+.trC.pr .t b,.trC.pr .n b{color:#ffce3a}
+.trC .ck{margin-left:auto;text-decoration:none;color:#7ee05a;font:800 13px/1 Montserrat,sans-serif}
+.trC.soon{background:rgba(20,23,27,.42)!important;box-shadow:inset 0 0 0 1.5px rgba(150,158,166,.24)!important}.trC.soon .t{opacity:.5}.trC.soon small{position:absolute;inset:0;display:grid;place-items:center;font:500 10.5px Montserrat,sans-serif;color:rgba(255,255,255,.42)}
+.trR{position:sticky;bottom:0;margin-top:auto;height:24px;flex:none;background:rgba(18,21,25,.97);z-index:3}
+.trR b{position:absolute;top:0;text-align:center;font:700 11px/24px Montserrat,sans-serif;color:#aab2b9}.trR b+b::before{content:"";position:absolute;left:0;top:8px;height:8px;width:1px;background:rgba(255,255,255,.25)}
+.trSc.go .trC{animation:trIn .26s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*45ms)}.trSc.go .trL{animation:trFd .4s .1s backwards}
+@keyframes trIn{from{opacity:0;transform:translateX(-10px)}}@keyframes trFd{from{opacity:0}}
+.trI h4{margin:0 0 8px;font:700 15px Montserrat,sans-serif;color:#ffce3a}.trI ul{margin:0 0 14px;padding-left:16px;font:500 12.5px/1.45 Montserrat,sans-serif;color:#fff}.trI li{margin:4px 0}.trI .mb{display:flex}
+/* страница машины */
+.ugMain,.ugMain.wide{left:var(--sd);right:calc(246px + max(8px,var(--sr)));top:calc(var(--cmTop) + var(--cmTabsH,0px));bottom:0;background:none;z-index:1}
+#hPanelB:has(.ugBot) .ugRow{margin-bottom:58px}
+#hangarUI .ugVt button{min-width:0;min-height:0;width:28px}
+.ugStats{right:max(8px,var(--sr));width:238px;top:calc(var(--cmTop) + var(--cmTabsH,0px) + 8px);bottom:8px;border:0;border-radius:2px 10px 2px 10px;background:rgba(40,45,51,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);z-index:2}
+#hPanelB:has(.ugBot) .ugStats{bottom:64px}
+#hPanelB .cmTabs{margin-left:var(--sd)!important;padding-left:0!important;background:rgba(20,23,27,.72)!important}
+.ugBotBg{left:var(--sd);background:rgba(18,21,25,.97);z-index:2}.ugBot{left:calc(var(--sd) + 14px);z-index:3}
+.ugRow{padding:8px 16px 8px;align-items:center}.ugRow:has(.ugArea):not(:has(.ugPrev)){align-items:flex-start}
+.ugCard.lock{background:linear-gradient(160deg,rgba(116,124,133,.74),rgba(84,91,99,.74))}
+.ugCard{background:rgba(24,28,32,.9)}
+.ugCard .t .pr{margin-left:auto;display:inline-flex;width:auto;height:auto;align-items:center;gap:3px;font:700 11px Montserrat,sans-serif}.ugCard .t .pr .cmc,.ugCard .t .pr .xps{width:13px;height:13px}
+.ugCard .ugNo{margin:5px 0 0;font:600 9.5px/1.3 Montserrat,sans-serif;color:#ff8a7e}
+#hangarUI .ugCard .ugA.main{margin-top:8px;height:28px;background:linear-gradient(#ffc163,#f59a2c);color:#231500;box-shadow:none;letter-spacing:0;font-weight:800}#hangarUI .ugCard .ugA.main:disabled{background:#5a626a;color:#c3c8cd}
+.ugCard .ugIn{margin-top:8px;padding:6px 0;text-align:center;font:700 10.5px Montserrat,sans-serif;color:#7ee05a;box-shadow:inset 0 0 0 1px rgba(126,224,90,.4);border-radius:2px 7px 2px 7px}
+#hangarUI .ugPrev{flex:none;position:relative;width:38px;height:38px;min-width:0;min-height:0;padding:0;border:0;border-radius:2px 8px 2px 8px;background:rgba(24,28,32,.85);box-shadow:inset 0 0 0 1.5px rgba(214,220,226,.6);display:grid;place-items:center;color:#fff}.ugPrev svg{width:19px;height:19px}.ugPrev::after{content:"";position:absolute;left:100%;width:20px;height:2px;top:18px;background:#c3c8cd}
+/* статистика машины */
+.tsW{position:absolute;left:var(--sd);right:0;top:calc(var(--cmTop) + var(--cmTabsH,0px));bottom:0;overflow-y:auto;pointer-events:auto;scrollbar-width:none;z-index:1;padding:0 max(20px,var(--sr)) 22px 20px;color:#fff;font-family:Montserrat,sans-serif;background:rgba(18,21,25,.4)}.tsW::-webkit-scrollbar{display:none}
+.tsPs{display:flex;justify-content:center;gap:12px}
+.tsP{width:104px;height:128px;box-sizing:border-box;padding:8px 6px 0;display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(rgba(120,130,140,.1),rgba(130,140,150,.32));clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%);animation:tsIn .3s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*50ms)}
+@keyframes tsIn{from{opacity:0;transform:translateY(-14px)}}
+.tsP svg{width:46px;height:46px;flex:none}.tsP b{margin-top:3px;font:800 16px/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums}.tsP span{margin-top:3px;font:600 9.5px/1.2 Montserrat,sans-serif;color:#c9d0d6;max-width:82px}
+.tsE{margin:12px auto 0;text-align:center;font:500 12px Montserrat,sans-serif;color:#d5dbe0}
+.tsC{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;max-width:640px;margin:0 auto}
+.tsC h5{margin:16px 0 4px;display:flex;align-items:center;gap:10px;font:700 11.5px Montserrat,sans-serif}.tsC h5::before,.tsC h5::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.2)}
+.tsC section>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.09);font:500 12px/1.2 Montserrat,sans-serif}.tsC h5+div{border-top:0!important}
+.tsC b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.tsC em{font-style:normal}.tsC em:not(.v){color:#b6bec5;font-weight:600}
+.tsC section>div.sb{border-top:0;padding:0 0 6px;font-size:11px;color:#a3acb4}.tsC .sb b{font-weight:600}
+@media (max-width:760px){.ugStats{width:206px}.ugMain{right:calc(212px + max(8px,var(--sr)))}.tsC{gap:0 24px}.trH{margin-left:14px;margin-right:14px}}
+@media (prefers-reduced-motion:reduce){.trSc.go .trC,.trSc.go .trL,.tsP{animation:none}}
 </style>
 <canvas id="c"></canvas>
 <canvas id="hud"></canvas>
@@ -6355,7 +6383,7 @@ setInterval(()=>{if(phase!=='hangar'||cQueue.length||cBusy)return;
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.33.1',86]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.34.0',87]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -6588,6 +6616,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Sokol_17','Bars_42','Kedr_55','Voron_31','Rys_08','Yastreb_64','Utes_23','Kolos_90'];
 const NEWS2=[
+  ['обновление 2.60','Дерево танков и статистика машины','Дерево танков, страница машины и «Улучшения» теперь в одном стиле. Премиум-танки стоят отдельным рядом сверху, ветки расходятся стрелками, уровни подписаны внизу, на фоне флаг нации. Машину можно исследовать и купить прямо на её странице, рядом видны модули и характеристики. Слева новая вкладка «Статистика»: бои, победы, средний урон и опыт, отметки и рекорды именно на этом танке. Полученный урон и обнаружение считаются с новых боёв.'],
   ['обновление 2.59','Новости с обложками','Раздел «Новости» сделан заново. Лента с картинками: у каждой новости своя обложка, собранная из моделей и кадров игры. Нажми на карточку, и откроется статья с кнопкой прямо в нужный раздел. Под статьёй можно поставить реакцию из своего пака. Вкладка «Уведомления» хранит итоги боёв: нажми «Подробнее», и откроется экран итогов, как сразу после боя. Во вкладке «Турниры» видно, что идёт сейчас. Красный квадрат отмечает непрочитанное.'],
   ['обновление 2.58','Турнир «Лесенка»','Новый командный турнир 3 на 3. Собери команду, дай ей имя и поднимайся по восьми турам: матч до двух побед, три жизни, победа 2:0 поднимает сразу на два тура. Две попытки в день, награда до 800 золота. Раздел «Турниры» и история турниров в профиле сделаны заново: видно состав команды и каждый матч.'],
   ['обновление 2.57','Реплеи','Каждый бой теперь записывается: «Профиль» → «Реплеи» или кнопка на экране результатов. В реплее можно отматывать назад и вперёд, менять скорость от ¼ до 4×, смотреть за любым танком и летать камерой по всей карте. Звезда сохранит реплей навсегда, а файлом его можно отправить другу. Сколько боёв хранить, выбирается в настройках.'],
@@ -6814,7 +6843,7 @@ function openPanel(id,arg){
   if(curPanel==='camo'&&id!=='camo'&&window.__cmReady)cmEnd();
   if(window.__cmReady){CS_INFO=CS_SLOT=AM_INFO=AM_SLOT=BK_INFO=EQ_PICK=CR_PICK=null} // окошки с прошлого раза закрыты
   if(id!=='ammo')BK_DRAFT=null; // непринятые изменения боекомплекта сбрасываются
-  if(window.__cmReady)SH.ret=null;curPanel=id;curArg=arg;const p=$('hPanel'),b=$('hPanelB');p.hidden=false;$('hangarUI').classList.add('pnl');p.classList.toggle('fs',id==='tours'||id==='news'||id==='shop'||id==='profile'||id==='cust'||id==='tree'||id==='tank'||id==='upg'||id==='camo'||id==='cons'||id==='amu'||id==='ammo'||id==='equip'||id==='crew');p.classList.toggle('cm',id==='camo'||id==='upg'||id==='cons'||id==='amu'||id==='ammo'||id==='equip'||id==='crew');if(id!=='camo'&&id!=='upg'&&id!=='cons'&&id!=='amu'&&id!=='ammo'&&id!=='equip'&&id!=='crew')document.body.classList.remove('cmOn');b.textContent='';b.scrollTop=0;
+  if(window.__cmReady)SH.ret=null;curPanel=id;curArg=arg;const p=$('hPanel'),b=$('hPanelB');p.hidden=false;$('hangarUI').classList.add('pnl');p.classList.toggle('fs',id==='tours'||id==='news'||id==='shop'||id==='profile'||id==='cust'||id==='tree'||id==='tank'||id==='upg'||id==='camo'||id==='cons'||id==='amu'||id==='ammo'||id==='equip'||id==='crew');if(id==='tank'||id==='upg')UG.tab='mod';if(id==='tree')TT.an=1;p.classList.toggle('cm',id==='tree'||id==='tank'||id==='camo'||id==='upg'||id==='cons'||id==='amu'||id==='ammo'||id==='equip'||id==='crew');if(id!=='tree'&&id!=='tank'&&id!=='camo'&&id!=='upg'&&id!=='cons'&&id!=='amu'&&id!=='ammo'&&id!=='equip'&&id!=='crew')document.body.classList.remove('cmOn');b.textContent='';b.scrollTop=0;
   $('hPanelT').textContent=id==='tank'?MODELS[arg].name:id==='prize'?arg.title:TITLES[id]||'';
   if(id==='chat'){chatUnread=0}if(id==='news'){NW.a=null;NW.y=0;NW.t='f';NW.sn=0;NW.an=1}
   drawFeed();
@@ -6840,7 +6869,7 @@ function toast(t){const e=$('hToast');e.textContent=t;e.style.opacity=1;clearTim
 const PANELS={
   news(){}, // рисует news.js
   tree(b){drawNation(b)},
-  tank(b,id){drawTankPage(b,id)},
+  tank(b,id){drawUpg(b,id)},
   chat(b){drawChat(b)},
   settings(b){const s=SETBOX;s.hidden=false;b.appendChild(s);drawSettings()},
   prize(b,a){b.appendChild(H_('div','prize',`${ico('gift')}<h4>${esc(a.text)}</h4>`));b.appendChild(hbtn('Забрать',closeTab))},
@@ -6939,7 +6968,7 @@ const PANELS={
     b.appendChild(hbtn('Сбросить фильтр',()=>{PROF.filter.types=[];PROF.filter.nations=[];saveProf();renderHangar();refreshPanel()},!PROF.filter.types.length&&!PROF.filter.nations.length,'act sec'));
   },
   crew(b){drawCrewPanel(b)},
-  upg(b){if(typeof drawUpg==='function'&&window.__cmReady)drawUpg(b);else drawTankPage(b,PROF.tank,true)},
+  upg(b){drawUpg(b)},
   camo(b,inShop){
     const g=H_('div','camos');let cnt=0;
     for(const v of VARIANTS){const own=PROF.owned.includes(v.id),on=PROF.sel===v.id;if(inShop===true&&(own||v.cur==='event'))continue;
@@ -7077,48 +7106,62 @@ function fsTop(b,title,back){const t=H_('div','fsTop');const bk=H_('button','fsB
   t.appendChild(bk);t.appendChild(H_('h3','',title));t.appendChild(H_('div','fsCur',fsCur()));
   const x=H_('button','fsBack fsX','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>');x.setAttribute('aria-label','Закрыть');x.addEventListener('click',()=>closeTab());t.appendChild(x);b.appendChild(t);return t}
 const STAR='<i class="xps"></i>';
-function tcardHTML(id,big){
+/* ---------- дерево танков: нации слева, премиум-ряд сверху, ветки со стрелками, уровни внизу ----------
+   Дерево, страница машины и «Улучшения» собраны из одних деталей: фон с флагом, боковая панель, карточки и линии. */
+const TT={s:{},an:1};
+const TR_BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// общий фон: затемнённый ангар и флаг нации
+function trBg(b,nation){const fk=BGFLAG_OF[nation];b.appendChild(H_('div','trBg',fk&&BGFLAG_IMG[fk]?`<img src="${BGFLAG_IMG[fk]}" alt="">`:''))}
+// общая шапка: стрелка назад, путь, валюта, магазин
+function trTop(b,title,back){const tp=fsTop(b,title,back),bk=tp.querySelector('.fsBack'),fx=tp.querySelector('.fsX');if(bk)bk.innerHTML=TR_BACK;
+  if(fx){const sh=H_('button','cmShop',ico('cart'));sh.setAttribute('aria-label','Магазин');sh.addEventListener('click',()=>openPanel('shop'));fx.replaceWith(sh)}
+  b.style.setProperty('--cmTop',(tp.offsetHeight||36)+'px');return tp}
+const trLn=(d,on)=>`<path d="${d}" class="l${on?' on':''}"/>`,trAr=(x,y,on)=>`<path d="M${x-6} ${y-3.6}L${x} ${y}L${x-6} ${y+3.6}Z" class="a${on?' on':''}"/>`;
+function tcardHTML(id){
   const M=MODELS[id],st=tankState(id),c=TANK_COST[id];
-  const cost=st==='lock'?`<span class="cx">${fmt(c.xp)}${STAR}</span>`:st==='res'?`<span class="cs">${fmt(c.silver)}<i class="sv"></i></span>`:st==='prem'?`<span class="cg">${fmt(c.gold)}<i class="gd"></i></span>`:`<span class="cok">${st==='sel'?'выбран':'в ангаре'}</span>`;
-  return `<div class="tcT">${clsIcon(M)}<b>${RM(M.tier)}</b>${cost}</div><img src="${tankImg(id)||thumb([1,1,1],id)}" alt=""><div class="tcB"><b>${M.name}</b>${st==='own'||st==='sel'||st==='res'?'<i class="ck">✓</i>':''}</div>`;
+  const cost=st==='lock'?`<em class="${PROF.xp+PROF.fxp<c.xp?'no':''}">${fmt(c.xp)}${STAR}</em>`:st==='res'?`<em class="${PROF.silver<c.silver?'no':''}">${fmt(c.silver)}<i class="cmc s"></i></em>`:st==='prem'?`<em class="${PROF.gold<c.gold?'no':''}">${fmt(c.gold)}<i class="cmc g"></i></em>`:'<u class="ck">✓</u>';
+  return `<img class="tk" src="${CARD_IMG[id]||tankImg(id)||thumb([1,1,1],id)}" alt="" draggable="false"><span class="t">${clsIcon(M)}<b>${RM(M.tier)}</b>${st==='sel'?'<s>выбран</s>':''}</span><span class="n"><b>${M.name}</b>${cost}</span>`;
 }
 function drawNation(b){
-  b.textContent='';const N=NATIONS.find(n=>n[0]===curNation)||NATIONS[0];
-  fsTop(b,`Дерево танков <span>/ ${N[1]}</span>`,()=>closeTab());
-  const body=H_('div','fsBody');b.appendChild(body);
-  const side=H_('nav','natSide');
+  const os=b.querySelector&&b.querySelector('.trSc');if(os&&TT.n)TT.s[TT.n]=[os.scrollLeft,os.scrollTop];
+  const an=TT.an||TT.n!==curNation;TT.an=0;TT.n=curNation;
+  b.textContent='';document.body.classList.add('cmOn');const N=NATIONS.find(n=>n[0]===curNation)||NATIONS[0];
+  trBg(b,curNation);trTop(b,`Дерево танков <span>/ ${N[1]}</span>`,()=>closeTab());
+  const side=H_('nav','trSide');side.setAttribute('aria-label','Нации');
   for(const [id,n] of NATIONS){const has=Object.values(MODELS).some(m=>m.nation===id&&!m.hidden),bt=H_('button',curNation===id?'on':'',flagSvg(id)+`<small>${n}</small>`);bt.setAttribute('aria-pressed',curNation===id);
-    if(!has){bt.disabled=true;bt.title='скоро'}bt.addEventListener('click',()=>{curNation=id;drawNation(b)});side.appendChild(bt)}
-  body.appendChild(side);
-  const sc=H_('div','ttScroll');body.appendChild(sc);
-  // линии: у каждой машины X уровня своя ветка; машины пониже идут в ветку своего класса, где на их уровне пусто
-  const ids=Object.keys(MODELS).filter(id=>!MODELS[id].hidden&&!MODELS[id].premium&&MODELS[id].nation===curNation);
-  const ORD=['heavy','medium','light','td','spg'];
+    if(!has){bt.disabled=true;bt.title='скоро'}bt.addEventListener('click',()=>{if(curNation===id)return;const y=side.scrollTop;const o=b.querySelector('.trSc');if(o)TT.s[curNation]=[o.scrollLeft,o.scrollTop];TT.n='';curNation=id;drawNation(b);const s2=b.querySelector('.trSide');if(s2)s2.scrollTop=y});side.appendChild(bt)}
+  b.appendChild(side);
+  const sc=H_('div','trSc'+(an?' go':''));b.appendChild(sc);
+  /* ветки: внутри класса верхняя линия ведёт от низшего уровня, остальные отходят от неё там, где начинаются */
+  const ids=Object.keys(MODELS).filter(id=>!MODELS[id].hidden&&!MODELS[id].premium&&MODELS[id].nation===curNation),ORD=['heavy','medium','light','td','spg'];
   ids.sort((a,c)=>ORD.indexOf(MODELS[a].type)-ORD.indexOf(MODELS[c].type)||MODELS[c].tier-MODELS[a].tier);
   const rows=[];
   for(const id of ids){const M=MODELS[id];let r=rows.find(r=>r.type===M.type&&!r.cells[M.tier]&&Object.keys(r.cells).every(t=>+t>M.tier));
     if(!r){r={type:M.type,cells:{}};rows.push(r)}r.cells[M.tier]=id}
-  const allT=Object.values(MODELS).filter(m=>!m.hidden).map(m=>m.tier),t0=Math.min(...allT),t1=10;
-  const CW=172,GAP=46,RH=90,X0=14,Y0=34,CWID=CW-GAP+GAP;   // ширина карточки 126 + промежуток 46
-  const cardW=126,cardH=78;
-  const W=X0*2+(t1-t0+1)*(cardW+GAP),H=Y0+rows.length*RH+8;
-  const area=H_('div','ttArea');area.style.width=W+'px';area.style.height=H+'px';sc.appendChild(area);
-  for(let t=t0;t<=t1;t++){const h=H_('div','ttCol',ROMAN[t-1]);h.style.left=(X0+(t-t0)*(cardW+GAP))+'px';h.style.width=cardW+'px';area.appendChild(h)}
-  let svg='';const pos=(t,ri)=>[X0+(t-t0)*(cardW+GAP),Y0+ri*RH];
-  rows.forEach((r,ri)=>{const ts=Object.keys(r.cells).map(Number),lo=Math.min(...ts);
-    // ветка от первого уровня до X: недостающие машины — «скоро»
-    const from=Math.max(t0,Math.min(lo,9));
-    for(let t=from;t<=t1;t++){const [x,y]=pos(t,ri),id=r.cells[t];
-      if(t>from){const [px]=pos(t-1,ri);svg+=`<path d="M${px+cardW+4} ${y+cardH/2}H${x-6}" class="ln${id&&tankState(id)!=='lock'?' on':''}"/><path d="M${x-11} ${y+cardH/2-5}l6 5-6 5" class="ar"/>`}
-      if(id){const st=tankState(id),bt=H_('button','tcard '+st,tcardHTML(id));bt.style.left=x+'px';bt.style.top=y+'px';bt.addEventListener('click',()=>openPanel('tank',id));area.appendChild(bt)}
-      else{const ph=H_('div','tcard soon',`<div class="tcT">${clsIcon({type:r.type})}<b>${ROMAN[t-1]}</b></div><em>скоро</em>`);ph.style.left=x+'px';ph.style.top=y+'px';area.appendChild(ph)}}});
-  area.insertAdjacentHTML('afterbegin',`<svg class="ttLines" width="${W}" height="${H}" aria-hidden="true">${svg}</svg>`);
+  const allT=Object.values(MODELS).filter(m=>!m.hidden).map(m=>m.tier),t0=Math.min(...allT),t1=10,nT=t1-t0+1;
+  // ширина карточек подстраивается под экран: пока уровней мало, дерево занимает его целиком
+  const PM=20,GX=52,RH=72,CH=60,aw=sc.clientWidth||760,CW=Math.round(Math.max(134,Math.min(186,(aw-PM*2-GX*(nT-1))/nT))),GP=Math.max(GX,Math.min(84,Math.floor((aw-PM*2-CW*nT)/Math.max(1,nT-1)))),CNT=nT*CW+(nT-1)*GP,W=Math.max(aw,PM*2+CNT),PX=Math.round((W-CNT)/2);
+  const X=t=>PX+(t-t0)*(CW+GP),inn=H_('div','trIn');inn.style.width=W+'px';sc.appendChild(inn);
+  for(let t=t0;t<=t1;t++)if((t-t0)%2===0){const s=H_('i','trBand');s.style.left=(X(t)-GP/2)+'px';s.style.width=(CW+GP)+'px';inn.appendChild(s)}
+  const put=(area,id,t,y,cl)=>{const bt=H_('button','trC '+tankState(id)+(cl||''),tcardHTML(id));bt.style.cssText=`left:${X(t)}px;top:${y}px;width:${CW}px;height:${CH}px;--i:${t-t0}`;bt.dataset.t=id;bt.setAttribute('aria-label',MODELS[id].name);bt.addEventListener('click',()=>{TT.s[curNation]=[sc.scrollLeft,sc.scrollTop];openPanel('tank',id)});area.appendChild(bt)};
   const prem=Object.keys(MODELS).filter(id=>MODELS[id].premium&&!MODELS[id].hidden&&MODELS[id].nation===curNation);
-  if(prem.length){const pw=H_('div','ttPrem','<h4>Премиум-техника</h4>');const row=H_('div','ttPremRow');
-    for(const id of prem){const bt=H_('button','tcard pr '+tankState(id),tcardHTML(id));bt.addEventListener('click',()=>openPanel('tank',id));row.appendChild(bt)}
-    pw.appendChild(row);sc.appendChild(pw)}
-  sc.appendChild(H_('p','hint ttHint','Опыт исследует машины и модули, серебро их покупает. В бой попадают машины с разницей не больше двух уровней. Пустые места — машины, которые появятся в следующих обновлениях.'));
+  if(prem.length){const h=H_('h4','trH pr','<span><button aria-label="Что такое премиум-танки">i</button>Премиум-танки</span>');h.querySelector('button').addEventListener('click',()=>trInfo(b));inn.appendChild(h);
+    const area=H_('div','trA'),ny={};inn.appendChild(area);let my=0;for(const id of prem){const t=MODELS[id].tier,y=ny[t]=(ny[t]===undefined?0:ny[t]+RH);put(area,id,t,y,' pr');my=Math.max(my,y)}area.style.height=my+CH+'px'}
+  inn.appendChild(H_('h4','trH','<span>Исследуемые танки</span>'));
+  if(!rows.length)inn.appendChild(H_('p','trE','Исследуемых машин у этой нации пока нет. Они появятся в следующих обновлениях.'));
+  else{const area=H_('div','trA'),H=rows.length*RH-(RH-CH);area.style.height=H+'px';inn.appendChild(area);let svg='';const live=(r,t)=>r.cells[t]&&tankState(r.cells[t])!=='lock',real=(r,t)=>!!r.cells[t];
+    rows.forEach((r,ri)=>{const y=ri*RH,m=y+CH/2,pi=rows.findIndex(q=>q.type===r.type),lead=pi===ri,lo=Math.min(...Object.keys(r.cells).map(Number)),from=lead?t0:lo;
+      if(!lead&&lo>t0){const xm=X(lo)-GP/2,py=pi*RH+CH/2;svg+=trLn(`M${xm} ${py}V${m}H${X(lo)-8}`,1)+trAr(X(lo)-4,m,1)}
+      for(let t=from;t<=t1;t++){const id=r.cells[t];
+        if(t>from){const on=real(r,t);svg+=trLn(`M${X(t-1)+CW+5} ${m}H${X(t)-8}`,on)+trAr(X(t)-4,m,on)}
+        if(id)put(area,id,t,y);
+        else{const ph=H_('div','trC soon',`<span class="t"><img class="ti tiw" src="${ICO_W[r.type]}" alt=""><b>${RM(t)}</b></span><small>скоро</small>`);ph.style.cssText=`left:${X(t)}px;top:${y}px;width:${CW}px;height:${CH}px;--i:${t-t0}`;area.appendChild(ph)}}});
+    area.insertAdjacentHTML('afterbegin',`<svg class="ugLines trL" width="${W}" height="${H}" aria-hidden="true">${svg}</svg>`)}
+  const ru=H_('div','trR');for(let t=t0;t<=t1;t++){const s=H_('b','',RM(t));s.style.left=(X(t)-GP/2)+'px';s.style.width=(CW+GP)+'px';ru.appendChild(s)}inn.appendChild(ru);
+  const k=TT.s[curNation];if(k){sc.scrollLeft=k[0];sc.scrollTop=k[1]}
 }
+function trInfo(b){const md=H_('div','cmModal'),bx=H_('div','cmMBox trI','<h4>Премиум-танки</h4><ul><li>Их не нужно исследовать: купил за золото и сразу в бой.</li><li>Все модули уже стоят.</li><li>За каждый бой дают на 50% больше серебра и опыта.</li></ul>'),row=H_('div','mb'),ok=H_('button','cmB put','Понятно');
+  ok.addEventListener('click',()=>md.remove());md.addEventListener('click',e=>{if(e.target===md)md.remove()});row.appendChild(ok);bx.appendChild(row);md.appendChild(bx);b.appendChild(md)}
 /* ---------- страница машины: карточка и ветки модулей со стрелками (как в Blitz) ---------- */
 const MOD_IC={
   shell:'<path d="M9 21V10c0-3.6 1.6-6.4 3-8 1.4 1.6 3 4.4 3 8v11z" fill="#c9a24a" stroke="#5a4520"/><path d="M9 16h6v5H9z" fill="#8a6a2a"/>',
@@ -7130,59 +7173,7 @@ const MOD_IC={
   shield:'<path d="M12 2.5l8 3v6c0 5-3.6 8.5-8 10-4.4-1.5-8-5-8-10v-6z" fill="#6f7f8c" stroke="#2f3a42"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#e8f1f6" stroke-width="1.8"/>',
   fire:'<path d="M9 7h6v14H9z" fill="#c8352a" stroke="#5c1a14"/><path d="M10 4h4v3h-4zM14 5h4l-1 2" fill="#5d646b" stroke="#2b2f33"/><path d="M9 11h6" stroke="#5c1a14"/>'};
 const modIc=n=>{const s=n.id.split('_').pop();return n.gun?'gun':/ammo/.test(s)?'shell':/rammer|drum/.test(s)?'gun':/eng/.test(s)?'engine':/trans|susp/.test(s)?'tracks':/drive/.test(s)?'turret':/stab|sight/.test(s)?'scope':/wet/.test(s)?'shield':/ppo/.test(s)?'fire':'gun'};
-const BR_NAMES=['Орудие и снаряды','Двигатель и ходовая','Башня и наводка','Защита'];
 let modSel=null;
-function drawTankPage(b,id,modsOnly){
-  const M=MODELS[id],st=tankState(id),c=TANK_COST[id];b.textContent='';
-  if(modSel&&modSel.tank!==id)modSel=null;
-  fsTop(b,modsOnly?`Улучшения <span>/ ${M.name}</span>`:`${M.name} <span>/ ${TYPES[M.type].n} · ${(NATIONS.find(n=>n[0]===M.nation)||['',''])[1]}</span>`,()=>{if(modsOnly)closeTab();else if(!shBack()){curNation=M.nation;openPanel('tree')}});
-  const sc=H_('div','mtScroll');b.appendChild(sc);
-  const row=H_('div','mtRow');sc.appendChild(row);
-  // большая карточка машины
-  const card=H_('div','mtCard '+st,`<div class="tcT">${clsIcon(M)}<b>${RM(M.tier)}</b>${st==='lock'?`<span class="cx">${fmt(c.xp)}${STAR}</span>`:''}</div><img src="${tankImg(id)||thumb([1,1,1],id)}" alt=""><h4>${M.name}</h4><small>${TYPES[M.type].n} · ${MODELS[modelFor(id)].gun}</small>`);
-  const acts=H_('div','mtActs');card.appendChild(acts);row.appendChild(card);
-  const free=PROF.slots>PROF.tanks.length;
-  if(st==='lock'){const can=PROF.xp+PROF.fxp>=c.xp;acts.appendChild(hbtn(can?'Исследовать · '+fmt(c.xp)+' оп.':'Нужно '+fmt(c.xp)+' опыта',()=>{spendXp(c.xp);PROF.resT.push(id);saveProf();renderHangar();refreshPanel();toast(M.name+' исследован')},!can,'act gold'))}
-  else if(st==='res'){const can=PROF.silver>=c.silver&&free;acts.appendChild(hbtn(!free?'Нет свободного слота':can?'Купить · '+fmt(c.silver)+' сер.':'Не хватает серебра',()=>{PROF.silver-=c.silver;PROF.tanks.push(id);const i=PROF.sold.indexOf(id);if(i>=0)PROF.sold.splice(i,1);saveProf();selectTank(id);refreshPanel();toast(M.name+' в ангаре!')},!can,'act gold'))}
-  else if(st==='prem'){const g=c.gold,can=PROF.gold>=g&&free;acts.appendChild(hbtn(!free?'Нет свободного слота':can?'Купить · '+fmt(g)+' зол.':'Не хватает золота · '+fmt(g),()=>{PROF.gold-=g;PROF.tanks.push(id);if(!PROF.resT.includes(id))PROF.resT.push(id);saveProf();selectTank(id);refreshPanel();toast(M.name+' в ангаре!')},!can,'act gold'))}
-  else if(st==='own')acts.appendChild(hbtn('Выбрать для боя',()=>{selectTank(id);refreshPanel()},false,'act'));
-  else acts.appendChild(hbtn('Выбран для боя',null,true,'act'));
-  if(!modsOnly&&st==='own'&&PROF.tanks.length>1&&c.silver>0)acts.appendChild(hbtn('Продать',()=>{PROF.tanks.splice(PROF.tanks.indexOf(id),1);PROF.sold.push(id);PROF.silver+=c.silver/2;saveProf();renderHangar();curNation=M.nation;openPanel('tree');toast(M.name+' продан за '+fmt(c.silver/2)+' серебра — его можно восстановить')},false,'act red'));
-  // ветки модулей
-  const can=st==='own'||st==='sel',tree=TREES[id]||[];
-  if(M.premium||!tree.length){row.appendChild(H_('div','mtNote','<b>Премиум-машина</b><span>Все модули уже стоят — исследовать ничего не нужно. За бой: +50% серебра и опыта.</span>'))}
-  else{
-    const NW=116,NH=66,GX=38,GY=10,X0=44,cols=Math.max(...tree.map(n=>n.row))+1,br=[...new Set(tree.map(n=>n.col))].sort((a,b)=>a-b);
-    const W=X0+cols*(NW+GX),H=br.length*(NH+GY);
-    const area=H_('div','mtArea');area.style.width=W+'px';area.style.height=H+'px';row.appendChild(area);
-    let svg=`<path d="M0 ${H/2}H${X0/2}" class="ln on"/><path d="M${X0/2} ${NH/2}V${H-GY-NH/2}" class="ln on"/>`;
-    br.forEach((ci,bi)=>{const y=bi*(NH+GY),ns=tree.filter(n=>n.col===ci).sort((a,c2)=>a.row-c2.row);
-      ns.forEach((n,k)=>{const x=X0+k*(NW+GX),res=n.stock||PROF.res.includes(n.id),inst=n.stock||PROF.inst.includes(n.id),avail=!n.req||PROF.res.includes(n.req);
-        const stt=!can?'lock':inst?'inst':res?'res':avail?'avail':'lock';
-        const lx=k?x-GX:X0/2;svg+=`<path d="M${lx+(k?4:0)} ${y+NH/2}H${x-6}" class="ln${stt!=='lock'?' on':''}"/><path d="M${x-11} ${y+NH/2-5}l6 5-6 5" class="ar"/>`;
-        const cost=inst?'<span class="cok">✓</span>':res?`<span class="cs">${fmt(n.cost)}<i class="sv"></i></span>`:`<span class="cx">${fmt(n.xp)}${STAR}</span>`;
-        const nd=H_('button','mnode '+stt+(modSel&&modSel.id===n.id?' sel':''),`<svg class="mic" viewBox="0 0 24 24" aria-hidden="true">${MOD_IC[modIc(n)]}</svg>${cost}<b>${n.name}</b>`);
-        nd.title=(BR_NAMES[ci]||'Модуль')+': '+n.name;nd.style.left=x+'px';nd.style.top=y+'px';nd.addEventListener('click',()=>{modSel={tank:id,id:n.id};refreshPanel()});area.appendChild(nd)})});
-    area.insertAdjacentHTML('afterbegin',`<svg class="ttLines" width="${W}" height="${H}" aria-hidden="true">${svg}</svg>`);
-    // выбранный модуль: описание и кнопка
-    const n=modSel&&tree.find(x=>x.id===modSel.id);const det=H_('div','mtDet');
-    if(!n)det.innerHTML=`<b>Модули</b><span>${can?'Нажми на модуль, чтобы исследовать или установить его.':'Модули можно исследовать после покупки машины.'}</span>`;
-    else{const res=n.stock||PROF.res.includes(n.id),inst=n.stock||PROF.inst.includes(n.id),avail=!n.req||PROF.res.includes(n.req);
-      det.innerHTML=`<svg class="mic" viewBox="0 0 24 24" aria-hidden="true">${MOD_IC[modIc(n)]}</svg><div><b>${n.name}</b><span>${n.desc}</span></div>`;
-      let bt;
-      if(!can)bt=hbtn('Сначала купи машину',null,true,'act');
-      else if(inst)bt=hbtn('Установлено',null,true,'act');
-      else if(res)bt=hbtn('Установить · '+fmt(n.cost)+' сер.',()=>{PROF.silver-=n.cost;PROF.inst.push(n.id);saveProf();if(n.gun&&id===PROF.tank)toast('Сборка ствола…');setTimeout(()=>{applyLoadout();renderHangar();refreshPanel();toast(n.name+' установлено')},30)},PROF.silver<n.cost,'act');
-      else if(avail)bt=hbtn('Исследовать · '+fmt(n.xp)+' оп.',()=>{spendXp(n.xp);PROF.res.push(n.id);saveProf();renderHangar();refreshPanel();toast(n.name+' исследовано')},PROF.xp+PROF.fxp<n.xp,'act gold');
-      else bt=hbtn('Сначала предыдущий модуль',null,true,'act');
-      det.appendChild(bt)}
-    if(n){sc.style.paddingBottom='110px';det.classList.add('pop');const x=H_('button','mtX','✕');x.setAttribute('aria-label','Закрыть');x.addEventListener('click',()=>{modSel=null;refreshPanel()});det.appendChild(x);b.appendChild(det)}else sc.appendChild(det)}
-  if(!modsOnly){
-    const info=H_('div','mtInfo');sc.appendChild(info);
-    info.appendChild(H_('p','mtDesc',M.desc));
-    const GM=MODELS[modelFor(id)],k=loadoutK(id),rows=[['Орудие',GM.gun],['Пробитие',Math.round(penOf(GM,k,'ap',100))+' мм'],['Перезарядка',(GM.RELOAD*k.reload).toFixed(1)+' с'+(GM.clip?' (барабан)':'')],...(M.yawLim?[['Сектор наводки','±'+Math.round(M.yawLim/DEG)+'°']]:[]),...(GM.clip?[['Барабан',GM.clip+' снаряда · между выстрелами '+GM.clipGap+' с']]:[]),...(M.oscill?[['Башня','качающаяся · склонение −'+Math.round(-M.ELMIN/DEG)+'°']]:[]),['Макс. скорость',Math.round(M.VMAX*k.vmax*0.36)+' км/ч'],['Двигатель',M.engine],[M.yawLim?'Горизонтальная наводка':'Поворот башни',Math.round(M.TRAV*k.trav/DEG)+'°/с'],['Наводка пушки',(M.ELEV*k.elev/DEG).toFixed(1)+'°/с'],['Скорость снаряда',(GM.mv?GM.mv.ap:'—')+' м/с (ББ) · полёт и упреждение как у настоящего'],['Броня корпуса',M.armorTxt[0]],['Броня башни',M.armorTxt[1]],['Боекомплект',AMMO_CAP[id]+' снарядов']];
-    const sts=H_('div','pstats');for(const r of rows)sts.appendChild(H_('div','',`<span>${r[0]}</span><b>${r[1]}</b>`));info.appendChild(sts)}
-}
 function spendXp(n){const fromXp=Math.min(PROF.xp,n);PROF.xp-=fromXp;PROF.fxp-=n-fromXp}
 
 /* ---------- медали ---------- */
@@ -7530,7 +7521,7 @@ window.__cmReady=1;camoInstall(player.mat);camoPlayer(false);try{if(phase==="han
 /* ================= «Улучшения» в стиле окна камуфляжа (как в Blitz) =================
    верх и вкладки — как в камуфляже; слева узкий столбик; в центре карточка танка и дерево модулей;
    справа характеристики; снизу — выбранный модуль и кнопка */
-const UG={stats:true};
+const UG={tab:'mod'};
 // «Вывести в топ»: всё неисследованное и неустановленное — за золото
 function ugEliteCost(id){let xp=0,sv=0;for(const n of TREES[id]||[]){if(n.stock)continue;if(!PROF.res.includes(n.id))xp+=n.xp;if(!PROF.inst.includes(n.id))sv+=n.cost}
   return {gold:Math.max(0,Math.round((xp/20+sv/500)/10)*10),left:xp+sv>0}}
@@ -7580,7 +7571,7 @@ function ugPanel(id,n){
   const stock=n&&col.find(m=>m.stock),kind=(n&&MOD_KINDS[n.kind])||'Модуль';
   let h=`<div class="ugHd"><div><h4>${n?n.name:M.name}</h4><small>${n?kind+' · '+(n.stock?'стоковый':'улучшение'):TYPES[M.type].n+' · '+RM(M.tier)+' уровень'}</small></div>`+
     `<div class="ugVt"><button data-v="short" class="${UG.view!=='full'?'on':''}" aria-label="Краткие характеристики">${UG_SV_SHORT}</button><button data-v="full" class="${UG.view==='full'?'on':''}" aria-label="Полные характеристики">${UG_SV_FULL}</button></div></div>`;
-  if(n)h+=`<p class="ugD">${n.desc}</p>`;
+  if(n)h+=`<p class="ugD">${n.desc}</p>`;else if(UG.view==='full'&&M.desc)h+=`<p class="ugD">${M.desc}</p>`;
   if(UG.view!=='full'){
     h+=`<div class="ugSub">Краткие характеристики</div>`;
     for(const [e,t,d,low] of UG_SHORT){if(e==='pow'&&!V.pow)continue;
@@ -7610,30 +7601,37 @@ function ugFillStats(sp,id,n){sp.innerHTML=ugPanel(id,n);
   (sp.querySelectorAll?sp.querySelectorAll('.ugVt button'):[]).forEach(bt=>bt.addEventListener('click',()=>{UG.view=bt.getAttribute('data-v');try{localStorage.setItem('ug_view',UG.view)}catch(_){}sp.scrollTop=0;ugFillStats(sp,id,n)}))}
 try{UG.view=localStorage.getItem('ug_view')||'short'}catch(_){UG.view='short'}
 function ugKWith(id,inst){const sv=PROF.inst;PROF.inst=inst;try{return loadoutK(id)}finally{PROF.inst=sv}}
-function drawUpg(b){
-  const id=PROF.tank,M=MODELS[id],st=tankState(id),tree=TREES[id]||[],can=st==='own'||st==='sel';
+// page — машина, открытая из дерева или магазина; без него это «Улучшения» выбранного танка со вкладками комплектации
+function drawUpg(b,page){
+  const id=page||PROF.tank,M=MODELS[id],st=tankState(id),tree=TREES[id]||[],can=st==='own'||st==='sel';
   // при перерисовке того же танка сохраняем прокрутку дерева и характеристик
   const q=c=>b.querySelector?b.querySelector(c):null,om=q('.ugMain'),os=q('.ugStats');
   const keep=UG.tank===id&&om?{t:om.scrollTop,l:om.scrollLeft,s:os?os.scrollTop:0}:null;UG.tank=id;
   b.textContent='';
   if(modSel&&modSel.tank!==id)modSel=null;
   document.body.classList.add('cmOn');
-  {const fk=BGFLAG_OF[M.nation];if(fk&&BGFLAG_IMG[fk])b.appendChild(H_('div','ugFlag',`<img src="${BGFLAG_IMG[fk]}" alt="">`))}
-  const tp=fsTop(b,`${M.name} <span>/ Улучшения</span>`,()=>closeTab());
-  const bk0=tp&&tp.querySelector&&tp.querySelector('.fsBack');if(bk0)bk0.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const fx=tp&&tp.querySelector&&tp.querySelector('.fsX');if(fx){const sh=H_('button','cmShop',ico('cart'));sh.setAttribute('aria-label','Магазин');sh.addEventListener('click',()=>openPanel('shop'));fx.replaceWith(sh)}
-  b.appendChild(cmTabs('upg'));
-  b.appendChild(H_('div','cmTopBg'));
-  // слева: Модули / Характеристики
+  const st_=UG.tab==='st',back=()=>{if(!page)closeTab();else if(!shBack()){curNation=M.nation;openPanel('tree')}};
+  trBg(b,M.nation);trTop(b,`${M.name} <span>/ ${st_?'Статистика':'Улучшения'}</span>`,back);
+  if(page)b.style.setProperty('--cmTabsH','0px');else{const tb=cmTabs('upg');b.appendChild(tb);b.style.setProperty('--cmTabsH',(tb.offsetHeight||52)+'px')}
+  // слева: модули и статистика этой машины
   const side=H_('div','ugSide');
-  const s1=H_('button','ugS on',`<span class="sq">${UG_SVG_MOD}</span><b>Модули</b>`);
-  const s2=H_('button','ugS'+(UG.stats?' on2':''),`<span class="sq">${UG_SVG_ST}</span><b>Характ.</b>`);
-  s2.addEventListener('click',()=>{UG.stats=!UG.stats;drawUpg(b)});side.appendChild(s1);side.appendChild(s2);b.appendChild(side);
+  for(const [k,i,n] of [['mod',UG_SVG_MOD,'Модули'],['st',UG_SVG_ST,'Статистика']]){const s1=H_('button','ugS'+((st_?'st':'mod')===k?' on':''),`<span class="sq">${i}</span><b>${n}</b>`);s1.setAttribute('aria-pressed',(st_?'st':'mod')===k);s1.addEventListener('click',()=>{if((UG.tab||'mod')===k)return;UG.tab=k;drawUpg(b,page)});side.appendChild(s1)}
+  b.appendChild(side);
+  if(st_){b.appendChild(H_('div','tsW',tsHTML(id)));return}
   // центр: карточка танка + дерево
-  const main=H_('div','ugMain'+(UG.stats?'':' wide'));b.appendChild(main);
+  const main=H_('div','ugMain');b.appendChild(main);
   const row=H_('div','ugRow');main.appendChild(row);
-  const card=H_('div','ugCard'+(modSel?'':' pk'),`<div class="t"><span>${clsIcon(M)}</span><b>${RM(M.tier)}</b></div><img class="ugTk" src="${CARD_IMG[id]||tankImg(id)||thumb([1,1,1],id)}" alt=""><h5>${M.name}</h5><small>${TYPES[M.type].n}</small>`);row.appendChild(card);
-  card.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))return;if(modSel){modSel=null;drawUpg(b)}});
+  if(page){const pv=H_('button','ugPrev',TR_BACK);pv.setAttribute('aria-label','К ветке в дереве');pv.addEventListener('click',()=>{SH.ret=null;curNation=M.nation;openPanel('tree')});row.appendChild(pv)}
+  const tc=TANK_COST[id]||{},pr=st==='lock'?fmt(tc.xp)+STAR:st==='res'?fmt(tc.silver)+'<i class="cmc s"></i>':st==='prem'?fmt(tc.gold)+'<i class="cmc g"></i>':'';
+  const card=H_('div','ugCard '+st+(modSel?'':' pk'),`<div class="t"><span>${clsIcon(M)}</span><b>${RM(M.tier)}</b>${pr?`<em class="pr">${pr}</em>`:''}</div><img class="ugTk" src="${CARD_IMG[id]||tankImg(id)||thumb([1,1,1],id)}" alt=""><h5>${M.name}</h5><small>${TYPES[M.type].n}</small>`);row.appendChild(card);
+  card.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))return;if(modSel){modSel=null;drawUpg(b,page)}});
+  // машины ещё нет: исследовать или купить прямо с карточки
+  if(!can){const lack=st==='lock'?tc.xp-PROF.xp-PROF.fxp:st==='res'?tc.silver-PROF.silver:tc.gold-PROF.gold,free=PROF.slots>PROF.tanks.length,cu=st==='lock'?STAR:`<i class="cmc ${st==='res'?'s':'g'}"></i>`;
+    const bt=H_('button','cmB ugA main',st==='lock'?'Исследовать':free?'Купить':'Купить слот');if(lack>0&&(free||st==='lock')){bt.disabled=true;card.appendChild(H_('p','ugNo',`Не хватает ${fmt(lack)}${cu}`))}
+    bt.addEventListener('click',()=>{if(st!=='lock'&&!free){openPanel('slot');return}
+      if(st==='lock'){spendXp(tc.xp);PROF.resT.push(id);saveProf();renderHangar();drawUpg(b,page);toast(M.name+' исследован');return}
+      ugAsk(b,`Купить ${M.name} за <b class="mc">${pr}</b>?`,'Купить','put',()=>{if(st==='res')PROF.silver-=tc.silver;else PROF.gold-=tc.gold;PROF.tanks.push(id);if(!PROF.resT.includes(id))PROF.resT.push(id);const i=PROF.sold.indexOf(id);if(i>=0)PROF.sold.splice(i,1);saveProf();selectTank(id);drawUpg(b,page);toast(M.name+' в ангаре!')})});card.appendChild(bt)}
+  else if(page){if(st==='own'){const bt=H_('button','cmB ugA main','Выбрать');bt.addEventListener('click',()=>{selectTank(id);drawUpg(b,page)});card.appendChild(bt)}else card.appendChild(H_('div','ugIn','Выбран для боя'))}
   // действия с машиной: вывести в топ, премиализировать, продать
   if(can){const el=ugEliteCost(id),gc=`<i class="cmc g"></i>`;
     if(tree.length&&!M.premium){card.appendChild(H_('div','ugL','Вывести в топ'));
@@ -7641,20 +7639,20 @@ function drawUpg(b){
       else{const ok=PROF.gold>=el.gold,bt=H_('button','cmB buy ugA',`${fmt(el.gold)}${gc}`);if(!ok)bt.disabled=true;
         bt.addEventListener('click',()=>ugAsk(b,`Вывести ${M.name} в топ за <b class="mc">${fmt(el.gold)}${gc}</b>? Все модули будут исследованы и установлены.`,'Так точно!','put',()=>{
           PROF.gold-=el.gold;for(const n of tree){if(n.stock)continue;if(!PROF.res.includes(n.id))PROF.res.push(n.id);if(!PROF.inst.includes(n.id))PROF.inst.push(n.id)}
-          saveProf();applyLoadout();renderHangar();drawUpg(b);toast(M.name+' выведен в топ')}));card.appendChild(bt)}}
+          saveProf();applyLoadout();renderHangar();drawUpg(b,page);toast(M.name+' выведен в топ')}));card.appendChild(bt)}}
     if(!M.premium){const pd=(PROF.premd||[]).includes(id);card.appendChild(H_('div','ugL','Премиализировать'));
       if(pd)card.appendChild(H_('div','ugDone','✓ +50% серебра и опыта'));
       else{const pc=ugPremCost(id),ok=PROF.gold>=pc,bt=H_('button','cmB buy ugA',`${fmt(pc)}${gc}`);if(!ok)bt.disabled=true;
         bt.addEventListener('click',()=>ugAsk(b,`Премиализировать ${M.name} за <b class="mc">${fmt(pc)}${gc}</b>? Машина будет приносить +50% серебра и опыта за бой.`,'Так точно!','put',()=>{
-          PROF.gold-=pc;(PROF.premd=PROF.premd||[]).push(id);saveProf();renderHangar();drawUpg(b);toast(M.name+' премиализирован')}));card.appendChild(bt)}}
+          PROF.gold-=pc;(PROF.premd=PROF.premd||[]).push(id);saveProf();renderHangar();drawUpg(b,page);toast(M.name+' премиализирован')}));card.appendChild(bt)}}
     const c=TANK_COST[id]||{},sellP=M.premium?Math.round((c.gold||0)*0.5)*400:Math.round((c.silver||0)/2);
     {const bt=H_('button','cmB red ugA ugSell','Продать');
       if(PROF.tanks.length<2)bt.addEventListener('click',()=>toast('Нельзя продать единственный танк'));
       else bt.addEventListener('click',()=>ugAsk(b,`Продать ${M.name} за <b class="mc">${fmt(sellP)}<i class="cmc s"></i></b>? Модули и камуфляжи этой машины пропадут.`,'Продать','red',()=>{
-        PROF.tanks.splice(PROF.tanks.indexOf(id),1);PROF.sold.push(id);PROF.silver+=sellP;saveProf();closeTab();selectTank(PROF.tanks[0]);renderHangar();toast(M.name+' продан за '+fmt(sellP)+' серебра')}));card.appendChild(bt)}}
+        PROF.tanks.splice(PROF.tanks.indexOf(id),1);PROF.sold.push(id);PROF.silver+=sellP;saveProf();{const cur=PROF.tank===id;if(page){if(cur)selectTank(PROF.tanks[0]);curNation=M.nation;openPanel('tree')}else{closeTab();selectTank(PROF.tanks[0])}}renderHangar();toast(M.name+' продан за '+fmt(sellP)+' серебра')}));card.appendChild(bt)}}
   if(M.premium||!tree.length)row.appendChild(H_('div','ugNote','<b>Премиум-машина</b><span>Все модули уже стоят — исследовать ничего не нужно.</span>'));
   else{
-    const many=new Set(tree.map(n=>n.col)).size>4,NW=many?34:42,NH=NW,GX=many?18:24,GY=many?5:8,X0=many?22:28,br=[...new Set(tree.map(n=>n.col))].sort((a,b)=>a-b),cols=Math.max(...br.map(ci=>tree.filter(n=>n.col===ci).length));
+    const many=new Set(tree.map(n=>n.col)).size>4,NW=many?(page?31:34):42,NH=NW,GX=many?18:24,GY=many?(page?3:5):8,X0=many?22:28,br=[...new Set(tree.map(n=>n.col))].sort((a,b)=>a-b),cols=Math.max(...br.map(ci=>tree.filter(n=>n.col===ci).length));
     // много рядов — раскладываем в несколько колонок по 5, чтобы влезало без прокрутки
     const per=br.length,groups=[];for(let g=0;g<br.length;g+=per)groups.push(br.slice(g,g+per));
     const gW=g=>X0+Math.max(...g.map(ci=>tree.filter(n=>n.col===ci).length))*(NW+GX),GG=26;
@@ -7671,7 +7669,7 @@ function drawUpg(b){
         const price=inst||n.stock?'':res?`<small>${fmt(n.cost)}<i class="cmc s"></i></small>`:stt==='avail'?`<small>${fmt(n.xp)}<i class="xps"></i></small>`:'';
         const nd=H_('button','ugN '+stt+(many?' sm':'')+(modSel&&modSel.id===n.id?' pk':''),`${MOD_IMG[n.img||n.id]?`<img class="mimg" data-m="${n.id}" data-k="${n.kind||''}" src="${MOD_IMG[n.img||n.id]}" alt="">`:`<svg class="mic" viewBox="0 0 24 24" aria-hidden="true">${MOD_IC[modIc(n)]}</svg>`}<i class="lv">${RM(n.lvl||M.tier)}</i>${inst?'<i class="st">✓</i>':''}${price}`);
         nd.setAttribute('aria-label',n.name);nd.style.left=x+'px';nd.style.top=y+'px';
-        nd.addEventListener('click',()=>{modSel={tank:id,id:n.id};drawUpg(b)});area.appendChild(nd)})})});
+        nd.addEventListener('click',()=>{modSel={tank:id,id:n.id};drawUpg(b,page)});area.appendChild(nd)})})});
     area.insertAdjacentHTML('afterbegin',`<svg class="ugLines" width="${W}" height="${H}" aria-hidden="true">${svg}</svg>`);
     // карточка танка соединена с ветками: линия от её середины к общей вертикали
     // линия «карточка → дерево» рисуется сразу, без задержки (иначе мигает при каждом выборе)
@@ -7681,23 +7679,21 @@ function drawUpg(b){
       const pth=document.createElementNS('http://www.w3.org/2000/svg','path');pth.setAttribute('d',`M${-gap} ${cy}H${X0/2}`);pth.setAttribute('class','l on');sv.appendChild(pth);return true}catch(_){return true}};
     if(!link())setTimeout(link,0)}
   // справа: характеристики
-  if(UG.stats){const sn=modSel&&tree.find(x=>x.id===modSel.id);const sp=H_('div','ugStats','');b.appendChild(sp);ugFillStats(sp,id,sn)}
+  {const sn=modSel&&tree.find(x=>x.id===modSel.id);const sp=H_('div','ugStats','');b.appendChild(sp);ugFillStats(sp,id,sn)}
   if(keep){main.scrollTop=keep.t;main.scrollLeft=keep.l;const sp2=q('.ugStats');if(sp2)sp2.scrollTop=keep.s}
   // снизу: выбранный модуль и кнопка
-  b.appendChild(H_('div','ugBotBg'));
   const bot=H_('div','ugBot');const n=modSel&&tree.find(x=>x.id===modSel.id);
-  if(!n)bot.innerHTML='';
-  else{const res=n.stock||PROF.res.includes(n.id),inst=n.stock?!tree.some(m=>m.col===n.col&&!m.stock&&PROF.inst.includes(m.id)):PROF.inst.includes(n.id),avail=!n.req||PROF.res.includes(n.req);
+  if(!n)return;b.appendChild(H_('div','ugBotBg'));
+  {const res=n.stock||PROF.res.includes(n.id),inst=n.stock?!tree.some(m=>m.col===n.col&&!m.stock&&PROF.inst.includes(m.id)):PROF.inst.includes(n.id),avail=!n.req||PROF.res.includes(n.req);
     bot.innerHTML='<div class="tx"></div>';
     const B=(txt,cls,fn,dis)=>{const e=H_('button','cmB '+cls,txt);if(dis)e.disabled=true;else e.addEventListener('click',fn);bot.appendChild(e)};
     if(!can)B('Сначала купи машину','gray',null,true);
     else if(inst)bot.appendChild(H_('span','cmOk',n.stock?'Стоковый · установлен':'Установлено'));
     else if(n.stock)bot.appendChild(H_('span','cmOk','Стоковый · заменён улучшенным'));
-    else if(res){const ok=PROF.silver>=n.cost;B(ok?`Установить ${fmt(n.cost)}<i class="cmc s"></i>`:'Не хватает серебра',ok?'put':'gray',()=>{PROF.silver-=n.cost;PROF.inst.push(n.id);saveProf();setTimeout(()=>{applyLoadout();renderHangar();drawUpg(b);toast(n.name+' установлено')},30)},!ok)}
-    else if(avail){const ok=PROF.xp+PROF.fxp>=n.xp;B(ok?`Исследовать ${fmt(n.xp)}<i class="xps"></i>`:'Не хватает опыта',ok?'buy':'gray',()=>{spendXp(n.xp);PROF.res.push(n.id);saveProf();renderHangar();drawUpg(b);toast(n.name+' исследовано')},!ok)}
+    else if(res){const ok=PROF.silver>=n.cost;B(ok?`Установить ${fmt(n.cost)}<i class="cmc s"></i>`:'Не хватает серебра',ok?'put':'gray',()=>{PROF.silver-=n.cost;PROF.inst.push(n.id);saveProf();setTimeout(()=>{applyLoadout();renderHangar();drawUpg(b,page);toast(n.name+' установлено')},30)},!ok)}
+    else if(avail){const ok=PROF.xp+PROF.fxp>=n.xp;B(ok?`Исследовать ${fmt(n.xp)}<i class="xps"></i>`:'Не хватает опыта',ok?'buy':'gray',()=>{spendXp(n.xp);PROF.res.push(n.id);saveProf();renderHangar();drawUpg(b,page);toast(n.name+' исследовано')},!ok)}
     else B('Сначала предыдущий модуль','gray',null,true)}
   b.appendChild(bot);
-  setTimeout(()=>{const h=(tp&&tp.offsetHeight)||50;const tb=b.querySelector&&b.querySelector('.cmTabs');if(b.style.setProperty){b.style.setProperty('--cmTop',h+'px');b.style.setProperty('--cmTabsH',((tb&&tb.offsetHeight)||52)+'px')}},0);
 }
 
 /* ================= Снаряжение (как в Blitz) =================
@@ -10063,7 +10059,7 @@ const ST_MK=[1200,2500,4000],ST_MN=5; // отметки: средний боев
 const stMk=t=>t.n>=ST_MN?ST_MK.filter(v=>t.s>=v).length:0;
 /* ---- запись после боя: то, чего раньше игра не сохраняла ---- */
 function stAdd(id,win,r,xp,sc){const T=PROF.st=PROF.st||{n:0,d:0,dr:0,sp:0};T.n++;T.d+=r.dmg;T.dr+=r.dr||0;T.sp+=r.spot;
-  const q=(PROF.tkS||{})[id];if(q){const z=q.z=q.z||{n:0,x:0,d:0,al:0,h:0,sh:0,dw:0};z.n++;z.x+=xp;z.d+=r.dmg;z.al+=r.dead?0:1;z.h+=r.hit;z.sh+=r.sh;if(win===null)z.dw++;(q.l=q.l||[]).push(sc);if(q.l.length>100)q.l.shift();q.aw=q.aw||{};for(const k of r.aw)q.aw[k]=(q.aw[k]||0)+1}
+  const q=(PROF.tkS||{})[id];if(q){const z=q.z=q.z||{n:0,x:0,d:0,al:0,h:0,sh:0,dw:0};z.n++;z.x+=xp;z.d+=r.dmg;z.al+=r.dead?0:1;z.h+=r.hit;z.sh+=r.sh;if(win===null)z.dw++;z.m=(z.m||0)+1;z.md=(z.md||0)+r.dmg;z.mr=(z.mr||0)+(r.dr||0);z.ms=(z.ms||0)+(r.spot||0);q.mk=Math.max(q.mk||0,r.k);q.md=Math.max(q.md||0,Math.round(r.dmg));(q.l=q.l||[]).push(sc);if(q.l.length>100)q.l.shift();q.aw=q.aw||{};for(const k of r.aw)q.aw[k]=(q.aw[k]||0)+1}
   const R_=PROF.rec=PROF.rec||{},mx=Math.max(0,...Object.values(PROF.tkS||{}).map(v=>v.x||0)),put=(k,v,ok)=>{if(v>0&&ok&&(!R_[k]||v>R_[k].v))R_[k]={v,t:id,m:MAPC?MAPC.name:'Бетонка',d:Date.now()}};
   put('k',r.k,r.k>=PROF.best.kills);put('x',xp,xp>=mx);put('d',r.dmg,true);put('s',sc,sc>=PROF.bsT.m)}
 /* ---- данные: свои и чужие в одном виде ---- */
@@ -10075,6 +10071,19 @@ function stMe(){const t=PROF.tot||{b:0,h:0,sh:0,al:0,cap:0,m:0,s:0,x:0,d:0},B=PR
     kf:{k:t.b?[ks,t.b-t.al]:null,d:s?[s.d,s.dr]:null,s:s?[s.sp,s.n]:null,a:t.sh?[t.h,t.sh-t.h]:null},tk,own:k=>PROF.tanks.includes(k),sold:k=>PROF.sold.includes(k),
     avg:[['Боевой счёт',q&&q.n?q.s/q.n:null],['Урон',q&&q.n?q.d/q.n:null],['Помощь союзникам',q&&q.n?q.a/q.n:null],['Уничтожено',B?PROF.frags/B:null,1],['Пробития',B?(PROF.pensT||0)/B:null,1],['Повреждённые узлы',t.b?t.m/t.b:null,1],['Очки захвата',t.b?t.cap/t.b:null,1],['Отбито бронёй',q&&q.n?q.b/q.n:null,1],['Опыт',t.b?t.x/t.b:null],['Серебро',t.b?t.s/t.b:null]],
     rec:{k:R_.k||(PROF.best.kills?{v:PROF.best.kills}:null),x:R_.x||(mxT&&mxT.mx?{v:mxT.mx,t:mxT.id}:null),d:R_.d,s:R_.s||(q&&q.m?{v:q.m}:null)},cnt:tk.reduce((a,c)=>a+c.b,0)}}
+/* ---------- статистика машины: четыре главных числа, ниже таблицы ---------- */
+const TS_I={get b(){return stSv('M34.500 10.500l3 3L20.200 31l2.300 2.300-2.200 2.200-2.800-2.800-4.500 4.500-2.700-2.700 4.500-4.500-2.800-2.800 2.200-2.200L16.500 27.300z','M13.500 10.500l-3 3L27.800 31l-2.300 2.300 2.200 2.200 2.800-2.800 4.500 4.500 2.700-2.700-4.500-4.500 2.800-2.800-2.200-2.200-2.300 2.300z')},get w(){return stSv('M18.500 11.500c6-3 9.500 3 17.500 0l-3.500 7 3.500 7c-8 3-11.500-3-17.500 0z','M14.500 9h3.200v30h-3.200z')}};
+function tsHTML(id){
+  const t=stMe().tk.find(x=>x.id===id)||{b:0,w:0,k:0,p:0,mx:0,x:null,dm:null,al:null,ac:null,s:null,n:0,sm:0,aw:{}},q=(PROF.tkS||{})[id]||{},z=q.z||{n:0},M=MODELS[id];
+  const mk=stMk(t),nx=ST_MK[mk],dw=z.dw||0,ls=Math.max(0,t.b-t.w-dw),of=v=>t.b?`${fmt(v)} <em>(${pf2(v/t.b*100)}%)</em>`:'—',av=(v,d)=>v===null||v===undefined||!isFinite(v)?'—':d?pf2(v):fmt(v),kd=z.n?t.k/Math.max(1,z.n-z.al):null,R_=PROF.rec||{},rc=(k,own)=>own||(R_[k]&&R_[k].t===id?R_[k].v:0);
+  const R=(n,v,s)=>`<div class="${s?'sb':''}"><span>${n}</span><b>${v}</b></div>`,H=n=>`<h5><span>${n}</span></h5>`,P=(i,v,n,j,c)=>`<div class="tsP" style="--i:${j}">${i}<b${c?` style="color:${c}"`:''}>${v}</b><span>${n}</span></div>`,wr=t.b?t.w/t.b*100:null,mr=rc('k',q.mk),md=rc('d',q.md);
+  return `<div class="tsPs">${P(TS_I.b,fmt(t.b),'Бои',0)}${P(TS_I.w,wr===null?'—':pf2(wr)+'%','Победы',1,wr===null?'':pfCol(wr))}${P(ST_I.d,av(t.dm),'Средний урон за бой',2)}${P(ST_I.rx,av(t.x),'Средний опыт за бой',3)}</div>
+  ${t.b?'':`<p class="tsE">На ${M.name} ещё нет ни одного боя. Сыграй, и цифры появятся здесь.</p>`}
+  <div class="tsC"><section>${H('Общие показатели')}${R('Проведено боёв',fmt(t.b))}${R('Победы',of(t.w))}${R('Поражения',of(ls))}${R('Ничьи',of(dw))}${R('Выжил в боях',z.n?`${fmt(z.al)} <em>(${pf2(t.al)}%)</em>`:'—')}
+   ${R('Коэффициент уничтожения',av(kd,1))}${R('Уничтожил',fmt(t.k),1)}${R('Уничтожен',z.n?fmt(z.n-z.al):'—',1)}${R('Коэффициент урона',z.m?av(z.md/Math.max(1,z.mr),1):'—')}${R('Нанесено урона',z.m?fmt(z.md):'—',1)}${R('Получено урона',z.m?fmt(z.mr):'—',1)}${R('Точность стрельбы',stP(t.ac,1))}</section>
+  <section>${H('Эффективность')}${R('Отметки на танке',stMkI(mk,1))}${R('Боевой счёт за 100 боёв',t.s===null?'—':`<em class="v" style="color:${bcCol(t.s)}">${fmt(t.s)}</em>`)}${nx?R('Счёт для '+(mk+1)+' отметки',fmt(nx)):R('Все отметки','взяты')}
+   ${H('Средние показатели')}${R('Опыт за бой',av(t.x))}${R('Нанесено урона',av(t.dm))}${R('Получено урона',z.m?fmt(z.mr/z.m):'—')}${R('Обнаружено противников',z.m?pf2(z.ms/z.m):'—')}${R('Уничтожено противников',t.b?pf2(t.k/t.b):'—')}${R('Пробития',t.b?pf2(t.p/t.b):'—')}
+   ${H('Рекорды')}${R('Максимум уничтожено',mr?fmt(mr):'—')}${R('Максимальный опыт',t.mx?fmt(t.mx):'—')}${R('Максимальный урон',md?fmt(md):'—')}${R('Лучший боевой счёт',t.sm?fmt(t.sm):'—')}</section></div>`}
 function stBot(r){const w=rbWho(r),q=rbRnd('st'+r.name),b=w.b,al=clamp(22+(w.wr-44)*1.500+q()*9,18,62),ac=58+q()*22,sh=Math.round(b*(7+q()*5)),dm=w.bc*.7,win=Math.round(b*w.wr/100),dw=Math.round(b*q()*.02);
   const tk=w.tk.map(t=>{const s=Math.max(120,Math.round(w.bc*(.75+q()*.5)/10)*10),aw={};for(const k in BAW){const z=MD_S[0][2].includes(k)?.62:.16;if(q()<z)aw[k]=1+Math.round(t.b*q()*(z>.5?.09:.006))};return {id:t.id,b:t.b,w:Math.round(t.b*t.w/100),k:Math.round(t.b*t.k),p:Math.round(t.b*t.k*2.600),mx:Math.round(1500+s*(1+q())),x:420+s*.42,dm:s*.7,al:clamp(al+q()*12-6,10,70),ac:clamp(ac+q()*10-5,40,92),s,n:Math.min(100,t.b),sm:Math.round(s*(3+q()*2)/10)*10,aw}}),top=(f)=>tk.slice().sort((a,c)=>f(c)-f(a))[0];
   const T=top(t=>t.sm),X_=top(t=>t.mx);return {nick:r.name,tag:w.tag,ava:w.ava,B:b,w:win,dw,ls:Math.max(0,b-win-dw),al,ac,kf:{k:[Math.round(b*w.kb),Math.round(b*(1-al/100))],d:[Math.round(b*dm),Math.round(b*(700+q()*260))],s:[Math.round(b*(1.100+q()*1.400)),b],a:[Math.round(sh*ac/100),sh-Math.round(sh*ac/100)]},tk,own:()=>true,sold:()=>false,
@@ -10693,11 +10702,11 @@ win:"UklGRgQJAQBXRUJQVlA4IPgIAQDQUwedASpABoQDPnk8mUkkoy2uo1EqwdAPCWduKZjoOwJrofw
    Лента с обложками, страница статьи, уведомления о боях и турнирах, вкладка турниров. */
 const NW={t:'f',a:null,y:0,yn:0,u:{}};
 // обложка: по номеру обновления, у остальных по заголовку
-const NW_C={'2.59':'nws','2.58':'lad','2.57':'rep','2.56':'mrk','2.55':'med','2.54':'sta','2.53':'bsc','2.52':'num','2.51':'nik','2.50':'emo','2.49':'aft','2.48':'vic','2.47':'wal','2.46':'phy','2.45':'cus','2.44':'net','2.43':'pro','2.42':'pr2','2.41':'can','2.40':'hng','2.39':'ban','2.38':'shp','2.37':'sh2','2.36':'ed2','2.35':'ed1','2.34':'hg2','2.33':'crw','2.32':'eqp','2.31':'con','2.30':'shl','2.29':'amu','2.28':'co2','2.27':'bot','2.24':'cam','2.26':'ca2','2.25':'coi','2.23':'hng','2.22':'aim','2.21':'phn','2.20':'ai2','2.19':'arc','2.18':'tre','2.17':'tr3','2.16':'rel','2.15':'cl4','2.14':'wal','2.13':'hil','2.12':'trk','2.11':'opt','2.10':'mus','2.9':'nam','2.8':'hi2','2.7':'enm','2.6':'cl4','2.5':'rel','2.4':'fv','2.3':'arc','2.2':'two','2.1':'is7','2.0':'e1p','1.9':'amx','1.8':'e10','1.7':'isu','1.6':'hg2','1.5':'is72','событие':'win','турнир':'cup','совет':'sh3'};
-const nwDt=v=>{const [a,b]=v.split('.').map(Number);return a!==2||!(b>=24)?'':b>=46&&b<=59?'24.12':b>=41?'23.12':b>=25?'22.12':'21.12'};
+const NW_C={'2.60':'tre','2.59':'nws','2.58':'lad','2.57':'rep','2.56':'mrk','2.55':'med','2.54':'sta','2.53':'bsc','2.52':'num','2.51':'nik','2.50':'emo','2.49':'aft','2.48':'vic','2.47':'wal','2.46':'phy','2.45':'cus','2.44':'net','2.43':'pro','2.42':'pr2','2.41':'can','2.40':'hng','2.39':'ban','2.38':'shp','2.37':'sh2','2.36':'ed2','2.35':'ed1','2.34':'hg2','2.33':'crw','2.32':'eqp','2.31':'con','2.30':'shl','2.29':'amu','2.28':'co2','2.27':'bot','2.24':'cam','2.26':'ca2','2.25':'coi','2.23':'hng','2.22':'aim','2.21':'phn','2.20':'ai2','2.19':'arc','2.18':'tre','2.17':'tr3','2.16':'rel','2.15':'cl4','2.14':'wal','2.13':'hil','2.12':'trk','2.11':'opt','2.10':'mus','2.9':'nam','2.8':'hi2','2.7':'enm','2.6':'cl4','2.5':'rel','2.4':'fv','2.3':'arc','2.2':'two','2.1':'is7','2.0':'e1p','1.9':'amx','1.8':'e10','1.7':'isu','1.6':'hg2','1.5':'is72','событие':'win','турнир':'cup','совет':'sh3'};
+const nwDt=v=>{const [a,b]=v.split('.').map(Number);return a!==2||!(b>=24)?'':b>=46&&b<=60?'24.12':b>=41?'23.12':b>=25?'22.12':'21.12'};
 // куда ведёт кнопка в статье
 const nwPf=t=>()=>{openPanel('profile');PF.tab=t;refreshPanel()};
-const NW_GO={'2.58':['К турнирам',()=>{TRN.v='l';openPanel('tours')}],'2.57':['К реплеям',nwPf('hist')],'2.56':['К наградам',nwPf('med')],'2.55':['К наградам',nwPf('med')],'2.54':['К статистике',nwPf('stat')],'2.53':['К статистике',nwPf('stat')],'2.52':['В профиль',nwPf('main')],'2.51':['В профиль',nwPf('main')],'2.45':['К кастомизации',()=>openPanel('cust')],'2.43':['В профиль',nwPf('main')],'2.42':['В профиль',nwPf('main')],'2.38':['В магазин',()=>openPanel('shop')],'2.37':['В магазин',()=>openPanel('shop')],'2.36':['К картам',()=>openPanel('maps')],'2.35':['К картам',()=>openPanel('maps')],'2.34':['К кланам',()=>openPanel('clans')],'2.18':['К танкам',()=>openPanel('tree')],'событие':['К задачам',()=>openPanel('tasks')],'турнир':['К турниру',()=>{TRN.v='w';openPanel('tours')}]};
+const NW_GO={'2.60':['К танкам',()=>openPanel('tree')],'2.58':['К турнирам',()=>{TRN.v='l';openPanel('tours')}],'2.57':['К реплеям',nwPf('hist')],'2.56':['К наградам',nwPf('med')],'2.55':['К наградам',nwPf('med')],'2.54':['К статистике',nwPf('stat')],'2.53':['К статистике',nwPf('stat')],'2.52':['В профиль',nwPf('main')],'2.51':['В профиль',nwPf('main')],'2.45':['К кастомизации',()=>openPanel('cust')],'2.43':['В профиль',nwPf('main')],'2.42':['В профиль',nwPf('main')],'2.38':['В магазин',()=>openPanel('shop')],'2.37':['В магазин',()=>openPanel('shop')],'2.36':['К картам',()=>openPanel('maps')],'2.35':['К картам',()=>openPanel('maps')],'2.34':['К кланам',()=>openPanel('clans')],'2.18':['К танкам',()=>openPanel('tree')],'событие':['К задачам',()=>openPanel('tasks')],'турнир':['К турниру',()=>{TRN.v='w';openPanel('tours')}]};
 let NW_L=null;
 const nwList=()=>NW_L||(NW_L=NEWS2.map(([g,t,x])=>{const m=/([\d.]+)$/.exec(g),id=m?m[1]:g,s=x.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z0-9«])/);return {id,g:g[0].toUpperCase()+g.slice(1),t,s,c:NW_C[id]||'nam',d:m?nwDt(id):''}}));
 const nwRd=()=>PROF.nwR||(PROF.nwR=nwList().slice(5).map(n=>n.id)),nwNew=n=>!nwRd().includes(n.id);
