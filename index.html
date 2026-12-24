@@ -2416,11 +2416,35 @@ function rayBoxT(s,o,d,best){if(s.m)return rayObb(s,o,d,best);let t0=0,t1=best,n
     let ta=(s.min[k]-o[k])*inv,tb=(s.max[k]-o[k])*inv,sg=-1;if(ta>tb){const q=ta;ta=tb;tb=q;sg=1}
     if(ta>t0){t0=ta;nAx=a;nS=sg}if(tb<t1)t1=tb;if(t0>t1)return null}
   return t0<=t1&&t0<best&&t0>=0?[t0,nAx,nS]:null}
+/* точная форма постройки для лучей и снарядов: дерево коробок по треугольникам самой модели (в её осях).
+   Снаряд попадает только в то, что нарисовано: между опорами, в проём и мимо трубы он пролетает. */
+const HM_C=new WeakMap();
+function hmBuild(g){let b=HM_C.get(g);if(b)return b;const P=g.attributes.position.array,I=g.index?g.index.array:Uint32Array.from({length:P.length/3},(_,i)=>i),n=I.length/3|0,T=new Float32Array(n*9),lo=new Float32Array(n*3),hi=new Float32Array(n*3),id=new Uint32Array(n);
+  for(let i=0;i<n;i++){id[i]=i;for(let a=0;a<3;a++){let l=1e9,h=-1e9;for(let k=0;k<3;k++){const v=P[I[i*3+k]*3+a];T[i*9+k*3+a]=v;if(v<l)l=v;if(v>h)h=v}lo[i*3+a]=l;hi[i*3+a]=h}}
+  const bx=[],nd=[],tri=[]; // узел: [левый,правый] или [-первый-1,сколько]
+  const mk=(s,e)=>{const k=nd.length/2;nd.push(0,0);const B=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let q=s;q<e;q++)for(let a=0;a<3;a++){B[a]=Math.min(B[a],lo[id[q]*3+a]);B[a+3]=Math.max(B[a+3],hi[id[q]*3+a])}bx.push(...B);
+    if(e-s<=4){nd[k*2]=-tri.length/9-1;nd[k*2+1]=e-s;for(let q=s;q<e;q++)for(let j=0;j<9;j++)tri.push(T[id[q]*9+j]);return k}
+    let ax=0;for(let a=1;a<3;a++)if(B[a+3]-B[a]>B[ax+3]-B[ax])ax=a;id.subarray(s,e).sort((x,y)=>lo[x*3+ax]+hi[x*3+ax]-lo[y*3+ax]-hi[y*3+ax]);const m=(s+e)>>1,l=mk(s,m),r=mk(m,e);nd[k*2]=l;nd[k*2+1]=r;return k};
+  if(n)mk(0,n);b={n,bx:new Float32Array(bx),nd:new Int32Array(nd),tr:new Float32Array(tri)};HM_C.set(g,b);return b}
+const hmSt=new Int32Array(96),hmN=new V3();
+// меш → твёрдое тело с точной формой
+function hmSolid(m){m.updateMatrixWorld(true);const b=hmBuild(m.geometry);if(!b.n)return null;const e=m.matrixWorld.elements,B=b.bx,mn=[],mx=[];
+  for(let a=0;a<3;a++){let l=e[12+a],h=l;for(let k=0;k<3;k++){const p=e[k*4+a]*B[k],q=e[k*4+a]*B[k+3];l+=Math.min(p,q);h+=Math.max(p,q)}mn.push(l-.01);mx.push(h+.01)}
+  return {min:new V3(...mn),max:new V3(...mx),kind:'wall',bv:b,iv:m.matrixWorld.clone().invert().elements.slice()}}
+function hmRay(s,o,d,best){const e=s.iv,b=s.bv,B=b.bx,N=b.nd,T=b.tr,ox=e[0]*o.x+e[4]*o.y+e[8]*o.z+e[12],oy=e[1]*o.x+e[5]*o.y+e[9]*o.z+e[13],oz=e[2]*o.x+e[6]*o.y+e[10]*o.z+e[14];
+  const f=v=>Math.abs(v)<1e-9?1e-9:v,dx=f(e[0]*d.x+e[4]*d.y+e[8]*d.z),dy=f(e[1]*d.x+e[5]*d.y+e[9]*d.z),dz=f(e[2]*d.x+e[6]*d.y+e[10]*d.z),ix=1/dx,iy=1/dy,iz=1/dz;let sp=0,hit=-1;hmSt[sp++]=0;
+  while(sp){const k=hmSt[--sp],q=k*6;let a=(B[q]-ox)*ix,c=(B[q+3]-ox)*ix,t0=Math.min(a,c),t1=Math.max(a,c);a=(B[q+1]-oy)*iy;c=(B[q+4]-oy)*iy;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));a=(B[q+2]-oz)*iz;c=(B[q+5]-oz)*iz;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));
+    if(t0>t1+1e-3||t1<-1e-3||t0>best)continue;const l=N[k*2],r=N[k*2+1];if(l>=0){hmSt[sp++]=l;hmSt[sp++]=r;continue}
+    for(let i=-l-1,z=i+r;i<z;i++){const j=i*9,ax=T[j],ay=T[j+1],az=T[j+2],ux=T[j+3]-ax,uy=T[j+4]-ay,uz=T[j+5]-az,vx=T[j+6]-ax,vy=T[j+7]-ay,vz=T[j+8]-az,px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx,D=ux*px+uy*py+uz*pz;if(D>-1e-9&&D<1e-9)continue;
+      const w=1/D,sx=ox-ax,sy=oy-ay,sz=oz-az,u=(sx*px+sy*py+sz*pz)*w;if(u<-1e-5||u>1.00001)continue;const gx=sy*uz-sz*uy,gy=sz*ux-sx*uz,gz=sx*uy-sy*ux,v=(dx*gx+dy*gy+dz*gz)*w;if(v<-1e-5||u+v>1.00001)continue;const t=(vx*gx+vy*gy+vz*gz)*w;
+      if(t>-1e-3&&t<best){best=t<0?0:t;hit=j}}}
+  if(hit<0)return -1;const j=hit,ux=T[j+3]-T[j],uy=T[j+4]-T[j+1],uz=T[j+5]-T[j+2],vx=T[j+6]-T[j],vy=T[j+7]-T[j+1],vz=T[j+8]-T[j+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  hmN.set(e[0]*nx+e[1]*ny+e[2]*nz,e[4]*nx+e[5]*ny+e[6]*nz,e[8]*nx+e[9]*ny+e[10]*nz).normalize();if(hmN.x*d.x+hmN.y*d.y+hmN.z*d.z>0)hmN.multiplyScalar(-1);return best}
 function rayHit(o,d,maxT){
   let best=maxT,hit=null;
   {const t=terrRay(o,d,best);if(t>=0&&t<best){best=t;hit={t,kind:'ground',n:terrN(o.x+d.x*t,o.z+d.z*t,new V3())}}}
   if(SG.n!==solids.length)sgBuild();
-  const test=s=>{if(s.off)return;const r=rayBoxT(s,o,d,best);if(r){best=r[0];const n=new V3();if(r[1]>=0){if(r[3])n.copy(r[3]);else n.setComponent(r[1],r[2])}hit={t:r[0],kind:s.kind,ref:s.ref,n}}};
+  const test=s=>{if(s.off)return;const r=rayBoxT(s,o,d,best);if(r&&s.bv){const t=hmRay(s,o,d,best);if(t>=0&&t<best){best=t;hit={t,kind:s.kind,ref:s.ref,n:hmN.clone()}}return}if(r){best=r[0];const n=new V3();if(r[1]>=0){if(r[3])n.copy(r[3]);else n.setComponent(r[1],r[2])}hit={t:r[0],kind:s.kind,ref:s.ref,n}}};
   for(const s of SG.dyn)test(s);
   // обход клеток по лучу (2D DDA по x,z)
   const st=++SG.stamp;let cx=Math.floor((o.x-SG.O)/SG.C),cz=Math.floor((o.z-SG.O)/SG.C);const dx=d.x,dz=d.z;
@@ -3915,7 +3939,7 @@ function wall(x,z,w,h,d,mat,y0){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,(y0||0)+h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);STATIC_M.push(m);
   const s={min:new V3(x-w/2,y0||0,z-d/2),max:new V3(x+w/2,(y0||0)+h,z+d/2),kind:'wall',ref:m};solids.push(s);walls.push(s);return m;
 }
-function house(x,z,w,d,h){wall(x,z,w,h,d,MAT.house);const r=new THREE.Mesh(new THREE.BoxGeometry(w+6,8,d+6),MAT.roof);r.position.set(x,h+4,z);r.castShadow=true;scene.add(r);STATIC_M.push(r)}
+function house(x,z,w,d,h){wall(x,z,w,h,d,MAT.house);const r=new THREE.Mesh(new THREE.BoxGeometry(w+6,8,d+6),MAT.roof);r.position.set(x,h+4,z);r.castShadow=true;scene.add(r);STATIC_M.push(r);solids.push({min:new V3(x-w/2-3,h,z-d/2-3),max:new V3(x+w/2+3,h+8,z+d/2+3),kind:'wall',ref:r})}
 // деревня в центре
 house(-260,-380,130,90,62);house(160,-460,110,110,70);house(-120,260,150,80,58);house(260,300,100,120,66);house(30,-60,90,90,54);house(-420,60,80,120,60);house(420,-120,90,80,56);
 // бетонные блоки рядами
@@ -5198,7 +5222,7 @@ function navDecay(dt){if(!NAV.pen.size)return;NAV.penT=(NAV.penT||0)-dt;if(NAV.p
 const TAC={N:224,C:20,O:-2240,top:null};
 function tacBuild(){const {N,C,O}=TAC,T=TAC.top||(TAC.top=new Float32Array(N*N));
   for(let j=0;j<N;j++)for(let i=0;i<N;i++)T[j*N+i]=NF.h[((j+.5)*1.5|0)*336+((i+.5)*1.5|0)];
-  for(const s of solids){if(s.off||s.kind!=='wall')continue;const q=s.ob,x0=q?q.x:(s.min.x+s.max.x)/2,z0=q?q.z:(s.min.z+s.max.z)/2,hx=q?q.hx:(s.max.x-s.min.x)/2,hz=q?q.hz:(s.max.z-s.min.z)/2;
+  for(const s of MAPC?MAP_BX:solids){if(s.off||s.kind!=='wall')continue;const q=s.ob,x0=q?q.x:(s.min.x+s.max.x)/2,z0=q?q.z:(s.min.z+s.max.z)/2,hx=q?q.hx:(s.max.x-s.min.x)/2,hz=q?q.hz:(s.max.z-s.min.z)/2;
     if(hx<7&&hz<7)continue;const g=H(clamp(x0,-2200,2200),clamp(z0,-2200,2200));if(s.min.y-g>26||s.max.y-g<9)continue; // столбы, стволы и высоко поднятое обзору не мешают
     const ex=Math.max(hx,10.2),ez=Math.max(hz,10.2),c=q?q.c:1,n=q?q.s:0,r=Math.hypot(ex,ez),f=v=>clamp(Math.floor((v-O)/C),0,N-1);
     if(x0+r<O||x0-r>O+N*C||z0+r<O||z0-r>O+N*C)continue;
@@ -6111,7 +6135,7 @@ setInterval(()=>{if(phase!=='hangar'||cQueue.length||cBusy)return;
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.25.0',72]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.25.1',73]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -6346,6 +6370,7 @@ const clanTagOk=t=>t.length>0&&t.length<=CLAN_MAX&&clanClean(t)===t&&/[A-Za-z0-9
 function createClan(t){if(PROF.clan||!clanTagOk(t)||clanBusy(t))return false;PROF.clan={tag:t,name:t,own:true,n:1};saveProf();return true}
 const FRIENDS=['Сокол_17','Барс_42','Кедр_55','Ворон_31','Рысь_08','Ястреб_64','Утёс_23','Колос_90'];
 const NEWS2=[
+  ['обновление 2.47','Никаких невидимых стен','Снаряды больше не взрываются о пустоту возле построек. Радар, кран, вышка, водокачка, завод, палатки, техника, вагоны и скалы теперь ловят снаряд ровно там, где они нарисованы: между опор, под навесом и мимо крыши можно стрелять. Камера и прицел считают так же. Танк ближе подъезжает к радару, цистерне и надолбам.'],
   ['обновление 2.46','Новая физика танков и снарядов','Танк теперь тяжёлый и живой: мотор тянет по передачам, накат плавный, без рывка в конце, корпус клюёт при торможении и приседает при разгоне. Каждый каток ходит по земле сам, гусеница повторяет рельеф, с бугров можно прыгнуть. В горы заезжают даже ИС-7 и E 100, под горку танк разгоняется. При столкновении тяжёлый сдвигает лёгкого. Снаряды теряют скорость в воздухе, рикошет летит дальше и может задеть другого, ящики пробиваются насквозь, фугас и бронебойный рвутся по-разному. Новый прицел: кольцо растёт на ходу и сводится на месте, цвет показывает пробитие, дуга — перезарядку. До начала боя танк и башня стоят, крутится только камера.'],
   ['обновление 2.45','Кастомизация','В профиле появился новый раздел: 34 аватара, 10 фонов, предметы для ангара и паки реакций. Часть даётся за победы и медали, остальное покупается за осколки или золото. Осколки идут за каждый бой, а лишнее можно обменять обратно. В бою сверху есть кнопка со смайликом: союзники на реакции отвечают. До 15 января в подарок ёлка для ангара. Вкладки профиля теперь открываются одной анимацией.'],
   ['обновление 2.44','Проверка связи при загрузке','Игра теперь показывает, есть ли интернет, отвечает ли сайт и сколько скачано. Если связь пропала, пишет почему и продолжает с того же места, а не с нуля. Играть можно и без интернета. На экране загрузки видно версию игры. Для докачки нужен новый APK.'],
@@ -8128,7 +8153,7 @@ const LIB={
   gond:{cat:'rail',n:'Полувагон',w:120,d:30,h:36,c:1,m:c=>[...bogie(-38),...bogie(38),mB(0,9,0,118,3,27,cK),mB(0,12,14,116,22,1.600,c||0x55704a),mB(0,12,-14,116,22,1.600,c||0x55704a),mB(58,12,0,1.600,22,28,c||0x55704a),mB(-58,12,0,1.600,22,28,c||0x55704a),...me_rnd(6,i=>[mB(-48+i*19,12,0,1.500,22,30,cD)]),...me_rnd(6,i=>[mI3(-45+i*18,28,(i%2-.5)*8,11,0x2a2c2e,.6)])]},
   sema:{cat:'rail',n:'Семафор',w:10,d:10,h:70,sol:[[0,0,0,5,70,5]],m:c=>[mB(0,0,0,9,3,9,cC),mC(0,3,0,1.500,62,cS),mB(1,44,0,6,24,9,cK),mC(4.500,62,0,2.600,2,0xff3b30,'x'),mC(4.500,55,0,2.600,2,0xffc93a,'x'),mC(4.500,48,0,2.600,2,0x4be36a,'x'),mB(0,40,0,10,1,10,cS)]},
   barr:{cat:'rail',n:'Шлагбаум',w:80,d:12,h:26,sol:[[-35,0,0,9,22,9]],m:c=>[mB(-35,0,0,8,20,8,cY),mB(-35,20,0,5,4,5,cK),...me_rnd(8,i=>[mB(-29+i*8.800,17,0,8.800,2.600,2,i%2?cW:cR)]),mB(-44,15,0,8,6,5,cK),mB(39,0,0,2,16,2,cS)]},
-  buff:{cat:'rail',n:'Тупик',w:26,d:32,h:20,m:c=>[mB(0,0,0,24,3,28,cT),mB(4,3,8,4,14,4,cS),mB(4,3,-8,4,14,4,cS),mWg(-4,3,8,12,12,3,cS,1),mWg(-4,3,-8,12,12,3,cS,1),mB(8,11,0,4,7,30,c||cR),mB(10.200,12,0,.6,5,14,cW)]},
+  buff:{cat:'rail',n:'Тупик',w:26,d:32,h:20,sol:[[1.3,0,0,22.36,20,31.36]],m:c=>[mB(0,0,0,24,3,28,cT),mB(4,3,8,4,14,4,cS),mB(4,3,-8,4,14,4,cS),mWg(-4,3,8,12,12,3,cS,1),mWg(-4,3,-8,12,12,3,cS,1),mB(8,11,0,4,7,30,c||cR),mB(10.200,12,0,.6,5,14,cW)]},
   plat:{cat:'rail',n:'Перрон',w:200,d:60,h:11,drv:'flat',gen:1,m:(c,W,D,H0)=>[mB(0,0,0,W,H0-1.500,D,cC),mB(0,H0-1.500,0,W,1.500,D,c||0x8f8b81),mB(0,H0-.2,D/2-3,W,.4,3,cY),mB(0,H0-.2,-D/2+3,W,.4,3,cY)]},
   stat:{cat:'rail',n:'Вокзал',w:200,d:80,h:72,c:1,m:c=>[mB(0,0,0,196,6,76,cC),mB(0,6,0,190,36,66,c||0xcf9f6a),mP3(0,42,0,200,16,78,0x6d3527),mB(0,6,0,46,54,72,c||0xcf9f6a),mP3(0,60,0,50,12,80,0x6d3527),mC(0,52,36.500,7,1,cW,'z',14),mB(0,52,37,1,6,.6,cK),...me_rnd(6,i=>[mB([-80,-60,-40,40,60,80][i],16,0,11,16,66.800,cGl)]),mB(0,6,36,16,24,1,cT),mB(-60,33,0,60,2,74,0x6d3527),mB(60,33,0,60,2,74,0x6d3527)]},
   // дома и постройки
@@ -8161,20 +8186,20 @@ const LIB={
   lep:{cat:'city',n:'Опора ЛЭП',w:60,d:90,h:220,uni:1,sol:[[0,0,0,30,70,30],[0,70,0,12,150,12]],m:c=>[...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([a,b])=>[mB(a*12,0,b*12,3,112,3,cS,b*.1,0,a*.1)]),mB(0,104,0,8,112,8,cS),mB(0,60,0,18,2,18,cS),mB(0,150,0,3,3,86,cS),mB(0,180,0,3,3,66,cS),...[-40,40,-30,30].flatMap((z,i)=>[mC(0,i<2?140:170,z,1.500,10,cGl)])]},
   // военное
   hedge:{cat:'war',n:'Ёж',w:26,d:26,h:22,uni:1,m:c=>[mB(0,9,0,34,3,3,c||0x5a4a42,0,.8,.62),mB(0,9,0,34,3,3,c||0x5a4a42,0,-1.300,.62),mB(0,9,0,34,3,3,c||0x5a4a42,0,2.850,.62)]},
-  teeth:{cat:'war',n:'Надолбы',w:80,d:20,h:18,gen:1,stp:20,m:(c,W)=>me_rnd(Math.max(1,Math.round(W/20)),i=>[mC(-W/2+(i+.5)*W/Math.max(1,Math.round(W/20)),0,0,10,17,c||cC,'y',4,3)])},
+  teeth:{cat:'war',n:'Надолбы',w:80,d:20,h:18,sol:[[0,0,0,75.2,18,13.2]],gen:1,stp:20,m:(c,W)=>me_rnd(Math.max(1,Math.round(W/20)),i=>[mC(-W/2+(i+.5)*W/Math.max(1,Math.round(W/20)),0,0,10,17,c||cC,'y',4,3)])},
   bags:{cat:'war',n:'Мешки',w:60,d:14,h:18,gen:1,hug:1,stp:15,m:(c,W)=>me_rnd(4,r=>me_rnd(Math.max(1,Math.round(W/12)),i=>[mB(-W/2+(i+.5)*W/Math.max(1,Math.round(W/12))+(r%2?2.500:-1),r*4.400,0,W/Math.max(1,Math.round(W/12))-.8,4,13-r*1.500,c||[0xb39b6c,0xa58e60,0xbda577][(i+r)%3])]))},
   dot:{cat:'war',n:'ДОТ',w:90,d:80,h:36,c:1,m:c=>[mB(0,0,0,84,26,72,c||cC),mB(0,26,0,92,8,80,c||0x9b988e),mB(42.600,14,0,1,6,44,cK),mB(0,14,36.600,30,6,1,cK),mB(-20,34,0,24,4,24,0x8b887e)]},
   wtow:{cat:'war',n:'Вышка',w:44,d:44,h:110,uni:1,sol:[[0,0,0,30,66,30],[0,66,0,42,40,42]],m:c=>[...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([a,b])=>[mB(a*14,0,b*14,4,70,4,cT)]),mB(0,30,14,34,2.500,2,cT,0,0,.7),mB(0,30,-14,34,2.500,2,cT,0,0,-.7),mB(0,66,0,44,3,44,cE),mB(0,69,20,42,12,2,cE),mB(0,69,-20,42,12,2,cE),mB(20,69,0,2,12,42,cE),mB(-20,69,0,2,12,42,cE),...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([a,b])=>[mB(a*18,69,b*18,3,28,3,cT)]),mC(0,97,0,34,12,c||cKh,'y',4,2)]},
   wire:{cat:'war',n:'Колючка',w:80,d:16,h:16,sol:0,gen:1,hug:1,stp:20,m:(c,W)=>[...me_rnd(Math.max(2,Math.round(W/20)+1),i=>[mB(-W/2+i*W/Math.max(1,Math.round(W/20)),0,0,1.500,17,1.500,cT)]),mB(0,4,0,W,.6,.6,cS),mB(0,9,0,W,.6,.6,cS),mB(0,14,0,W,.6,.6,cS),...me_rnd(Math.round(W/7),i=>[mC(-W/2+3+i*7,7.500,0,6,.5,cS,'x',8,6)]).map(p=>['b',p[1],1.500,0,.6,12,.6,cS,i2(p[1]),0,.5])]},
   check:{cat:'war',n:'Блокпост',w:30,d:30,h:36,c:1,m:c=>[mB(0,0,0,26,14,26,c||cKh),mB(0,14,0,25,10,25,cGl),...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([a,b])=>[mB(a*12,14,b*12,2.500,11,2.500,c||cKh)]),mB(0,25,0,32,3,32,cD),...me_rnd(4,i=>[mB(0,3+i*2.800,13.200,26,1.400,.4,i%2?cW:cR)])]},
-  radar:{cat:'war',n:'Радар',w:60,d:60,h:70,uni:1,c:1,m:c=>[mB(0,0,0,40,16,34,c||cKh),mB(0,16,0,14,10,14,cD),mC(0,26,0,3,18,cD),mB(4,34,0,5,30,52,c||0x7d8a72,0,0,-.2),...me_rnd(5,i=>[mB(7,36+i*6,0,1,1,52,cD,0,0,-.2)])]},
+  radar:{cat:'war',n:'Радар',w:60,d:60,h:70,sol:[[0,0,0,40.8,70,34.8]],uni:1,c:1,m:c=>[mB(0,0,0,40,16,34,c||cKh),mB(0,16,0,14,10,14,cD),mC(0,26,0,3,18,cD),mB(4,34,0,5,30,52,c||0x7d8a72,0,0,-.2),...me_rnd(5,i=>[mB(7,36+i*6,0,1,1,52,cD,0,0,-.2)])]},
   ammo:{cat:'war',n:'Снаряды',w:36,d:24,h:18,m:c=>[mB(-7,0,0,20,8,22,cKh),mB(11,0,2,13,8,18,0x5a6040),mB(-6,8,1,18,8,20,cKh),mB(-7,3,0,20.500,1.500,22.500,cD),mB(-6,11,1,18.500,1.500,20.500,cD),mB(11,3,2,13.500,1.500,18.500,cD)]},
   wreck:{cat:'war',n:'Подбитый',w:76,d:36,h:34,m:c=>[mB(0,2,15,72,10,8,0x2c2a28),mB(0,2,-15,72,10,8,0x2c2a28),...me_rnd(6,i=>[mC(-28+i*11,5,19.300,4.600,1,0x3c332c,'z'),mC(-28+i*11,5,-19.300,4.600,1,0x3c332c,'z')]),mB(0,8,0,70,8,28,0x4b3d33),mWg(33,8,0,10,8,28,0x4b3d33),mC(-4,16,2,13,8,0x3b322b,'y',10,10),mB(28,19,6,52,2.600,2.600,0x2c2622,0,-.2,-.1),mI3(-22,17,-4,5,0x1f1c1a,.6)]},
   hang:{cat:'war',n:'Ангар',w:180,d:130,h:78,c:1,sol:[[0,0,62,180,60,6],[0,0,-62,180,60,6],[-86,0,0,6,60,130],[0,60,0,180,18,110]],m:c=>[...hArc(180,62,c||0x7f8a80),mB(-88,0,0,3,56,116,c||0x707a72),mB(0,0,62,180,8,5,cC),mB(0,0,-62,180,8,5,cC)]},
   flag:{cat:'war',n:'Флаг',w:34,d:6,h:90,c:1,sol:[[-15,0,0,4,90,4]],m:c=>[mB(-15,0,0,8,3,8,cC),mC(-15,3,0,1,86,cW),mB(0,70,0,30,17,.8,c||cR)]},
   // завод
   cont:{},
-  tank:{cat:'ind',n:'Бак топлива',w:80,d:80,h:60,uni:1,c:1,m:c=>[mC(0,0,0,38,52,c||0xd5d8da,'y',20),mC(0,52,0,38,6,cG,'y',20,6),mC(0,18,0,38.500,3,cR,'y',20),mB(39,0,0,2,56,8,cS),mC(-20,58,0,2,4,cS)]},
+  tank:{cat:'ind',n:'Бак топлива',w:80,d:80,h:60,sol:[[0,0,0,78.4,60,33.6],[0,0,0,65.6,60,59.2],[0,0,0,33.6,60,78.4]],uni:1,c:1,m:c=>[mC(0,0,0,38,52,c||0xd5d8da,'y',20),mC(0,52,0,38,6,cG,'y',20,6),mC(0,18,0,38.500,3,cR,'y',20),mB(39,0,0,2,56,8,cS),mC(-20,58,0,2,4,cS)]},
   pipe:{cat:'ind',n:'Труба',w:40,d:40,h:240,c:1,m:c=>[mB(0,0,0,40,10,40,cC),mC(0,10,0,16,228,c||0xa65a44,'y',14,10),mC(0,206,0,12.500,8,cW,'y',14,12),mC(0,180,0,13.300,8,cW,'y',14,13)]},
   fact:{cat:'ind',n:'Цех',w:220,d:120,h:80,c:1,m:c=>[mB(0,0,0,216,52,116,c||0xa7664c),...me_rnd(4,i=>[mWg(-81+i*54,52,0,54,24,116,cD),mB(-55+i*54,54,0,1.500,18,100,cGl)]),...me_rnd(7,i=>[mB(-90+i*30,18,0,16,18,116.800,cGl)]),mB(108.600,0,0,1,34,44,cD),mB(0,0,0,217,5,117,cC)]},
   pipes:{cat:'ind',n:'Трубы',w:120,d:24,h:26,gen:1,stp:20,c:1,m:(c,W)=>[mC(0,18,5,4.500,W,c||cY,'x',10),mC(0,18,-6,4.500,W,cG,'x',10),...me_rnd(Math.max(1,Math.round(W/60))+1,i=>{const x=-W/2+4+i*(W-8)/Math.max(1,Math.round(W/60));return [mB(x,0,8,3,13,3,cD),mB(x,0,-9,3,13,3,cD),mB(x,12,0,4,2,22,cD)]})]},
@@ -8325,7 +8350,7 @@ Object.assign(LIB,{
   kiosk:{cat:'city',n:'Киоск',w:40,d:34,h:36,c:1,m:c=>[mB(0,0,0,36,28,30,c||0x3f7a8a),mB(0,12,15.200,28,12,1,cGl),mB(0,12,-15.200,28,12,1,cGl),mB(0,28,0,42,4,36,cD),mB(0,32,0,30,3,2,cY),mB(18.200,2,0,.8,22,12,cD)]},
   naves:{cat:'rail',n:'Навес перрона',w:200,d:50,h:52,gen:1,stp:40,sol:0,m:(c,w,d)=>[mB(0,46,0,w,3,d,c||0x55707a),mB(0,49,0,w-6,2,d*.4,cD),...me_rnd(Math.max(2,Math.round(w/60)+1),i=>{const n=Math.max(1,Math.round(w/60)),x=-w/2+5+i*(w-10)/n;return [mB(x,0,0,3,46,3,cD),mB(x,40,0,3,3,d*.8,cD)]})]},
   zabor:{cat:'war',n:'Бетонный забор',sh:'box',tex:'fz',ts:40,w:200,d:8,h:40,c:1,deco:(c,w,d,h)=>me_rnd(Math.max(1,Math.round(w/40))+1,i=>[mB(-w/2+i*w/Math.max(1,Math.round(w/40)),0,0,5,h+3,d+3,0x8c887e)])},
-  wloco:{cat:'rail',n:'Разбитый паровоз',w:150,d:34,h:44,m:c=>[...whl([-28,-8,12],9,8,3,0x4a3a32),...whl([42],9,5,3,0x4a3a32),mB(5,7,0,140,5,20,0x2a2522,0,0,.02),mC(22,22,0,11.500,84,0x3b322d,'x',14),mC(66,20,1,11,4,0x2a2522,'x',14),mB(-38,12,0,34,20,27,0x43372f,0,0,.06),mB(-44,30,3,20,3,26,0x2a2522,.2,0,.3),mB(30,33,8,30,2,8,0x5a4032,.3,.2,.1)]}
+  wloco:{cat:'rail',n:'Разбитый паровоз',w:150,d:34,h:44,sol:[[6,0,0,141,44,31.28]],m:c=>[...whl([-28,-8,12],9,8,3,0x4a3a32),...whl([42],9,5,3,0x4a3a32),mB(5,7,0,140,5,20,0x2a2522,0,0,.02),mC(22,22,0,11.500,84,0x3b322d,'x',14),mC(66,20,1,11,4,0x2a2522,'x',14),mB(-38,12,0,34,20,27,0x43372f,0,0,.06),mB(-44,30,3,20,3,26,0x2a2522,.2,0,.3),mB(30,33,8,30,2,8,0x5a4032,.3,.2,.1)]}
 });
 // скала: сплюснутый куб-шар с изломами и слоями; одинаковый размер → одна и та же форма
 function cragG(w,d,h,c,tall){let s=(w*13+d*7+h*3)|0;const rn=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},g=mIdx(new THREE.IcosahedronGeometry(1,tall?3:2)),P=g.attributes.position,n=P.count,ph=[rn()*6,rn()*6,rn()*6,rn()*6],col=new Float32Array(n*3),q=new THREE.Color(c||0x97765a);
@@ -8537,7 +8562,7 @@ function mapClear(){
   if(!MAP_STD){const g=TER.geo;MAP_STD={h:TER.h.slice(),max:TER.max,m:MAP_M.slice(),w:walls.slice(),s:solids.slice(),c:crates.slice(),b:BUSH.slice(),a:g?['position','color','normal'].map(k=>g.attributes[k].array.slice()):null};for(const m of MAP_M)m.userData.std=1}
   for(const m of MAP_M){scene.remove(m);if(!m.userData.std&&!m.userData.keep)m.geometry.dispose()}
   for(const c of crates)scene.remove(c.m);drvBuild([]);mapWaterSet(null);
-  MAP_M.length=walls.length=solids.length=crates.length=BUSH.length=FELL.length=0;NAV.blk=null;NAV.pen.clear();SG.n=-1;INTEL[0].clear();INTEL[1].clear();mapCur=null}
+  MAP_M.length=walls.length=solids.length=MAP_BX.length=crates.length=BUSH.length=FELL.length=0;NAV.blk=null;NAV.pen.clear();SG.n=-1;INTEL[0].clear();INTEL[1].clear();mapCur=null}
 function mapTerr(d){outMake();TER.h.set(d.h);TER.paint=d.p;OUT.h.set(d.oh);OUT.paint=d.op;TER.out=OUT;if(OUT.mesh)OUT.mesh.visible=true;if(groundMat1)ground.material=groundMat1;terrStitch();terrSync();terrSync(OUT);terrLimits();splInit();SPL.on.value=1;splSync()}
 // граница карты идёт по рельефу кусками по 10 м; возвращает меши, стены для снарядов кладёт в solids
 function mapEdges(bd){const A0=ARENA+60,n=45,L=2*A0/n,ls=[],w=bd===1?12:60,h=bd===1?34:24;if(bd===3)return [];
@@ -8559,13 +8584,17 @@ function mapUse(id){
     if(o.t==='crate'){const e=o.e||0;makeCrate(o.x,8+e,o.z);continue}
     if(o.t==='bush')BUSH.push({x:o.x,z:o.z,r:o.w/2});
     const T=MT[o.t],{ms,X}=obParts(o);if(FALL[o.t]){const fe={x:o.x,y:X.y,z:o.z,r:FALL[o.t][1]*o.w/T.w,h:o.h,k:FALL[o.t][0],w:FALL[o.t][2]||0,pl:T.cat==='nat'&&o.t!=='stump'&&o.t!=='cact',w0:o.w,a:0,v:0,s:0,rng:[]};FELL.push(fe);for(const m of ms){m.userData.fe=fe;if(m.material===mVC)m.material=mVF}}for(const m of ms){scene.add(m);STATIC_M.push(m)}
-    for(const s of obSolids(o,X)){s.ref=ms[0];solids.push(s);if(mapLow(s))walls.push(s)} // высоко поднятые части танку не мешают — под ними можно проехать
+    const ex=hmExact(o)&&ms.every(m=>m.geometry&&m.geometry.attributes&&m.geometry.attributes.position&&m.geometry.attributes.position.array);for(const s of obSolids(o,X)){s.ref=ms[0];MAP_BX.push(s);if(!ex)solids.push(s);if(mapLow(s))walls.push(s)} // высоко поднятые части танку не мешают — под ними можно проехать
+    if(ex)for(const m of ms){const s=hmSolid(m);if(s){s.ref=ms[0];solids.push(s)}}
     const p=obDrv(o,X);if(p)dr.push(p)}
   MAP_CELL=1;mergeStatic();MAP_CELL=0;
   // опора ящиков: земля или крыша блока под ними
   drvBuild(dr);terrLimits();
-  for(const c of crates){const p=c.home;let f=H(p.x,p.z);if(p.y-8<f)c.m.position.y=p.y=f+8;for(const s of solids)if(s.kind==='wall'&&p.x>s.min.x&&p.x<s.max.x&&p.z>s.min.z&&p.z<s.max.z&&s.max.y<=p.y-7&&s.max.y>f)f=s.max.y;c.fl=f+8;setCrateBox(c)}
+  for(const c of crates){const p=c.home;let f=H(p.x,p.z);if(p.y-8<f)c.m.position.y=p.y=f+8;for(const s of MAP_BX)if(p.x>s.min.x&&p.x<s.max.x&&p.z>s.min.z&&p.z<s.max.z&&s.max.y<=p.y-7&&s.max.y>f)f=s.max.y;c.fl=f+8;setCrateBox(c)}
   const [A,B1]=d.b,L=Math.hypot(B1[0]-A[0],B1[1]-A[1])||1;MAPC={id,name:d.n,base:d.b,u:[(B1[0]-A[0])/L,(B1[1]-A[1])/L],L,water:d.s.wa,cap:d.c||null,tac:d.tac||null,sg:d.sg||null,img:mapThumb(d,256,1)};mapWaterSet(d.s.wa);mapSky(d.s.sk);mapCur=id;skyDome(d.s.sk);capInit(d.c);laneSigns()}
+const MAP_BX=[]; // грубые коробки построек: по ним считается обзор ботов и опора ящиков
+// кому нужна точная форма: всё, что не простая коробка; то, что падает или проезжается насквозь, снаряд не держит. Навес перрона проезжается, но снаряд держит
+function hmExact(o){const T=MT[o.t];if(o.t==='naves')return true;if(T.sol===0||T.soft||T.fix||T.drv||FALL[o.t])return false;return !!(T.m||T.roof||T.deco||T.sh!=='box')}
 const mapLow=s=>{const c=s.ob,x=c?c.x:(s.min.x+s.max.x)/2,z=c?c.z:(s.min.z+s.max.z)/2;return s.min.y-HG(x,z)<34&&s.max.y-HG(x,z)>3};
 // расстановка команд у своих баз: две линии лицом к врагу
 function mapSpawn(order,en){[order,en].forEach((ls,q)=>{const B=MAPC.base[q],s=q?-1:1,ux=MAPC.u[0]*s,uz=MAPC.u[1]*s,yaw=Math.atan2(-uz,ux),busy=[];
