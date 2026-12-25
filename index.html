@@ -2747,7 +2747,7 @@ function vxPart(list,F,piv,G,pal){
   for(let d=0;d<6;d++){const ax=d>>1,sg=DIRS[d][ax],u=(ax+1)%3,v=(ax+2)%3,NU=N[u],NV=N[v],su=st[u],sv=st[v],sa=st[ax],K=new Int32Array(NU*NV);
     for(let s=1;s<N[ax]-1;s++){let any=0;K.fill(-1);
       for(let j=1;j<NV-1;j++)for(let i=1;i<NU-1;i++){const q=s*sa+i*su+j*sv,g=oc[q],n=q+sg*sa;if(!g||oc[n])continue;any=1;let code=0;
-        [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([du,dv],k)=>{const x=oc[n+du*su]?1:0,y=oc[n+dv*sv]?1:0,z=oc[n+du*su+dv*sv]?1:0;code|=(x&&y?3:x+y+z)<<k*2});K[j*NU+i]=g<<8|code}
+        {const l=oc[n-su]?1:0,r=oc[n+su]?1:0,b=oc[n-sv]?1:0,t=oc[n+sv]?1:0;code=(l&&b?3:l+b+(oc[n-su-sv]?1:0))|(r&&b?3:r+b+(oc[n+su-sv]?1:0))<<2|(r&&t?3:r+t+(oc[n+su+sv]?1:0))<<4|(l&&t?3:l+t+(oc[n-su+sv]?1:0))<<6}K[j*NU+i]=g<<8|code}
       if(!any)continue;
       for(let j=1;j<NV-1;j++)for(let i=1;i<NU-1;){const key=K[j*NU+i];if(key<0){i++;continue}const A=[key&3,key>>2&3,key>>4&3,key>>6&3],cu=A[0]===A[1]&&A[3]===A[2],cw=A[0]===A[3]&&A[1]===A[2];
         let w=1;if(cu)while(K[j*NU+i+w]===key)w++;let h=1;if(cw)o:for(;;){const r=(j+h)*NU+i;for(let k=0;k<w;k++)if(K[r+k]!==key)break o;h++}
@@ -2937,7 +2937,7 @@ function grsTick(){const q=shPhase()&&MAP_SEASON!=='win'&&HEAT.l<2?SET.grs|0:0;i
 /* ================= СПРЯТАННОЕ НЕ РИСУЕМ =================
    Танк целиком за домом или холмом видеокарте не отдаём. Проверяем с запасом 6 м по бокам, чтобы он был готов раньше, чем выедет. */
 const OCC={i:0,o:new V3(),d:new V3(),n:0};
-function occSet(t,h){if(!!t._occ===h)return;t._occ=h;t.root.visible=!h;if(t.merged){t.merged.near.visible=!h&&!t.isFar;t.merged.far.visible=!h&&!!t.isFar}}
+function occSet(t,h){if(!!t._occ===h)return;t._occ=h;t.root.visible=!h;if(t.merged){t.merged.near.visible=!h&&!t.isFar;t.merged.far.visible=!h&&!!t.isFar;if(t.merged.sh){t.merged.sh.visible=!h&&!t.isFar;t.deadLinks()}}}
 function occTick(){if(!shPhase()){if(OCC.on){OCC.on=0;for(const t of ALL_BOTS)if(t._occ)t._occ=false}return}OCC.on=1;const k=bots.length;if(!k)return;const v=viewTank();
   for(let c=0;c<4;c++){const t=bots[OCC.i++%k];if(!t||t._bench)continue;if(t===v||RP.on&&RP.cam===2){occSet(t,false);continue}
     const dx=t.st.x-cam.position.x,dz=t.st.z-cam.position.z,L=Math.hypot(dx,dz);if(L<260||t.fly&&!t.fly.landed){occSet(t,false);continue}
@@ -3705,7 +3705,7 @@ function balAngle(dx,dy,v){const v2=v*v,g=GRAV_U,disc=v2*v2-g*(g*dx*dx+2*dy*v2);
 const zero3=new V3(0.0001,0.0001,0.0001),aimD=new V3(),aimInv=new THREE.Matrix4();
 const umw1=o=>{if(o.matrixAutoUpdate)o.updateMatrix();const p=o.parent;if(p)o.matrixWorld.multiplyMatrices(p.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=false};
 function umwVis(o){umw1(o);for(const c of o.children)if(c.visible)umwVis(c)}
-const STM={m:null,k:1,q:[]};
+const STM={m:null,k:1,q:[]},FLB={f:-1,t:0,x:-9}; // FLB — сколько мс пробоины уже заняли в этом кадре и когда заводили новую текстуру
 class Tank{
   constructor(player,tint,model){
     this.player=player;this.setModel(model||'t62a');
@@ -3789,7 +3789,7 @@ class Tank{
   setLod(far){
     this._mv=1;
     if(this.lm||this.lmJob){if(this.isFar!==far)this.lmDrop()}
-    if(this.merged){this.merged.near.visible=!far;this.merged.far.visible=far;this.isFar=far;return}
+    if(this.merged){const o=!this._occ;this.merged.near.visible=o&&!far;this.merged.far.visible=o&&far;if(this.merged.sh)this.merged.sh.visible=o&&!far;if(this.isFar!==far){this.isFar=far;this.deadLinks()}return}
     if(this.mergeJob){this.isFar=far;return}
     if(this.isFar===far)return;this.isFar=far;
     if(!far&&this.links&&this.links[1]){this.placeLinks(-1);this.placeLinks(1)}
@@ -3838,13 +3838,17 @@ class Tank{
     for(const m of this.farM)add(m,far);
     this.mergeJob={near:new Baker(near),far:new Baker(far)};this.remerge=false;
   }
+  // звенья подбитого танка видны только вблизи и тень не отбрасывают: она уже есть у простой модели
+  deadLinks(){const s=!!(this.merged&&this.merged.sh);if(this.links)for(const k of [-1,1]){const L=this.links[k];if(L){L.im.castShadow=!s;if(s)L.im.visible=!this.isFar&&!this._occ}}}
   mergeStep(){
     const j=this.mergeJob;if(!j)return;
     const dn=j.near.step(30000),df=dn&&j.far.step(30000);if(!dn||!df)return;
     this.mergeJob=null;
-    if(this.merged)for(const k of ['near','far']){scene.remove(this.merged[k]);this.merged[k].geometry.dispose()}
+    if(this.merged){if(this.merged.sh)scene.remove(this.merged.sh);for(const k of ['near','far']){scene.remove(this.merged[k]);this.merged[k].geometry.dispose()}}
     const mk=(b,mt)=>{const me=new THREE.Mesh(b.geo(),mt||this.mat);me.castShadow=GFX.shadow>0;me.receiveShadow=true;scene.add(me);return me};
     this.merged={near:mk(j.near,this.mV),far:mk(j.far,this.mF)};this.merged.near.visible=!this.isFar;this.merged.far.visible=!!this.isFar;
+    if(this.mV&&this.farM.length){this.merged.near.castShadow=false;const q=this.merged.sh=new THREE.Mesh(this.merged.far.geometry,NSP);q.castShadow=GFX.shadow>0;q.visible=!this.isFar;scene.add(q)}
+    this.deadLinks();
     // прячем все отдельные куски, гусеницы (инстансы) остаются как есть
     for(const fr of ['body','turret'])for(const k in this.chunkM[fr])this.chunkM[fr][k].visible=false;
     this.mantlet.visible=false;this.barrel.visible=false;for(const w of this.wheels)w.m.visible=false;for(const m of this.farM)m.visible=false;for(const m of this.midM||[])m.visible=false;
@@ -3852,7 +3856,7 @@ class Tank{
   }
   unmerge(){
     this.mergeJob=null;
-    if(this.merged){for(const k of ['near','far']){scene.remove(this.merged[k]);this.merged[k].geometry.dispose()}this.merged=null}
+    if(this.merged){if(this.merged.sh){scene.remove(this.merged.sh);if(this.links)for(const k of [-1,1])if(this.links[k])this.links[k].im.castShadow=true}for(const k of ['near','far']){scene.remove(this.merged[k]);this.merged[k].geometry.dispose()}this.merged=null}
   }
   setXray(on){
     for(const m of [this.mat,this.mV,this.mW,this.mF,this.mM])if(m){m.transparent=on;m.opacity=on?0.14:1;m.depthWrite=!on;m.needsUpdate=true}
@@ -4060,7 +4064,8 @@ class Tank{
   }
   flush(all){
     if(!all&&!RP.mute&&this.isFar&&!this.dead&&(phase==='battle'||phase==='replay'))return; // издалека дыр не видно: перестроим, когда танк окажется рядом
-    const G=this.G,t0=performance.now();if((this.lm||this.lmJob)&&(this.dirty.body.size||this.dirty.turret.size))this.lmDrop();
+    const G=this.G,t0=performance.now(),lim=!all&&!RP.mute&&phase==='battle';
+    if(lim){if(FLB.f!==frameN){FLB.f=frameN;FLB.t=0}if(FLB.t>6)return;if(this.mV&&!this.vxO){if(frameN-FLB.x<3&&frameN>=FLB.x)return;FLB.x=frameN}}if((this.lm||this.lmJob)&&(this.dirty.body.size||this.dirty.turret.size))this.lmDrop();
     const vb=[];
     for(const fr of ['body','turret']){
       for(const k of this.dirty[fr]){const m=this.chunkM[fr][k];if(!m)continue;const [ca,cb,cc]=k.split(',').map(Number);
@@ -4075,6 +4080,7 @@ class Tank{
       for(const [m,f] of [[this.mantlet,1<<5],[this.barrel,1<<6]]){const d=this.mV?vxRegion(G,this.grid,f,2,b[0],b[1],b[2],b[3],b[4],b[5],[this.T.GX,this.T.gy0,0]):meshRegion(G,this.grid,this.cidx,this.T.PAL,f,f,b[0],b[1],b[2],b[3],b[4],b[5],[this.T.GX,this.T.gy0,0]);
         if(m.userData.own)m.geometry.dispose();if(d){m.geometry=geoOf(d);m.userData.own=true;m.userData.vis=true;m.visible=!this.isFar&&!this.merged}else{m.visible=false;m.userData.vis=false}}}
     if(vb.length)vxDmg(this,vb);
+    if(lim)FLB.t+=performance.now()-t0;
   }
   cellWorld(fr,i,j,k,out){const F=this.G.F,pv=famPivot(fr,this.T);return this.frameObj(fr).localToWorld(out.set((i+0.5)/F-pv[0],(j+0.5)/F-pv[1],(k+0.5)/F-pv[2]))}
   // воронка: кубики вылетают, края обгорают
@@ -4129,11 +4135,11 @@ class Tank{
     const dec=idx=>{const a=(idx/NYZ)|0,b=((idx-a*NYZ)/NZ)|0;return [a,b,idx-a*NYZ-b*NZ]};
     if(cells.length<4){const w=new V3();for(const idx of cells){const [a,b,c]=dec(idx);this.cellWorld(fr,a+G.i0,b+G.j0,c+G.k0,w);debris(w.x,w.y,w.z,(R()-0.5)*30,R()*20,(R()-0.5)*30,1.3/F,3,this.T.PAL[this.cidx[idx]]);this.grid[idx]=0;this.dirtyCell(fr,a,b,c)}return}
     let mx=0,my=0,mz=0;const list=[],set=new Set();
-    for(const idx of cells){const [a,b,c]=dec(idx),i=a+G.i0,j=b+G.j0,k=c+G.k0;mx+=i;my+=j;mz+=k;set.add(i+','+j+','+k);
+    for(const idx of cells){const [a,b,c]=dec(idx),i=a+G.i0,j=b+G.j0,k=c+G.k0;mx+=i;my+=j;mz+=k;if(!VX.on)set.add(i+','+j+','+k);
       list.push({x:i,y:j,z:k,c:this.T.PAL[this.cidx[idx]],wx:(i+0.5)/F,wy:(j+0.5)/F,wz:(k+0.5)/F})}
     mx=(mx/cells.length+0.5)/F;my=(my/cells.length+0.5)/F;mz=(mz/cells.length+0.5)/F;
     const has=(i,j,k)=>set.has(i+','+j+','+k);
-    const geo=buildGeo(list,F,[mx,my,mz],(v,i,j,k)=>has(i,j,k),has,fr==='body');
+    const geo=VX.on?vxPart(list,F,[mx,my,mz],null,true):buildGeo(list,F,[mx,my,mz],(v,i,j,k)=>has(i,j,k),has,fr==='body');
     for(const idx of cells){const [a,b,c]=dec(idx);if(this.grid[idx]===6&&fr==='gun')this.mod.breech=0;this.grid[idx]=0;this.dirtyCell(fr,a,b,c)}
     const m=new THREE.Mesh(geoOf(geo),this.mat);m.castShadow=m.receiveShadow=true;m.userData.own=true;
     (fr==='gun'?this.barrel:obj).localToWorld(m.position.set(mx-pv[0],my-pv[1],mz-pv[2]));obj.getWorldQuaternion(m.quaternion);
@@ -4145,15 +4151,15 @@ class Tank{
   // кусок навесного отрывается целиком и падает
   detachScreen(ix,iy,iz,rad,dir,boost){
     const G=this.G,F=G.F;if(cellAt(G,ix,iy,iz)!==2)return 0;
-    const r2=(rad*F)**2,seen=new Set(),q=[[ix,iy,iz]],cells=[];seen.add(ix+','+iy+','+iz);
+    const r2=(rad*F)**2,seen=new Set(),q=[[ix,iy,iz]],cells=[],sk=(a,b,c)=>((a+512)*1024+b+512)*1024+c+512;seen.add(sk(ix,iy,iz));
     while(q.length&&cells.length<6000){const [i,j,k]=q.pop();cells.push([i,j,k]);
-      for(const D of DIRS){const a=i+D[0],b=j+D[1],c=k+D[2],key=a+','+b+','+c;if(seen.has(key))continue;seen.add(key);
+      for(const D of DIRS){const a=i+D[0],b=j+D[1],c=k+D[2],key=sk(a,b,c);if(seen.has(key))continue;seen.add(key);
         if(cellAt(G,a,b,c)!==2)continue;if((a-ix)**2+(b-iy)**2+(c-iz)**2>r2)continue;q.push([a,b,c])}}
     if(cells.length<4)return 0;
     let mx=0,my=0,mz=0;for(const [i,j,k] of cells){mx+=i;my+=j;mz+=k}mx=(mx/cells.length+0.5)/F;my=(my/cells.length+0.5)/F;mz=(mz/cells.length+0.5)/F;
-    const set=new Set(cells.map(c=>c.join(','))),has=(i,j,k)=>set.has(i+','+j+','+k);
+    const set=VX.on?null:new Set(cells.map(c=>c.join(','))),has=(i,j,k)=>set.has(i+','+j+','+k);
     const list=cells.map(([i,j,k])=>{const idx=((i-G.i0)*G.NY+(j-G.j0))*G.NZ+(k-G.k0);return {x:i,y:j,z:k,c:this.T.PAL[this.cidx[idx]],wx:(i+0.5)/F,wy:(j+0.5)/F,wz:(k+0.5)/F}});
-    const geo=buildGeo(list,F,[mx,my,mz],(v,i,j,k)=>has(i,j,k),has,true);
+    const geo=VX.on?vxPart(list,F,[mx,my,mz],null,true):buildGeo(list,F,[mx,my,mz],(v,i,j,k)=>has(i,j,k),has,true);
     for(const [i,j,k] of cells){const a=i-G.i0,b=j-G.j0,c=k-G.k0;this.grid[(a*G.NY+b)*G.NZ+c]=0;this.dirtyCell('body',a,b,c)}
     {const sd=[];for(const [i,j,k] of cells)for(const D of DIRS){const a=i+D[0]-G.i0,b=j+D[1]-G.j0,c=k+D[2]-G.k0;if(a<0||b<0||c<0||a>=G.NX||b>=G.NY||c>=G.NZ)continue;const q=(a*G.NY+b)*G.NZ+c;if(this.grid[q])sd.push(q)}
      this._afterDetach=sd}
@@ -5254,7 +5260,8 @@ function updRoster(){
   const ord=a=>a.slice().sort((x,y)=>(x.dead-y.dead)||(y.M.tier-x.M.tier)||(x.player?-1:y.player?1:0)||x.M.name.localeCompare(y.M.name)||x.name.localeCompare(y.name));
   const A=ord(tanks.filter(t=>t.team===0)),E=ord(tanks.filter(t=>t.team===1));
   const sig=[...A,...E].map(t=>t.mid+(t.dead?'x':'')+(t.frags||0)).join('|');if(sig===ROS.sig)return;ROS.sig=sig;
-  $('rosA').innerHTML=A.map(t=>rosRow(t,0)).join('');$('rosE').innerHTML=E.map(t=>rosRow(t,1)).join('');rosLayout();
+  const row=(t,s)=>{const h=rosRow(t,s);if(!t._rs||t._rsh!==h){const b=document.createElement('template');b.innerHTML=h;t._rs=b.content.firstElementChild;t._rsh=h}return t._rs};
+  $('rosA').replaceChildren(...A.map(t=>row(t,0)));$('rosE').replaceChildren(...E.map(t=>row(t,1)));const n=A.length+'/'+E.length+A.concat(E).map(t=>t.uid2+t.mid).sort().join();if(ROS.n!==n){ROS.n=n;rosLayout()}
 }
 function rosLayout(){try{const a=$('rosA'),e=$('rosE');document.body.classList.toggle('rosAo',a.classList.contains('open'));document.body.classList.toggle('rosEo',e.classList.contains('open'));
   document.documentElement.style.setProperty('--rosAw',a.getBoundingClientRect().width+'px');document.documentElement.style.setProperty('--rosEw',e.getBoundingClientRect().width+'px')}catch(_){}}
@@ -5271,8 +5278,8 @@ function updTopBar(dt){capDraw(dt);if(SKYD.m)SKYD.m.visible=SKYD.i>=0&&phase!=='
   const A=side(0),E=side(1),sig=A.concat(E).map(t=>t.mid+(t.dead?0:1)+(t.player?'p':'')).join();
   const na=A.filter(t=>!t.dead).length,ne=E.filter(t=>!t.dead).length;{const h='<span class="a">'+na+'</span> : <span class="e">'+ne+'</span>';const el=$('tSc');if(el._h!==h){el._h=h;el.innerHTML=h}}
   if(sig===TBAR.sig)return;TBAR.sig=sig;
-  const ic=t=>`<span class="tb${t.dead?' dead':''}${t.player?' me':''}" title="${t.name} · ${t.M.name}">${typeIcon(t.M.type)}</span>`;
-  $('tA').innerHTML=A.slice().reverse().map(ic).join('');$('tE').innerHTML=E.map(ic).join('');
+  const ic=t=>{const k=t.name+' · '+t.M.name;let e=t._tb;if(!e||e._k!==k){e=t._tb=document.createElement('span');e._k=e.title=k;e.innerHTML=typeIcon(t.M.type)}const c='tb'+(t.dead?' dead':'')+(t.player?' me':'');if(e.className!==c)e.className=c;return e};
+  $('tA').replaceChildren(...A.slice().reverse().map(ic));$('tE').replaceChildren(...E.map(ic));
 }
 let specIdx=0;
 /* после смерти: 3,5 с — как разваливается свой танк, потом 3,5 с — кто убил (если он в засвете), дальше листаем союзников и свой подбитый танк */
@@ -5481,11 +5488,11 @@ function nsProxy(tk,on){let P=tk.shP;const hi=GFX.shadow>1&&tk.GEO&&tk.GEO.mid&&
   if(on&&!P&&tk.GEO&&tk.GEO.far){P=tk.shP={G:tk.GEO,hi,m:[]};const Q=hi?tk.GEO.mid:tk.GEO.far;for(const [g,par] of [[Q.body,tk.body],[Q.turret,tk.turretG],[Q.gun,tk.gunG]]){const m=new THREE.Mesh(g,NSP);m.castShadow=true;m.receiveShadow=false;if(hi)m.scale.set(.995,.985,.985);else m.scale.set(.985,.96,.95);par.add(m);m.updateMatrix();m.matrixAutoUpdate=false;P.m.push(m)}}
   if(!P||P.on===on&&P.ch===tk.chunkM&&P.lm===tk.lm&&P.sh===GFX.shadow)return;P.on=on;P.ch=tk.chunkM;P.lm=tk.lm;P.sh=GFX.shadow;for(const m of P.m)m.visible=on;const c=!on&&GFX.shadow>0;for(const fr of ['body','turret'])for(const k in tk.chunkM[fr])tk.chunkM[fr][k].castShadow=c;tk.mantlet.castShadow=tk.barrel.castShadow=c;for(const w of tk.wheels)w.m.castShadow=c;for(const s in tk.links||{})if(tk.links[s])tk.links[s].im.castShadow=c;if(tk.lm)for(const m of [tk.lm.b,tk.lm.t])if(m)m.castShadow=c}
 function lodTick(){
-  const lk=lodK();let lmB=45000;  // склеивание живых танков вдали: не больше ~45 тыс. вершин за кадр
+  const lk=lodK();let nearN=frameN&1,continue_=0;let lmB=45000;  // склеивание живых танков вдали: не больше ~45 тыс. вершин за кадр
   // в прицеле подробными становятся только те, кто в поле зрения; целый танк дальше 27 м — средняя модель, дырявый держим подробным дольше
   const zc=camS.zoom&&phase!=='hangar',fx=Math.cos(camS.yaw),fz=-Math.sin(camS.yaw),cone=Math.cos(Math.min(1.2,camS.fov*DEG*1.5));
-  for(const tk of tanks){const dx=tk.st.x-cam.position.x,dz=tk.st.z-cam.position.z,d0=Math.hypot(dx,dz),d=d0*(zc&&(dx*fx+dz*fz)>d0*cone?camS.fov/60:1),N=tk.GEO&&tk.GEO.mid&&tk!==player?Math.min(SET.lod,tk.dead||tk.vxO?460:270):SET.lod;
-    tk.setLod(tk.isFar?d>N*lk:d>N*lk+40);if(tk.isFar)tk.setMid(tk.isMid?d<SET.lod*lk+40:d<SET.lod*lk);else if(tk.isMid)tk.setMid(false);
+  for(const tk of tanks){const dx=tk.st.x-cam.position.x,dz=tk.st.z-cam.position.z,d0=Math.hypot(dx,dz),d=d0*(zc&&(dx*fx+dz*fz)>d0*cone?camS.fov/60:1),N=tk.GEO&&tk.GEO.mid&&tk!==player?Math.min(SET.lod,tk.dead?340:tk.vxO?460:270):SET.lod;
+    {const fr=tk.isFar?d>N*lk:d>N*lk+40;if(!fr&&tk.isFar&&tk!==player&&phase==='battle'&&!RP.on){if(nearN>0)nearN--;else if(d>120)continue_=1}if(!continue_)tk.setLod(fr);continue_=0}if(tk.isFar)tk.setMid(tk.isMid?d<SET.lod*lk+40:d<SET.lod*lk);else if(tk.isMid)tk.setMid(false);
     if(!tk.dead&&!tk.isFar){const near=SET.anim&&(tk===player||d<LM_D),far2=!SET.anim||(tk!==player&&d>LM_D+40);
       if(near&&(tk.lm||tk.lmJob))tk.lmDrop();else if(far2&&!tk.lm&&!tk.lmJob)tk.lmStart()}
     if(tk.lmJob&&lmB>0)lmB=tk.lmStep(lmB);nsProxy(tk,GFX.shadow>0&&!tk.merged&&!tk.mergeJob&&(!tk.isFar||tk.isMid)&&d0<720);if(tk.farM){const cs=GFX.shadow>0&&d0<820;for(const fm of tk.farM)fm.castShadow=cs}}
@@ -5770,7 +5777,7 @@ function recScene(){const L=[],oth=[];for(const c of scene.children){if(!c.visib
 /* ---- сколько стоит каждая часть картинки: рисуем один и тот же кадр с ней и без неё ---- */
 function recBench(tag){const g=renderer.getContext(),px=new Uint8Array(4),sy=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px),T0=recNow(),R_=[];PFR.b=true;const sh=renderer.shadowMap;
   const run=(sd,k)=>{const dr=()=>{sh.needsUpdate=!!sd;gfxRender()};dr();sy();const w=recNow();dr();sy();const N=k||(recNow()-w>30?2:4);let sub=0;const t=recNow();for(let i=0;i<N;i++){const a=recNow();dr();sub+=recNow()-a;sy()}return [rc1((recNow()-t)/N),rc1(sub/N)]};
-  const hide=f=>{const L=scene.children.filter(o=>o.visible&&f(o));for(const o of L)o.visible=false;return ()=>{for(const o of L)o.visible=true}},isT=o=>tanks.some(t=>t.root===o||t.merged&&(t.merged.near===o||t.merged.far===o));
+  const hide=f=>{const L=scene.children.filter(o=>o.visible&&f(o));for(const o of L)o.visible=false;return ()=>{for(const o of L)o.visible=true}},isT=o=>tanks.some(t=>t.root===o||t.merged&&(t.merged.near===o||t.merged.far===o||t.merged.sh===o));
   const set=(k,v,rs)=>{const o=SET[k];SET[k]=v;if(rs)resize();return ()=>{SET[k]=o;if(rs)resize()}};
   const V=[['кадр целиком',()=>()=>{},1],['без обновления теней',()=>()=>{},0],['без готовых теней (дома заново)',()=>{const o=SHC.dirty;SHC.dirty=1;return ()=>{SHC.dirty=o}},1,1],['без травы',()=>set('grs',0),0],['без свечения',()=>set('glow',0),0],['без сглаживания',()=>set('aa',0,1),0],['без блеска брони',()=>{const o=VX.spec.value;VX.spec.value=0;return ()=>{VX.spec.value=o}},0],['без танков',()=>hide(isT),0],['без карты',()=>hide(o=>MAP_M.includes(o)),0],['без земли',()=>hide(o=>o===window.TERR),0],['без дыма и огня',()=>hide(o=>o.isPoints),0],['без неба',()=>hide(o=>o===SKYD.m),0],['вдвое меньше точек по сторонам',()=>set('res',SET.res/2,1),0],['без цвета и чёткости',()=>set('post',0,1),0],['пустая сцена',()=>hide(()=>true),0],['кадр целиком ещё раз',()=>()=>{},1]];
   for(const [n,f,sd] of V){if((n==='без травы'&&!SET.grs)||(n==='без свечения'&&!(SET.glow&&POST.on))||(n==='без сглаживания'&&!SET.aa)||(n==='без цвета и чёткости'&&!SET.post)||(n==='без блеска брони'&&!SET.spec))continue;if(recNow()-T0>(PFR.lim||6000))break;let back=null;try{back=f();if(n.startsWith('без готовых')){let s=0;const t=recNow();for(let i=0;i<2;i++){SHC.dirty=1;sh.needsUpdate=true;gfxRender();sy()}R_.push([n,rc1((recNow()-t)/2),0])}else R_.push([n,...run(sd)])}catch(e){R_.push([n,'ошибка '+e.message])}finally{if(back)back()}}
@@ -5792,7 +5799,9 @@ function recSave(){if(!PFR.txt)try{const a=JSON.parse(localStorage.getItem('cm_r
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([PFR.txt],{type:'text/plain'}));a.download=PFR.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Файл «'+PFR.name+'» в «Загрузках»')}
 function recNote(t){let e=$('recN');if(!e){e=H_('div','');e.id='recN';e.style.cssText='position:fixed;z-index:60;left:50%;top:38%;transform:translateX(-50%);padding:11px 20px;background:rgba(18,23,27,.92);border:1.5px solid #ffb347;border-radius:2px 10px;color:#ffb347;font:700 14px Montserrat,sans-serif;pointer-events:none';document.body.appendChild(e)}e.textContent=t;e.hidden=!t}
 // вызывается из кадра: когда начать, замерить, закончить
-function recTick(){const RPL=RP.on||RP.load;if(phase==='countdown'&&!RPL){
+function vxWarm(){if(VX.w||!VX.on)return;VX.w=1;const t=bots[0];if(!t||!t.grid)return;t.dropCells=()=>{};try{const n=t.grid.length;for(let k=0;k<30;k++){const q=[];for(let i=0;i<120;i++){const c=R()*n|0;if(t.grid[c]===1)q.push(c)}t.settle('body',q)}
+    const L=[];for(let x=0;x<14;x++)for(let y=0;y<10;y++)for(let z=0;z<10;z++)if((x*7+y*3+z)%5)L.push({x,y,z,c:t.T.PAL[(x+y)%4]});for(let k=0;k<6;k++)vxPart(L,3,[0,0,0],null,true);const G=t.G;for(let k=0;k<4;k++)vxRegion(G,t.grid,FAM.body,1,32*k,32*k+32,0,32,0,32,[0,0,0])}catch(e){console.warn('разогрев',e)}finally{delete t.dropCells}}
+function recTick(){if(phase==='countdown'&&phaseT>.5)vxWarm();const RPL=RP.on||RP.load;if(phase==='countdown'&&!RPL){
     if(phaseT>1.2&&!PFR.b0){PFR.b0=1;if(!SET.tuned&&isTouch&&VX.on||SET.rec)recNote('Замеряю скорость…')}
     else if(phaseT>1.4&&PFR.b0===1){PFR.b0=2;if(!SET.tuned&&isTouch&&VX.on)try{const p=atRun();setTimeout(()=>toast('Графика под твой телефон: '+({min:'Сверхнизкая',low:'Низкая',mid:'Средняя',high:'Высокая'})[p]),300)}catch(e){console.warn('замер',e);SET.tuned=1}
       if(SET.rec)try{recStart();PFR.b0=2;recBench('перед боем')}catch(e){console.warn('запись',e);recStop()}recNote('')}
@@ -6944,7 +6953,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.41.0-тест',95]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.42.0-тест',96]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
