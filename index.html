@@ -2723,7 +2723,7 @@ class VxOut{
   constructor(){this.p=[];this.n=[];this.c=[];this.v=[];this.i=[];this.q=0}
   quad(d,s,iu,jv,w,h,F,O,piv,fam,cols){const D=DIRS[d],ax=d>>1,sg=D[ax],u=(ax+1)%3,v=(ax+2)%3,pl=s+(sg>0?1:0),e=.02,b=this.q*4;
     for(let k=0;k<4;k++){const cu=k===1||k===2?iu+w:iu,cv=k>1?jv+h:jv,g=[0,0,0];g[ax]=pl;g[u]=cu;g[v]=cv;const f=[g[0],g[1],g[2]];f[u]+=k===1||k===2?e:-e;f[v]+=k>1?e:-e; // чуть внахлёст, чтобы на стыках не было щелей
-      this.p.push((f[0]+O[0])/F-piv[0],(f[1]+O[1])/F-piv[1],(f[2]+O[2])/F-piv[2]);this.n.push(D[0]*127,D[1]*127,D[2]*127);this.v.push(g[0],g[1],g[2],fam);const c=cols&&cols[k];if(c)this.c.push(c[0],c[1],c[2]);else this.c.push(255,255,255)}
+      this.p.push((f[0]+O[0])/F-piv[0],(f[1]+O[1])/F-piv[1],(f[2]+O[2])/F-piv[2]);this.n.push(D[0]*127,D[1]*127,D[2]*127);this.v.push(g[0],g[1],g[2],fam|d<<2|(k===1||k===2?32:0)|(k>1?64:0));const c=cols&&cols[k];if(c)this.c.push(c[0],c[1],c[2]);else this.c.push(255,255,255)}
     const fl=cols&&cols.flip;let I=fl?[1,2,3,1,3,0]:[0,1,2,0,2,3];if(sg<0)I=[I[0],I[2],I[1],I[3],I[5],I[4]];for(const k of I)this.i.push(b+k);this.q++}
   out(){return this.q?{pos:new Float32Array(this.p),nor:new Int8Array(this.n),col:new Uint8Array(this.c),vox:new Int16Array(this.v),idx:new Uint32Array(this.i),faces:this.q}:null}
 }
@@ -2805,21 +2805,18 @@ function vxPal(P){const d=new Uint8Array(64*4);for(let i=0;i<P.length&&i<64;i++)
 // данные модели для видеокарты
 function vxModel(T){const G=T.G,U={G,t:vxTex(G,vxPack(G.grid,T.cidx,new Uint8Array(G.grid.length*4),G)),pal:vxPal(T.PAL)};return U}
 /* ---- материал ---- */
-const VX_V=`attribute vec4 vox;varying vec4 vVx;`,VX_F=`
-uniform highp sampler3D uVx;uniform sampler2D uVxP;uniform vec3 uVxS;uniform float uVxF;uniform float uSpec;uniform float uSm;uniform float uShN;uniform float uShB;vec3 vxL=vec3(0.0),vxD=vec3(0.0,1.0,0.0);float vxK=0.0;varying vec4 vVx;varying vec3 vCmP;varying vec3 vCmN;
+const VX_V=`attribute vec4 vox;attribute vec4 vq;varying vec4 vVx;varying vec4 vQt;`,VX_F=`
+uniform highp sampler3D uVx;uniform sampler2D uVxP;uniform vec3 uVxS;uniform float uVxF;uniform float uSpec;uniform float uSm;uniform float uShN;uniform float uShB;uniform highp mat3 normalMatrix;vec3 vxD=vec3(0.0,1.0,0.0);float vxK=0.0;varying vec4 vVx;varying vec4 vQt;varying vec3 vCmP;varying vec3 vCmN;
 float vxAo=1.0,vxFl=1.0;
 vec3 vxColor(vec3 vc){
+  vec3 fw=fwidth(vVx.xyz);
   if(vVx.w<0.5)return vc;
-  // сторона кубика: по тому, как меняются координаты сетки на экране (у склеенных танков нормаль уже повёрнута)
-  vec3 dx=dFdx(vVx.xyz),dy=dFdy(vVx.xyz),n=cross(dx,dy),an=abs(n);n=an.x>an.y&&an.x>an.z?vec3(sign(n.x),0.0,0.0):an.y>an.z?vec3(0.0,sign(n.y),0.0):vec3(0.0,0.0,sign(n.z));
-  if(dot(cross(dFdx(vCmP),dFdy(vCmP)),vCmN)<0.0)n=-n;vxL=n;
-  vec3 c=floor(vVx.xyz-n*0.5)+0.5;vec4 tx=texture(uVx,c.zyx/uVxS);
+  ivec3 ci=ivec3(floor(vVx.xyz));vec3 c=vec3(ci)+0.5;vec4 tx=texelFetch(uVx,ci.zyx,0);
   float id=floor(tx.r*255.0+0.5),cf=floor(id/64.0);id-=cf*64.0;
-  if(id>62.5){vec3 fr=vVx.xyz-n*0.5-c,st=step(vec3(0.4),abs(fr))*sign(fr)*(1.0-abs(n));c-=vec3(0.0);vec3 cc=c+st;vec4 t2=texture(uVx,cc.zyx/uVxS);float i2=floor(t2.r*255.0+0.5),c2=floor(i2/64.0);i2-=c2*64.0;if(i2<62.5){tx=t2;id=i2;cf=c2;c=cc;}else{cc=c-n;t2=texture(uVx,cc.zyx/uVxS);i2=floor(t2.r*255.0+0.5);c2=floor(i2/64.0);i2-=c2*64.0;if(i2<62.5){tx=t2;id=i2;cf=c2;c=cc;}}}
   if(vVx.w<2.5&&cf>0.5){vec2 e=tx.ba*2.0-1.0;vec3 d=vec3(e.x,1.0-abs(e.x)-abs(e.y),e.y);if(d.y<0.0)d.xz=(1.0-abs(d.zx))*vec2(d.x<0.0?-1.0:1.0,d.z<0.0?-1.0:1.0);vxD=normalize(d);vxK=min(1.0,cf*0.5);}
-  vec3 k=texture2D(uVxP,vec2((id+0.5)/64.0,0.5)).rgb;
+  vec3 k=texelFetch(uVxP,ivec2(int(id+0.5),0),0).rgb;
   float wy=c.y/uVxF;if(wy<7.0)k=mix(k,vec3(0.3686,0.2941,0.2039),0.35*(1.0-wy/7.0));
-  vec3 fw=fwidth(vVx.xyz);float fm=max(fw.x,max(fw.y,fw.z)),far=clamp(1.6-fm,0.0,1.0);
+  float fm=max(fw.x,max(fw.y,fw.z)),far=clamp(1.6-fm,0.0,1.0);
   if(vVx.w<2.5)vxFl=clamp(1.2/max(fm,0.01),0.25,1.0); // ступенька тоньше пикселя: гасим, чтобы броня не искрила точками
   vec3 h=fract(c*vec3(0.1031,0.1030,0.0973));h+=dot(h,h.yxz+33.33);k*=0.99+(fract((h.x+h.y)*h.z)-0.5)*(0.1-0.045*uSm)*far;
   if(vVx.w<2.5){vxAo=1.0-0.95*tx.g;}
@@ -2834,9 +2831,8 @@ vec4 vxShC(vec4 q,vec3 nv){if(vVx.w<0.5||vVx.w>2.5)return q;vec3 nw=normalize((v
 #endif
 `,VX_LB=THREE.ShaderChunk.lights_fragment_begin.replace(/vDirectionalShadowCoord\s*\[ i \]/,'vxShC(vDirectionalShadowCoord[ i ],normal)');
 const VX_N=`
-if(uSm>0.0&&vxK>0.0){ // общий наклон брони: переводим из сетки танка в экран через касательные
- vec3 dx=dFdx(vVx.xyz),dy=dFdy(vVx.xyz),q1=dFdx(-vViewPosition),q2=dFdy(-vViewPosition),at=vxD-vxL*dot(vxD,vxL);float dt=dot(cross(dx,dy),vxL);
- if(abs(dt)>1e-9&&abs(dot(normal,normalize(vViewPosition)))>0.02){vec3 vt=(q1*dot(cross(at,dy),vxL)+q2*dot(cross(dx,at),vxL))/dt*uVxF,ns=vt+normal*dot(vxD,vxL);float l=length(ns);if(l>0.2&&l<3.0)normal=normalize(mix(normal,ns/l,uSm*vxK));}}
+if(uSm>0.0&&vxK>0.0){ // общий наклон брони: из сетки танка в экран поворотом части и танка
+ vec4 qt=normalize(vQt);vec3 dq=vxD+2.0*cross(qt.xyz,cross(qt.xyz,vxD)+qt.w*vxD);normal=normalize(mix(normal,normalize(normalMatrix*dq),uSm*vxK));}
 `,VX_S=`
 #if NUM_DIR_LIGHTS>0
 vxFl=uSm>0.0&&vxK>0.0?1.0:mix(1.0,vxFl,1.0-smoothstep(0.1,0.24,abs(dot(normal,normalize(vViewPosition)))));reflectedLight.directDiffuse*=vxFl*mix(1.0,0.84,uSm*vxK);
@@ -2849,14 +2845,14 @@ if(uSpec>0.0&&vVx.w>0.5&&vVx.w<2.5){vec3 vd=normalize(vViewPosition),sl=directio
 function vxMat(tk,m,U){ // m — вид: V корпус и башня, W катки, F дальняя модель
   const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm,uShN:VX.shN,uShB:VX.shB};mt.userData.vx=X;
   mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,X);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+VX_V+'varying vec3 vCmP;varying vec3 vCmN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCmP=position;vCmN=normal;vVx=vox;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+VX_V+'varying vec3 vCmP;varying vec3 vCmN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCmP=position;vCmN=normal;{int vk=int(vox.w+0.5),vd=(vk>>2)&7,va=vd>>1;float vs=(vd&1)==0?1.0:-1.0,vu=(vk&32)!=0?-0.03:0.03,vv=(vk&64)!=0?-0.03:0.03;vec3 ve=va==0?vec3(-0.5*vs,vu,vv):va==1?vec3(vv,-0.5*vs,vu):vec3(vu,vv,-0.5*vs);int vf=vk&3;vVx=vec4(vf==0?vox.xyz:vox.xyz+ve,float(vf));vQt=(vk&128)!=0?vq:vec4(0.0,0.0,0.0,1.0);}');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+CM_GLSL.replace('varying vec3 vCmP;','').replace('varying vec3 vCmN;','')+VX_F)
       .replace('#include <color_fragment>','vec3 vxC=vxColor(vColor);diffuseColor.rgb*=vxC;\n'+CM_APPLY.replace('vec3 vc=vColor;','vec3 vc=vxC;'))
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=cmGlowV;')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+VX_N).replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n'+VX_SH).replace('#include <lights_fragment_begin>',VX_LB)
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+VX_S)
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;','vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;')};
-  mt.customProgramCacheKey=()=>'vx3';return mt}
+  mt.customProgramCacheKey=()=>'vx4';return mt}
 function vxBind(mt,U,t){const X=mt.userData.vx,G=U.G;X.uVx.value=t||U.t;X.uVxP.value=U.pal;X.uVxS.value.set(G.NZ,G.NY,G.NX);X.uVxF.value=G.F}
 // материалы танка; узор камуфляжа общий у корпуса и дальней модели, у катков узора нет
 const VX_NO={cmOn:{value:0}};
@@ -4664,7 +4660,7 @@ function pathAt(s,out,path){
   const a=P[lo],b=P[(lo+1)%P.length],t=(s-cum[lo])/((cum[lo+1]-cum[lo])||1);
   out[0]=a[0]+(b[0]-a[0])*t;out[1]=a[1]+(b[1]-a[1])*t;return out;
 }
-function geoOf(d){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(d.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(d.nor,3,true));g.setAttribute('color',new THREE.BufferAttribute(d.col,3,true));if(d.vox)g.setAttribute('vox',new THREE.BufferAttribute(d.vox,4));g.setIndex(new THREE.BufferAttribute(d.idx,1));g.computeBoundingSphere();return g}
+function geoOf(d){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(d.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(d.nor,3,true));g.setAttribute('color',new THREE.BufferAttribute(d.col,3,true));if(d.vox)g.setAttribute('vox',new THREE.BufferAttribute(d.vox,4));if(d.vq)g.setAttribute('vq',new THREE.BufferAttribute(d.vq,4,true));g.setIndex(new THREE.BufferAttribute(d.idx,1));g.computeBoundingSphere();return g}
 // склейка нескольких кусков в один меш (для дальней модели)
 function mergeData(list){
   let nv=0,ni=0;for(const {d} of list){if(!d)continue;nv+=d.pos.length/3;ni+=d.idx.length}
@@ -4880,9 +4876,10 @@ function onTankDead(tk,why){
 }
 
 /* ================= склейка мешей в один (по частям, без рывков) ================= */
+const VQ_Q=new THREE.Quaternion(),VQ_M=new THREE.Matrix4();
 class Baker{
   constructor(items){this.items=items;this.i=0;let nv=0,ni=0;for(const it of items){nv+=it.g.attributes.position.count;ni+=it.g.index.count}
-    this.pos=new Float32Array(nv*3);this.nor=new Int8Array(nv*3);this.col=new Uint8Array(nv*3);this.idx=new Uint32Array(ni);this.ov=0;this.oi=0;if(items.some(t=>t.g.attributes.vox))this.vox=new Int16Array(nv*4)}
+    this.pos=new Float32Array(nv*3);this.nor=new Int8Array(nv*3);this.col=new Uint8Array(nv*3);this.idx=new Uint32Array(ni);this.ov=0;this.oi=0;if(items.some(t=>t.g.attributes.vox)){this.vox=new Int16Array(nv*4);if(items.some(t=>{const e=t.m.elements;return Math.abs(e[0]-1)+Math.abs(e[5]-1)+Math.abs(e[10]-1)>1e-6}))this.vq=new Int16Array(nv*4)}}
   step(budget){
     while(this.i<this.items.length&&budget>0){const {g,m}=this.items[this.i++];
       const P=g.attributes.position.array,N=g.attributes.normal.array,Cc=g.attributes.color.array,I=g.index.array,e=m.elements,n=g.attributes.position.count,sx=Math.hypot(e[0],e[1],e[2])||1;
@@ -4890,10 +4887,11 @@ class Baker{
       for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],o=(ov+i)*3;
         pos[o]=e[0]*x+e[4]*y+e[8]*z+e[12];pos[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];pos[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
         const a=N[i*3],b=N[i*3+1],c=N[i*3+2];nor[o]=Math.round((e[0]*a+e[4]*b+e[8]*c)/sx);nor[o+1]=Math.round((e[1]*a+e[5]*b+e[9]*c)/sx);nor[o+2]=Math.round((e[2]*a+e[6]*b+e[10]*c)/sx)}
-      this.col.set(Cc.subarray(0,n*3),ov*3);if(this.vox&&g.attributes.vox)this.vox.set(g.attributes.vox.array,ov*4);for(let i=0;i<I.length;i++)this.idx[this.oi+i]=I[i]+ov;this.ov+=n;this.oi+=I.length;budget-=n}
+      this.col.set(Cc.subarray(0,n*3),ov*3);if(this.vox&&g.attributes.vox){this.vox.set(g.attributes.vox.array,ov*4);
+        if(this.vq){const q=VQ_Q.setFromRotationMatrix(VQ_M.extractRotation(m)),X=[q.x*32767,q.y*32767,q.z*32767,q.w*32767].map(Math.round);for(let i=ov*4,e=i+n*4;i<e;i+=4){this.vox[i+3]|=128;this.vq[i]=X[0];this.vq[i+1]=X[1];this.vq[i+2]=X[2];this.vq[i+3]=X[3]}}}for(let i=0;i<I.length;i++)this.idx[this.oi+i]=I[i]+ov;this.ov+=n;this.oi+=I.length;budget-=n}
     return this.i>=this.items.length;
   }
-  geo(){return geoOf({pos:this.pos,nor:this.nor,col:this.col,idx:this.idx,vox:this.vox})}
+  geo(){return geoOf({pos:this.pos,nor:this.nor,col:this.col,idx:this.idx,vox:this.vox,vq:this.vq})}
 }
 function bakeMerge(items){const b=new Baker(items);b.step(1e12);return b.geo()}
 /* ---- упавшие детали: новые складываются пачками в общие меши ---- */
@@ -7023,7 +7021,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.43.1-тест',99]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.43.2-тест',100]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
