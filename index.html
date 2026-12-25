@@ -2782,7 +2782,7 @@ vec3 vxColor(vec3 vc){
 /* блеск: солнце на броне и отражение неба под острым углом. Тень и копоть его гасят */
 const VX_S=`
 #if NUM_DIR_LIGHTS>0
-reflectedLight.directDiffuse*=vxFl;
+vxFl=mix(1.0,vxFl,1.0-smoothstep(0.1,0.24,abs(dot(normal,normalize(vViewPosition)))));reflectedLight.directDiffuse*=vxFl;
 if(uSpec>0.0&&vVx.w>0.5&&vVx.w<2.5){vec3 vd=normalize(vViewPosition),sl=directionalLights[0].direction,hh=normalize(sl+vd);
  float lit=clamp(dot(reflectedLight.directDiffuse,vec3(0.333))/max(dot(diffuseColor.rgb,vec3(0.333))*dot(directionalLights[0].color,vec3(0.333))*0.3183,0.02),0.0,1.0);
  float nh=max(dot(normal,hh),0.0),fr=pow(1.0-max(dot(normal,vd),0.0),4.0),cl=clamp(dot(diffuse,vec3(0.4)),0.0,1.0);
@@ -2888,7 +2888,7 @@ POST.draw=()=>{renderer.setRenderTarget(POST.rt);renderer.render(scene,cam);cons
 // огонь горящего танка подсвечивает землю и броню рядом
 function fireLight(){if(!SET.post||!shPhase()||flash2.intensity>.95)return;let b=null,bd=700;for(const t of tanks){if(!(t.burn>0)||t._bench)continue;const d=Math.hypot(t.st.x-cam.position.x,t.st.z-cam.position.z);if(d<bd){bd=d;b=t}}
   if(!b)return;const k=performance.now()/1000;flash2.position.set(b.st.x,(b.st.gy||0)+34,b.st.z);flash2.intensity=.42+.1*Math.sin(k*17)*Math.sin(k*7.3+1)}
-function gfxRender(){shTick();fireLight();grsTick();occTick();glareTick();if(POST.on&&POST.rt)POST.draw();else renderer.render(scene,cam)}
+function gfxRender(){shTick();fireLight();grsTick();if(!PFR.b)occTick();glareTick();if(POST.on&&POST.rt)POST.draw();else renderer.render(scene,cam)}
 /* ---- блик солнца на небе ---- */
 const GLR={s:null};
 function glareTick(){const on=shPhase()&&SET.post&&sun.intensity>.7&&SKYD.i>=0;if(!GLR.s){if(!on)return;const t=canvasTex(128,128,(c,w)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.09,'rgba(255,252,238,.95)');g.addColorStop(.16,'rgba(255,238,200,.42)');g.addColorStop(.45,'rgba(255,220,160,.12)');g.addColorStop(1,'rgba(255,210,140,0)');c.fillStyle=g;c.fillRect(0,0,w,w)});
@@ -4412,6 +4412,8 @@ const SDEF=[
   {c:'gfx',t:'seg',k:'fps',n:'Ограничение частоты кадров',d:'30 бережёт заряд и меньше греет телефон, «Макс» плавнее всего',o:[[30,'30'],[60,'60'],[0,'Макс']]},
   {c:'gfx',t:'sw',k:'showFps',n:'Счётчик кадров',d:'Показывает кадры в секунду в углу экрана'},
   {c:'gfx',t:'go',id:'at',n:'Подобрать под мой телефон',d:'Игра замерит скорость в начале боя и сама выберет качество',b:'Подобрать'},
+  {c:'gfx',t:'sw',k:'rec',n:'Запись скорости боя',d:'В начале и в конце боя картинка замирает на пару секунд: идёт замер'},
+  {c:'gfx',t:'go',id:'rec',n:'Отчёт о последнем бое',d:'Файл с замерами для разработчика: телефон, настройки, цифры',b:'Скачать'},
   {c:'gfx',t:'h',n:'Красота'},
   {c:'gfx',t:'sw',k:'post',n:'Киношные цвета и чёткость',d:'Глубже тени, теплее свет, резче картинка при низком разрешении'},
   {c:'gfx',t:'sw',k:'glow',n:'Свечение огня',d:'Выстрелы, трассеры и взрывы светятся',off:()=>!SET.post},
@@ -4495,7 +4497,7 @@ const NS_M=[['ic','Иконка типа'],['lv','Уровень танка'],['
 const NS_MP={std:{a:{ic:1,lv:0,md:0,nk:1,ds:1,dm:0,rl:0},e:{ic:1,lv:0,md:0,nk:1,ds:1,dm:0},d:{ic:0,lv:0,md:0,nk:0,ds:0}},alt:{a:{ic:1,lv:1,md:1,nk:1,ds:1,dm:1,rl:1},e:{ic:1,lv:1,md:1,nk:1,ds:1,dm:1},d:{ic:1,lv:0,md:1,nk:0,ds:0}}};
 const NS_SG={gm:0,gc:0,cm:0,lm:0,tb:0,cl:0};
 const nsCp=o=>JSON.parse(JSON.stringify(o));
-const SET_BASE={rec:1,recN:20,notch:0,anim:1,aiV:2,diffE:3,diffA:3,assist:isTouch?1:0,dyn:1,dynM:.4,life:30,fps:0,shake:1,showFps:0,aa:isTouch?0:1,camo:1,cb:0,sens:1,zsens:1,invY:0,joySz:1,joyFix:0,dz:.14,rev:1,cf:0,lockB:1,f2:1,eye:1,left:0,swp:0,lay:{},vol:.85,sfx:1,eng:1,mus:1,hmus:.8,mini:1,ros:1,feedOn:1,marker:1,rng:1,tmr:1,hitm:1,stt:1,srs:2,hds:0,hints:1,dmF:1,chB:1,heat:1,tuned:0};
+const SET_BASE={rec:1,recN:20,notch:0,anim:1,aiV:2,diffE:3,diffA:3,assist:isTouch?1:0,dyn:1,dynM:.4,life:30,fps:0,shake:1,showFps:0,aa:isTouch?0:1,camo:1,cb:0,sens:1,zsens:1,invY:0,joySz:1,joyFix:0,dz:.14,rev:1,cf:0,lockB:1,f2:1,eye:1,left:0,swp:0,lay:{},vol:.85,sfx:1,eng:1,mus:1,hmus:.8,mini:1,ros:1,feedOn:1,marker:1,rng:1,tmr:1,hitm:1,stt:1,srs:2,hds:0,hints:1,dmF:1,chB:1,rec:1,heat:1,tuned:0};
 const SET_DEF=()=>Object.assign(nsCp(SET_BASE),{mk:nsCp(NS_MP.std),sg:nsCp(NS_SG)},isTouch?PRESETS.mid:PRESETS.high);
 // на телефоне: картинка не выше 1.5× (дальше разница не видна, а нагрузка растёт квадратично), HUD — 1.25×
 const DPR_B=Math.min(devicePixelRatio,isTouch?1.5:2),HUD_D=Math.min(devicePixelRatio,isTouch?1.25:2);
@@ -5166,7 +5168,7 @@ function updLoading(dt){
     if(!stepQ.length){if(S.mus)S.mus.ahead=1.6;for(const t of tanks)t.reset(t.st.x,t.st.z,t.st.yaw);buildQ=[...tanks]}return}
   if(buildQ.length){const t=buildQ.shift();t.build();t.setXray(XRAY.on);fillBoard();$('bNote').textContent='Загрузка танков… '+(tanks.length-buildQ.length)+'/'+tanks.length}
   else if(phase==='loading'&&builtQ===SET.q){$('bNote').textContent='Советы: целься по зелёному маркеру · борт тоньше лба · X — рентген · Tab — счёт';}
-  if(builtQ===SET.q&&!stepQ.length&&!buildQ.length&&tanks.every(t=>t.chunkM)&&phaseT>(RP.load?1.5:6)){if(RP.load){rpBegin();return}phase='countdown';phaseT=0;nsCamo();if(!SET.tuned&&isTouch&&VX.on&&!RP.load){try{const p=atRun();setTimeout(()=>toast('Графика под твой телефон: '+({min:'Сверхнизкая',low:'Низкая',mid:'Средняя',high:'Высокая'})[p]),900)}catch(e){console.warn('замер',e);SET.tuned=1}}document.body.classList.add('cdl');$('board').hidden=true;$('count').hidden=false;
+  if(builtQ===SET.q&&!stepQ.length&&!buildQ.length&&tanks.every(t=>t.chunkM)&&phaseT>(RP.load?1.5:6)){if(RP.load){rpBegin();return}phase='countdown';phaseT=0;nsCamo();document.body.classList.add('cdl');$('board').hidden=true;$('count').hidden=false;
     // орудие начинает заряжаться с первой секунды отсчёта
     for(const t of tanks){t.st.reload=t.reloadTime();t.st.reloadMax=t.st.reload;if(t.M.clip){t.st.clip=t.M.clip;t.st.drum=true}}
     if(HT)htSetup()}
@@ -5661,6 +5663,10 @@ let last=performance.now(),frameN=0,hudDt=0.016;
 let fpsN=0,fpsT=0;
 function frame(now){
   requestAnimationFrame(frame);
+  if(!PFR.on)frame_(now);else{const n=frameN;recIn();frame_(now);if(frameN!==n)recOut(now)}
+  recTick();
+}
+function frame_(now){
   {const F=HEAT.l>2?Math.min(SET.fps||60,40):SET.fps;if(F&&now-last<1000/F-2)return}
   frameN++;const dt=Math.min(0.05,(now-last)/1000);last=now;hudDt=dt;
   fpsN++;fpsT+=dt;if(fpsT>=0.5){const f=fpsN/fpsT;heatTick(f);if(SET.showFps)$('fps').textContent=Math.round(f)+' к/с'+(DYN.k<1?' · '+Math.round(DYN.k*100)+'%':'')+(HEAT.l?' · остужаю '+HEAT.l:'');fpsN=0;fpsT=0;dynRes(f)}
@@ -5686,6 +5692,83 @@ function frame(now){
   gfxRender();if(RC.on)rcThumb();drawHUD();if(phase!=='title'&&phase!=='loading'&&phase!=='hangar'&&phase!=='boot'&&phase!=='mapedit'&&(frameN&1)===0)drawMini();
 }
 requestAnimationFrame(frame);
+/* ================= ЗАПИСЬ СКОРОСТИ БОЯ =================
+   Весь бой считаем, на что уходит каждый кадр, а в начале и в конце выключаем части картинки по одной и смотрим, сколько стоит каждая.
+   После боя всё лежит в текстовом файле. Ни ника, ни переписки там нет — только телефон, настройки и цифры. */
+const PFR={on:false,b:false,txt:'',name:'',cur:{},st:[],gq:[]};
+const recNow=()=>performance.now(),rc1=x=>Math.round(x*10)/10,rc2=x=>Math.round(x*100)/100;
+// обёртка: время функции без вложенных в неё замеренных
+function recWrap(f,k){return function(){if(!PFR.on||PFR.b)return f.apply(this,arguments);const S=PFR.st,t=recNow();S.push(0);try{return f.apply(this,arguments)}finally{const d=recNow()-t,ch=S.pop(),c=PFR.cur;c[k]=(c[k]||0)+d-ch;if(S.length)S[S.length-1]+=d}}}
+botUpdate=recWrap(botUpdate,'боты');canSee=recWrap(canSee,'видимость');bsTick=recWrap(bsTick,'статистика');drawHUD=recWrap(drawHUD,'прицел_и_маркеры');drawMini=recWrap(drawMini,'миникарта');updTopBar=recWrap(updTopBar,'верхняя_панель');
+updShells=recWrap(updShells,'снаряды');fellTick=recWrap(fellTick,'деревья');tankFx=recWrap(tankFx,'пыль_выхлоп');worldFx=recWrap(worldFx,'эффекты');lodTick=recWrap(lodTick,'детализация');calcAim=recWrap(calcAim,'наводка');calcMark=recWrap(calcMark,'маркер_пробития');
+updDebris=recWrap(updDebris,'обломки');updPieces=recWrap(updPieces,'обломки');rubbleUpdate=recWrap(rubbleUpdate,'обломки');occTick=recWrap(occTick,'скрытые_танки');grsTick=recWrap(grsTick,'трава');rcTick=recWrap(rcTick,'запись_реплея');rcThumb=recWrap(rcThumb,'запись_реплея');tickCrew=recWrap(tickCrew,'экипаж');
+update=recWrap(update,'движение_и_камера');smoke.update=recWrap(smoke.update,'частицы');fireP.update=recWrap(fireP.update,'частицы');
+Tank.prototype.flush=recWrap(Tank.prototype.flush,'пробоины_сетка');Tank.prototype.carve=recWrap(Tank.prototype.carve,'пробоины_расчёт');Tank.prototype.detonate=recWrap(Tank.prototype.detonate,'взрыв_танка');Tank.prototype.mergeStep=recWrap(Tank.prototype.mergeStep,'склейка_танков');Tank.prototype.lmStep=recWrap(Tank.prototype.lmStep,'склейка_танков');
+{const q=renderer.shadowMap,o=recWrap(q.render,'рисование_теней');q.render=function(a,b,c){if(!PFR.on||PFR.b)return o.call(q,a,b,c);const i=renderer.info.render,n=i.calls,t=i.triangles;o.call(q,a,b,c);PFR.shC=(PFR.shC||0)+i.calls-n;PFR.shT=(PFR.shT||0)+i.triangles-t}}
+{const G=gfxRender,W=recWrap(G,'рисование');gfxRender=function(){if(!PFR.on||PFR.b)return G();const x=PFR.gx,g=renderer.getContext(),q=x&&PFR.gq.length<4&&frameN%3===0?g.createQuery():null;if(q)g.beginQuery(x.TIME_ELAPSED_EXT,q);try{W()}finally{if(q){g.endQuery(x.TIME_ELAPSED_EXT);PFR.gq.push(q)}}}}
+function recGpu(){const x=PFR.gx,g=renderer.getContext();if(!x)return;const dj=PFR.gq.length&&g.getParameter(x.GPU_DISJOINT_EXT);while(PFR.gq.length){const q=PFR.gq[0];if(!g.getQueryParameter(q,g.QUERY_RESULT_AVAILABLE))break;if(!dj){PFR.S.gp+=g.getQueryParameter(q,g.QUERY_RESULT)/1e6;PFR.S.gn++}g.deleteQuery(q);PFR.gq.shift()}}
+const recZero=()=>({n:0,ms:0,wr:0,cp:0,sec:{},gp:0,gn:0,cl:0,tr:0,sc:0,st:0,rn:0});
+function recDev(){const g=renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=navigator;return {ua:n.userAgent,gpu:e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER),cores:n.hardwareConcurrency,ram:n.deviceMemory,screen:[screen.width,screen.height],win:[innerWidth,innerHeight],dpr:devicePixelRatio,dprB:DPR_B,maxTex:renderer.capabilities.maxTextureSize,gpuTimer:!!PFR.gx}}
+const recSet=()=>{const o={};for(const k of ['q','sh','res','fx','draw','life','anim','lod','trk','scr','ani','aa','fps','dyn','dynM','heat','post','glow','spec','grs','camo','tuned','tuneMs'])o[k]=SET[k];o.preset=Object.keys(PRESETS).find(n=>Object.keys(PRESETS[n]).every(k=>PRESETS[n][k]===SET[k]))||'вручную';return o};
+function recStart(){Object.assign(PFR,{on:true,b:false,t0:recNow(),last:0,rows:[],hit:[],bench:[],long:[],S:recZero(),tot:recZero(),dts:[],st:[],gq:[],cur:{},pr:renderer.info.programs.length,map:PROF.map||'std',tank:player.mid,dead:0,gx:renderer.capabilities.isWebGL2?renderer.getContext().getExtension('EXT_disjoint_timer_query_webgl2'):null,b0:0,b1:0,md:0,nf:0,pc:null,pj:0});
+  PFR.dev=recDev();PFR.set0=recSet();renderer.info.autoReset=false;PFR.bat=[];recBat('начало');if(!PFR.po&&window.PerformanceObserver)try{PFR.po=new PerformanceObserver(l=>{if(PFR.on&&!PFR.b)for(const e of l.getEntries())if(PFR.long.length<200)PFR.long.push([rc1((e.startTime-PFR.t0)/1e3),Math.round(e.duration)])});PFR.po.observe({entryTypes:['longtask']})}catch(_){}}
+function recBat(k){try{navigator.getBattery&&navigator.getBattery().then(b=>{PFR.bat&&PFR.bat.push([k,Math.round(b.level*100),b.charging?1:0])}).catch(()=>{})}catch(_){}}
+function recStop(){if(!PFR.on)return;PFR.on=false;renderer.info.autoReset=true;for(const q of PFR.gq)try{renderer.getContext().deleteQuery(q)}catch(_){}PFR.gq=[];PFR.st=[]}
+// начало кадра
+function recIn(){PFR.cur={};PFR.st=[0];PFR.f0=recNow();PFR.shC=PFR.shT=0;renderer.info.reset()}
+// конец кадра
+function recOut(now){const t=recNow(),cp=t-PFR.f0,ch=PFR.st[0]||0,c=PFR.cur,S=PFR.S,I=renderer.info;c['прочее']=cp-ch;const dt=PFR.last?now-PFR.last:0;PFR.last=now;recGpu();
+  if(!dt||dt>3000)return;if(phase!=='battle')return;
+  S.n++;S.ms+=dt;S.wr=Math.max(S.wr,dt);S.cp+=cp;for(const k in c)S.sec[k]=(S.sec[k]||0)+c[k];S.cl+=I.render.calls;S.tr+=I.render.triangles;if(PFR.shC){S.sc+=PFR.shC;S.st+=PFR.shT;S.rn++}
+  if(PFR.dts.length<60000)PFR.dts.push(dt);PFR.nf=(PFR.nf||0)+1;const md=PFR.nf<25?1e4:PFR.md>5e3||!PFR.md?PFR.dts.slice(-24).sort((a,b)=>a-b)[12]:PFR.md;PFR.md=md+Math.max(-1,Math.min(1,dt-md))*.4;
+  // рывок: кадр заметно дольше соседних
+  const pn=I.programs.length,mt=I.memory.textures,mg=I.memory.geometries,hp=performance.memory?performance.memory.usedJSHeapSize/1048576:0;
+  if(dt>Math.max(55,md*1.9)&&PFR.hit.length<150)PFR.hit.push({t:rc1(phaseT),ms:Math.round(dt),js:rc1(cp),top:Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+' '+rc1(v)).join(', '),prev:Object.entries((PFR.pc||{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+' '+rc1(v)).join(', '),prevJs:rc1(PFR.pj||0),prog:pn-PFR.pr,tex:mt-(PFR.mt||mt),geo:mg-(PFR.mg||mg),heap:Math.round(hp-(PFR.hp||hp)),deadN:tanks.filter(x=>x.dead).length,sh:shells.length,smoke:smoke.n,fire:fireP.n});
+  PFR.pr=pn;PFR.mt=mt;PFR.mg=mg;PFR.hp=hp;PFR.pc=c;PFR.pj=cp;
+  if(S.ms>=1000)recRow()}
+function recRow(){const S=PFR.S,s=player.st,v=viewTank().st;if(!S.n)return;const T=PFR.tot;for(const k of ['n','ms','cp','gp','gn','cl','tr','sc','st','rn'])T[k]+=S[k];T.wr=Math.max(T.wr,S.wr);for(const k in S.sec)T.sec[k]=(T.sec[k]||0)+S.sec[k];
+  const top=Object.entries(S.sec).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,x])=>k+':'+rc1(x/S.n)).join(' ');
+  PFR.rows.push([Math.round(phaseT),rc1(S.n*1000/S.ms),Math.round(S.wr),rc1(S.cp/S.n),S.gn?rc1(S.gp/S.gn):'-',Math.round(S.cl/S.n),Math.round(S.tr/S.n/1e3),S.rn?Math.round(S.sc/S.rn):0,S.rn?Math.round(S.st/S.rn/1e3):0,rc2(SET.res*DYN.k),HEAT.l,tanks.filter(t=>!t._occ&&!t._bench&&t.root.visible).length,tanks.filter(t=>!t.isFar&&!t._bench).length,tanks.filter(t=>t.dead).length,smoke.n,fireP.n,D.n,camS.zoom?1:0,Math.round(v.x),Math.round(v.z),rc2(camS.yaw),performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):0,top]);
+  PFR.S=recZero();if(PFR.rows.length%60===0)recBat(Math.round(phaseT)+' с')}
+/* ---- что сейчас в сцене ---- */
+function recScene(){const L=[],oth=[];for(const c of scene.children){if(!c.visible)continue;let m=0,n=0,sh=0;c.traverse(o=>{if((o.isMesh||o.isPoints)&&o.visible&&o.geometry&&o.geometry.attributes.position){const g=o.geometry;let k=(g.index?g.index.count:g.attributes.position.count)/3;if(g.drawRange.count<1e9)k=Math.min(k,g.drawRange.count/3);if(o.isInstancedMesh)k*=o.count;m++;n+=k;if(o.castShadow)sh+=k}});if(!m)continue;const t=tanks.find(q=>q.root===c);
+    if(t)L.push([t===player?'мой':t.team?'враг':'свой',t.mid,Math.round(Math.hypot(t.st.x-cam.position.x,t.st.z-cam.position.z)),t.isFar?'дальняя':t.lm?'склеен':'подробная',m,Math.round(n),Math.round(sh)]);else oth.push([(c===window.TERR?'земля':MAP_M.includes(c)?'карта':GRS.im===c?'трава':c===smoke.pts?'дым':c.type)+(c.material&&c.material.map?'+карт':''),m,Math.round(n),Math.round(sh)])}
+  oth.sort((a,b)=>b[2]-a[2]);return {tanks:L.sort((a,b)=>a[2]-b[2]),other:oth.slice(0,14),otherN:oth.length}}
+/* ---- сколько стоит каждая часть картинки: рисуем один и тот же кадр с ней и без неё ---- */
+function recBench(tag){const g=renderer.getContext(),px=new Uint8Array(4),sy=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px),T0=recNow(),R_=[];PFR.b=true;const sh=renderer.shadowMap;
+  const run=(sd,k)=>{const dr=()=>{sh.needsUpdate=!!sd;gfxRender()};dr();sy();const w=recNow();dr();sy();const N=k||(recNow()-w>30?2:4);let sub=0;const t=recNow();for(let i=0;i<N;i++){const a=recNow();dr();sub+=recNow()-a;sy()}return [rc1((recNow()-t)/N),rc1(sub/N)]};
+  const hide=f=>{const L=scene.children.filter(o=>o.visible&&f(o));for(const o of L)o.visible=false;return ()=>{for(const o of L)o.visible=true}},isT=o=>tanks.some(t=>t.root===o||t.merged&&(t.merged.near===o||t.merged.far===o));
+  const set=(k,v,rs)=>{const o=SET[k];SET[k]=v;if(rs)resize();return ()=>{SET[k]=o;if(rs)resize()}};
+  const V=[['кадр целиком',()=>()=>{},1],['без обновления теней',()=>()=>{},0],['без готовых теней (дома заново)',()=>{const o=SHC.dirty;SHC.dirty=1;return ()=>{SHC.dirty=o}},1,1],['без травы',()=>set('grs',0),0],['без свечения',()=>set('glow',0),0],['без сглаживания',()=>set('aa',0,1),0],['без блеска брони',()=>{const o=VX.spec.value;VX.spec.value=0;return ()=>{VX.spec.value=o}},0],['без танков',()=>hide(isT),0],['без карты',()=>hide(o=>MAP_M.includes(o)),0],['без земли',()=>hide(o=>o===window.TERR),0],['без дыма и огня',()=>hide(o=>o.isPoints),0],['без неба',()=>hide(o=>o===SKYD.m),0],['вдвое меньше точек по сторонам',()=>set('res',SET.res/2,1),0],['без цвета и чёткости',()=>set('post',0,1),0],['пустая сцена',()=>hide(()=>true),0],['кадр целиком ещё раз',()=>()=>{},1]];
+  for(const [n,f,sd] of V){if((n==='без травы'&&!SET.grs)||(n==='без свечения'&&!(SET.glow&&POST.on))||(n==='без сглаживания'&&!SET.aa)||(n==='без цвета и чёткости'&&!SET.post)||(n==='без блеска брони'&&!SET.spec))continue;if(recNow()-T0>(PFR.lim||6000))break;let back=null;try{back=f();if(n.startsWith('без готовых')){let s=0;const t=recNow();for(let i=0;i<2;i++){SHC.dirty=1;sh.needsUpdate=true;gfxRender();sy()}R_.push([n,rc1((recNow()-t)/2),0])}else R_.push([n,...run(sd)])}catch(e){R_.push([n,'ошибка '+e.message])}finally{if(back)back()}}
+  renderer.info.reset();sh.needsUpdate=true;gfxRender();const i=renderer.info;PFR.bench.push({tag,at:Math.round(phaseT),res:[POST.on?POST.w:g.drawingBufferWidth,POST.on?POST.h:g.drawingBufferHeight],calls:i.render.calls,tris:i.render.triangles,list:R_,ms:Math.round(recNow()-T0),scene:recScene(),mem:Object.assign({},i.memory),programs:i.programs.length});
+  PFR.b=false;PFR.last=0;PFR.cur={};PFR.st=[0]}
+/* ---- отчёт ---- */
+function recText(){const T=PFR.tot,n=T.n||1,D_=PFR.dts.slice().sort((a,b)=>b-a),lo=q=>{const k=Math.max(1,Math.floor(D_.length*q));let s=0;for(let i=0;i<k&&i<D_.length;i++)s+=D_[i];return D_.length?rc1(1000*Math.min(k,D_.length)/s):0},L=[],ln=x=>L.push(x),d=new Date();
+  ln('CRUSH HORIZON · ЗАПИСЬ СКОРОСТИ БОЯ');ln('Версия '+VER.join(' / ')+' · '+d.toLocaleString('ru-RU')+' · карта '+PFR.map+' · танк '+PFR.tank);ln('');
+  ln('[ИТОГ]');ln('кадров в секунду в среднем: '+rc1(n*1000/(T.ms||1))+' · худшие 5%: '+lo(.05)+' · худший 1%: '+lo(.01)+' · самый долгий кадр: '+Math.round(T.wr)+' мс');ln('длина записи: '+Math.round(T.ms/1000)+' с, кадров '+T.n);
+  ln('процессор на кадр: '+rc1(T.cp/n)+' мс из '+rc1(T.ms/n)+' мс · видеокарта: '+(T.gn?rc1(T.gp/T.gn)+' мс':'таймер недоступен, смотри [ЧАСТИ КАРТИНКИ]'));ln('вызовов рисования: '+Math.round(T.cl/n)+' · треугольников: '+Math.round(T.tr/n/1e3)+' тыс. · из них тени (кадр с тенью): '+(T.rn?Math.round(T.sc/T.rn)+' / '+Math.round(T.st/T.rn/1e3)+' тыс.':'0'));ln('батарея [когда, %, на зарядке]: '+JSON.stringify(PFR.bat));ln('');
+  ln('[ПРОЦЕССОР: мс на кадр]');for(const [k,v] of Object.entries(T.sec).sort((a,b)=>b[1]-a[1]))ln(k+': '+rc2(v/n));ln('');
+  for(const b of PFR.bench){ln('[ЧАСТИ КАРТИНКИ: '+b.tag+', '+b.at+' с] '+b.res.join('x')+' · вызовов '+b.calls+' · треугольников '+b.tris+' · память '+JSON.stringify(b.mem)+' · шейдеров '+b.programs+' · замер шёл '+b.ms+' мс');ln('что | весь кадр, мс | подготовка процессором, мс');for(const x of b.list)ln(x.join(' | '));ln('танки [чей, модель, расстояние, вид, деталей, треугольников, в тени]: '+JSON.stringify(b.scene.tanks));ln('прочее [что, деталей, треугольников, в тени], всего '+b.scene.otherN+': '+JSON.stringify(b.scene.other));ln('')}
+  ln('[РЫВКИ] '+PFR.hit.length);for(const h of PFR.hit)ln(JSON.stringify(h));ln('');ln('[ДОЛГИЕ ЗАДАЧИ: секунда, мс] '+JSON.stringify(PFR.long));ln('');
+  ln('[ТЕЛЕФОН] '+JSON.stringify(PFR.dev));ln('[НАСТРОЙКИ В НАЧАЛЕ] '+JSON.stringify(PFR.set0));ln('[НАСТРОЙКИ В КОНЦЕ] '+JSON.stringify(recSet()));ln('');
+  ln('[ПО СЕКУНДАМ]');ln('с;к/с;худший_мс;проц_мс;видео_мс;вызовов;тыс_тр;тень_выз;тень_тыс;разрешение;остужаю;танков_видно;подробных;подбито;дым;огонь;обломки;снайпер;x;z;камера;память_МБ;главное');for(const r of PFR.rows)ln(r.join(';'));return L.join('\n')}
+function recDone(){if(!PFR.on)return;try{recRow();recBat('конец');PFR.txt=recText();const d=new Date(),z=v=>String(v).padStart(2,'0');PFR.name='Скорость боя '+z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+'-'+z(d.getMinutes())+'.txt';try{localStorage.setItem('cm_rec',JSON.stringify([PFR.name,PFR.txt]))}catch(_){}}catch(e){console.warn('запись',e)}recStop()}
+function recSave(){if(!PFR.txt)try{const a=JSON.parse(localStorage.getItem('cm_rec')||'null');if(a){PFR.name=a[0];PFR.txt=a[1]}}catch(_){}
+  if(!PFR.txt){toast('Записи ещё нет: сыграй один бой');return}if(mcApp()){CHUpd.saveFile(PFR.name,PFR.txt);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([PFR.txt],{type:'text/plain'}));a.download=PFR.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Файл «'+PFR.name+'» в «Загрузках»')}
+function recNote(t){let e=$('recN');if(!e){e=H_('div','');e.id='recN';e.style.cssText='position:fixed;z-index:60;left:50%;top:38%;transform:translateX(-50%);padding:11px 20px;background:rgba(18,23,27,.92);border:1.5px solid #ffb347;border-radius:2px 10px;color:#ffb347;font:700 14px Montserrat,sans-serif;pointer-events:none';document.body.appendChild(e)}e.textContent=t;e.hidden=!t}
+// вызывается из кадра: когда начать, замерить, закончить
+function recTick(){const RPL=RP.on||RP.load;if(phase==='countdown'&&!RPL){
+    if(phaseT>1.2&&!PFR.b0){PFR.b0=1;if(!SET.tuned&&isTouch&&VX.on||SET.rec)recNote('Замеряю скорость…')}
+    else if(phaseT>1.4&&PFR.b0===1){PFR.b0=2;if(!SET.tuned&&isTouch&&VX.on)try{const p=atRun();setTimeout(()=>toast('Графика под твой телефон: '+({min:'Сверхнизкая',low:'Низкая',mid:'Средняя',high:'Высокая'})[p]),300)}catch(e){console.warn('замер',e);SET.tuned=1}
+      if(SET.rec)try{recStart();PFR.b0=2;recBench('перед боем')}catch(e){console.warn('запись',e);recStop()}recNote('')}
+    return}
+  if(phase==='loading'||phase==='hangar'){if(PFR.b0)PFR.b0=0;if(PFR.on)recDone();return}
+  if(!PFR.on)return;
+  if(phase==='battle'&&player.dead&&DEATH.t>1.2&&!PFR.dead){PFR.dead=1;PFR.rows.length&&recMid('после гибели')}
+  if(phase==='end'&&!PFR.b1){PFR.b1=1;recMid('конец боя');recDone()}}
+function recMid(t){recNote('Замеряю скорость…');try{recBench(t)}catch(e){PFR.b=false;console.warn('замер',e)}recNote('')}
 
 /* ================= СНАРЯДЫ =================
    Полёт: тяжесть и сопротивление воздуха (лёгкий подкалиберный и тупой фугас тормозят сильнее). Ствол наводится по той же формуле,
@@ -6828,7 +6911,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.40.0-тест',93]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.40.1-тест',94]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -10452,7 +10535,7 @@ function rbOpen(){rcSave();const o=RB.o,me=RB.me,w=rbWho(me),T=o.win===null?'Н�
    <div class="rbSum"><p>Итого за бой</p>${o.P?`<div><b>+ ${fmt(o.xp)}</b>${rbSt}${o.first?rbB('×2','r'):''}<b>${rbSg1(o.silver)}</b>${rbCo}${o.prem?rbB('+50%'):''}</div>`:'<div>без наград</div>'}</div></section></div>
   <button class="rbNx" data-a="next" aria-label="Дальше">${pfI(RBI.go)}</button>
   <footer class="rbF"><b>${o.why}</b><div><s class="o">${o.mode}</s><s class="o">${o.cap?'Захват базы':'Уничтожение'}</s></div><div><s>${esc(o.map)}</s><s>${o.date}</s></div></footer>
-  <div class="rbBt"><button class="rbIc" data-a="stat" aria-label="Подробная статистика">${pfI(RBI.st)}</button>${RC.sv?`<button class="rbIc" data-a="rep" aria-label="Смотреть реплей">${pfI(PF_TABS[3][2])}</button>`:''}${RB.old?`<button class="rbAg" id="rAgain" data-a="hangar">${pfI(RBI.bk)}К уведомлениям</button>`:`<button class="rbAg" id="rAgain" data-a="again">${pfI(RBI.again)}${o.tr!==undefined?trCur()?'Следующий бой':'К турниру':'Ещё бой'}</button>`}</div><div id="rbM"></div><div id="rbTo" role="status"></div>`;
+  <div class="rbBt"><button class="rbIc" data-a="stat" aria-label="Подробная статистика">${pfI(RBI.st)}</button>${RC.sv?`<button class="rbIc" data-a="rep" aria-label="Смотреть реплей">${pfI(PF_TABS[3][2])}</button>`:''}${RB.old?`<button class="rbAg" id="rAgain" data-a="hangar">${pfI(RBI.bk)}К уведомлениям</button>`:`<button class="rbAg" id="rAgain" data-a="again">${pfI(RBI.again)}${o.tr!==undefined?trCur()?'Следующий бой':'К турниру':'Ещё бой'}</button>`}${PFR.txt&&SET.rec&&!RB.old?`<button class="rbAg" data-a="rec" aria-label="Скачать отчёт о скорости боя"><svg viewBox="0 0 24 24"><path d="M10.700 3h2.600v9.200l3.300-3.300 1.900 1.900L12 17.300l-6.500-6.500 1.900-1.900 3.300 3.300zM4 18.500h16V21H4z"/></svg>Отчёт</button>`:''}</div><div id="rbM"></div><div id="rbTo" role="status"></div>`;
   rbTeams();if(document.exitPointerLock)try{document.exitPointerLock()}catch(_){}
   document.body.classList.add('resOn');rb3Start();rbGo(0,true);if(RB3.ok)try{rb3Cam();rb3Draw(true)}catch(_){}$('results').hidden=false}
 /* ---- таблица команд ---- */
@@ -10514,7 +10597,7 @@ function rbBack(){if(!RB.on)return false;const x=$('rbRb');if(x){x.remove();retu
 {const r=$('results'),A={rep:()=>{if(!RC.sv)return;RC.sv.then(id=>id&&RB.on?rpOpen(id):rbToast('Реплей этого боя не записался'))},hangar:()=>rbLeave(),again:()=>rbLeave(true),next:()=>rbGo(RB.s+1),s:d=>rbGo(+d.i),stat:()=>rbStats('st'),tab:d=>rbStats(d.k),close:()=>rbClose(),pl:d=>rbPl(+d.i),prof:()=>rbProf('main'),ptab:d=>rbProf(d.k),copy:()=>{const r=RB.L[RB.pi];pfCopy(r.name,rbWho(r).id,rbToast)},
   sort:d=>{RB.sort=d.k;rbTeams()},re:(d,e)=>rbRe(+d.i,e),rs:d=>rbSend(+d.i,d.k),aw:d=>rbToast(d.t),it:d=>rbToast(d.t)};
  let sw=null,mv=0;
- r.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]'),x=$('rbRb');if(x&&!(t&&(t.dataset.a==='re'||t.dataset.a==='rs')))x.remove();if(mv){mv=0;return}if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset,t);else if(e.target.id==='rbM'&&RB.m)rbClose()});
+ r.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]'),x=$('rbRb');if(x&&!(t&&(t.dataset.a==='re'||t.dataset.a==='rs')))x.remove();if(mv){mv=0;return}if(t&&t.dataset.a==='rec'){recSave();return}if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset,t);else if(e.target.id==='rbM'&&RB.m)rbClose()});
  r.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('rbR')){e.preventDefault();rbPl(+e.target.dataset.i)}});
  r.addEventListener('pointerdown',e=>{mv=0;sw=RB.m?null:{x:e.clientX,y:e.clientY}});
  r.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.6){sw=null;mv=1;rbGo(RB.s+(dx<0?1:-1))}});
@@ -12401,7 +12484,7 @@ function nsDraw(b,an){NSU.b=b;const o=b.querySelector('.nsB');if(o)NSU.y[o.datas
 function nsRows(B,L){let g=null;for(const d of L){if(d.t==='sw'){if(!g){g=H_('div','nsG');B.appendChild(g)}g.appendChild(nsRow(d))}else{g=null;B.appendChild(nsRow(d))}}
   for(const x of B.querySelectorAll('.nsG'))if(x.children.length%2)x.classList.add('odd')}
 function nsRow(d){if(d.t==='h')return H_('h4','nsT',d.n);
-  if(d.t==='go'){const k=H_('button','nsR go',`<div><b>${d.n}</b><small>${d.d}</small></div><span>${d.b||'Настроить'}${NS_CH}</span>`);k.addEventListener('click',()=>d.id==='ed'?nsEd():d.id==='at'?nsAt():nsSg());return k}
+  if(d.t==='go'){const k=H_('button','nsR go',`<div><b>${d.n}</b><small>${d.d}</small></div><span>${d.b||'Настроить'}${NS_CH}</span>`);k.addEventListener('click',()=>d.id==='ed'?nsEd():d.id==='at'?nsAt():d.id==='rec'?recSave():nsSg());return k}
   const off=d.off&&d.off(),r=H_('div','nsR '+d.t+(off?' off':''),`<div><b>${d.n}</b>${d.d?`<small>${d.d}</small>`:''}</div>`);
   if(d.t==='sw'){const k=nsSw(!!SET[d.k],d.n,v=>{setVal(d.k,v?1:0);if(d.k==='aa')toast('Сглаживание изменится после перезапуска игры');nsRe()});k.disabled=!!off;r.appendChild(k);r.addEventListener('click',e=>{if(!e.target.closest('button'))k.click()});return r}
   if(d.t==='rng'){const b=r.querySelector('b'),u=document.createElement('u'),i=H_('input');u.textContent=d.f(SET[d.k]);b.append(' ',u);i.type='range';i.min=d.min;i.max=d.max;i.step=d.step;i.value=SET[d.k];i.disabled=!!off;i.setAttribute('aria-label',d.n);const p=()=>i.style.setProperty('--p',((i.value-d.min)/(d.max-d.min)*100)+'%');p();
