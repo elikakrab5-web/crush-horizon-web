@@ -2709,14 +2709,14 @@ const hemi=new THREE.HemisphereLight(0xe8f0ff,0x6b6450,0.78);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,1.0);
 sun.castShadow=true;sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 Object.assign(sun.shadow.camera,{left:-480,right:480,top:480,bottom:-480,near:10,far:1600});
-sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.4;
+sun.shadow.bias=-0.0006;sun.shadow.normalBias=1;
 scene.add(sun,sun.target);
 const flash=new THREE.PointLight(0xffb060,0,400,2);scene.add(flash);
 const flash2=new THREE.PointLight(0xffa050,0,500,2);scene.add(flash2);
 /* ================= КУБИКИ БЕЗ ЛИШНИХ ГРАНЕЙ =================
    Раньше каждая видимая грань кубика была отдельной. Теперь соседние грани в одной плоскости склеены в большие прямоугольники,
    а цвет каждого кубика и затенение в углах видеокарта берёт из объёмной текстуры — той же сетки, по которой ломается броня. */
-const VX={on:renderer.capabilities.isWebGL2&&!/novx/.test(location.search+location.hash),spec:{value:1},n:0};
+const VX={on:renderer.capabilities.isWebGL2&&!/novx/.test(location.search+location.hash),spec:{value:1},sm:{value:1},n:0};
 // один прямоугольник: d — сторона, s — слой, (iu,jv) — угол, w×h — размер; vox — координаты в сетке, w — чьё затенение брать
 class VxOut{
   constructor(){this.p=[];this.n=[];this.c=[];this.v=[];this.i=[];this.q=0}
@@ -2758,47 +2758,73 @@ function vxPart(list,F,piv,G,pal){
   return o}
 /* ---- объёмная текстура: номер цвета и кто занимает клетку (корпус — светлое, башня с пушкой — тёмное, пусто — середина) ---- */
 const VX_OC=new Uint8Array([128,255,255,128,0,0,0,128]);
-function vxPack(grid,cidx,out){for(let i=0,n=grid.length;i<n;i++){out[i*2]=cidx[i];out[i*2+1]=VX_OC[grid[i]&7]}return out}
-function vxTex(G,data){const t=new THREE.Data3DTexture(data,G.NZ,G.NY,G.NX);t.format=THREE.RGFormat;t.type=THREE.UnsignedByteType;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}
+// клетка текстуры: [цвет 6 бит + уверенность 2 бита, затенение углов, направление брони (2 числа)]
+function vxPack(grid,cidx,out,G){for(let i=0,n=grid.length;i<n;i++)out[i*4]=cidx[i]&63;if(G)vxNorm(G,grid,out,0,G.NX,0,G.NY,0,G.NZ);return out}
+const VXK={};
+function vxKer(G){const k=G.F+'_'+G.NY+'_'+G.NZ;if(VXK[k])return VXK[k];const r=G.F>=3?3.35:G.F===2?2.5:1.5,R0=Math.floor(r),L=[];let S0=0,d0=0;
+  for(let a=-R0;a<=R0;a++)for(let b=-R0;b<=R0;b++)for(let c=-R0;c<=R0;c++)if(a*a+b*b+c*c<=r*r&&(a||b||c)){L.push([a,b,c,(a*G.NY+b)*G.NZ+c]);if(b<=0){S0-=b;d0++}}
+  return VXK[k]={R0,S0,d0,n:L.length,a:Int8Array.from(L,q=>q[0]),b:Int8Array.from(L,q=>q[1]),c:Int8Array.from(L,q=>q[2]),i:Int32Array.from(L,q=>q[3])}}
+// 1 — корпус, 2 — башня с пушкой, 0 — пусто и катки
+const VX_GR=new Uint8Array([0,1,1,0,2,2,2,0]);
+function vxNorm(G,grid,out,a0,a1,b0,b1,c0,c1){const K=vxKer(G),{NX,NY,NZ}=G,YZ=NY*NZ,{R0,n,a:KA,b:KB,c:KC,i:KI}=K;
+  for(let a=a0;a<a1;a++)for(let b=b0;b<b1;b++){let q=(a*NY+b)*NZ+c0;const ab=a<R0||a>=NX-R0||b<R0||b>=NY-R0;for(let c=c0;c<c1;c++,q++){
+    const g=VX_GR[grid[q]&7],o=q*4;if(!g){out[o+1]=0;continue}
+    if(a>0&&a<NX-1&&b>0&&b<NY-1&&c>0&&c<NZ-1&&VX_GR[grid[q+1]&7]===g&&VX_GR[grid[q-1]&7]===g&&VX_GR[grid[q+NZ]&7]===g&&VX_GR[grid[q-NZ]&7]===g&&VX_GR[grid[q+YZ]&7]===g&&VX_GR[grid[q-YZ]&7]===g){out[o]&=63;out[o+1]=0;continue}
+    let x=0,y=0,z=0,d=0;
+    if(ab||c<R0||c>=NZ-R0){for(let k=0;k<n;k++){const A=a+KA[k],B=b+KB[k],C=c+KC[k];if(A<0||B<0||C<0||A>=NX||B>=NY||C>=NZ)continue;if(VX_GR[grid[q+KI[k]]&7]===g){x-=KA[k];y-=KB[k];z-=KC[k];d++}}}
+    else for(let k=0;k<n;k++)if(VX_GR[grid[q+KI[k]]&7]===g){x-=KA[k];y-=KB[k];z-=KC[k];d++}
+    const l=Math.sqrt(x*x+y*y+z*z),cf=Math.min(3,Math.round(l/K.S0*4.2));out[o]=out[o]&63|cf<<6;out[o+1]=Math.max(0,Math.min(255,(d-K.d0)/(K.n-K.d0)*255));
+    let s=Math.abs(x)+Math.abs(y)+Math.abs(z)||1,u=x/s,v=z/s;if(y<0){const t=(1-Math.abs(v))*(u<0?-1:1);v=(1-Math.abs(u))*(v<0?-1:1);u=t}out[o+2]=Math.round((u*.5+.5)*255);out[o+3]=Math.round((v*.5+.5)*255)}}}
+function vxCells(tk,o,A0,A1,B0,B1,C0,C1){const G=tk.G;for(let a=A0;a<A1;a++)for(let b=B0;b<B1;b++){let q=(a*G.NY+b)*G.NZ+C0;for(let c=C0;c<C1;c++,q++)o.d[q*4]=o.d[q*4]&192|tk.cidx[q]&63}vxNorm(G,tk.grid,o.d,A0,A1,B0,B1,C0,C1)}
+function vxTex(G,data){const t=new THREE.Data3DTexture(data,G.NZ,G.NY,G.NX);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=t.magFilter=THREE.NearestFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}
 function vxPal(P){const d=new Uint8Array(64*4);for(let i=0;i<P.length&&i<64;i++){d[i*4]=P[i]>>16&255;d[i*4+1]=P[i]>>8&255;d[i*4+2]=P[i]&255;d[i*4+3]=255}const t=new THREE.DataTexture(d,64,1,THREE.RGBAFormat);t.needsUpdate=true;return t}
 // данные модели для видеокарты
-function vxModel(T){const G=T.G,U={G,t:vxTex(G,vxPack(G.grid,T.cidx,new Uint8Array(G.grid.length*2))),pal:vxPal(T.PAL)};return U}
+function vxModel(T){const G=T.G,U={G,t:vxTex(G,vxPack(G.grid,T.cidx,new Uint8Array(G.grid.length*4),G)),pal:vxPal(T.PAL)};return U}
 /* ---- материал ---- */
 const VX_V=`attribute vec4 vox;varying vec4 vVx;`,VX_F=`
-uniform highp sampler3D uVx;uniform sampler2D uVxP;uniform vec3 uVxS;uniform float uVxF;uniform float uSpec;varying vec4 vVx;varying vec3 vCmP;varying vec3 vCmN;
+uniform highp sampler3D uVx;uniform sampler2D uVxP;uniform vec3 uVxS;uniform float uVxF;uniform float uSpec;uniform float uSm;vec3 vxL=vec3(0.0),vxD=vec3(0.0,1.0,0.0);float vxK=0.0;varying vec4 vVx;varying vec3 vCmP;varying vec3 vCmN;
 float vxAo=1.0,vxFl=1.0;
 vec3 vxColor(vec3 vc){
   if(vVx.w<0.5)return vc;
-  vec3 n=vCmN,c=floor(vVx.xyz-n*0.5)+0.5;
-  float id=floor(texture(uVx,c.zyx/uVxS).r*255.0+0.5);
+  // сторона кубика: по тому, как меняются координаты сетки на экране (у склеенных танков нормаль уже повёрнута)
+  vec3 dx=dFdx(vVx.xyz),dy=dFdy(vVx.xyz),n=cross(dx,dy),an=abs(n);n=an.x>an.y&&an.x>an.z?vec3(sign(n.x),0.0,0.0):an.y>an.z?vec3(0.0,sign(n.y),0.0):vec3(0.0,0.0,sign(n.z));
+  if(dot(cross(dFdx(vCmP),dFdy(vCmP)),vCmN)<0.0)n=-n;vxL=n;
+  vec3 c=floor(vVx.xyz-n*0.5)+0.5;vec4 tx=texture(uVx,c.zyx/uVxS);
+  float id=floor(tx.r*255.0+0.5),cf=floor(id/64.0);id-=cf*64.0;
+  if(vVx.w<2.5&&cf>0.5){vec2 e=tx.ba*2.0-1.0;vec3 d=vec3(e.x,1.0-abs(e.x)-abs(e.y),e.y);if(d.y<0.0)d.xz=(1.0-abs(d.zx))*vec2(d.x<0.0?-1.0:1.0,d.z<0.0?-1.0:1.0);vxD=normalize(d);vxK=min(1.0,cf*0.5);}
   vec3 k=texture2D(uVxP,vec2((id+0.5)/64.0,0.5)).rgb;
   float wy=c.y/uVxF;if(wy<7.0)k=mix(k,vec3(0.3686,0.2941,0.2039),0.35*(1.0-wy/7.0));
   vec3 fw=fwidth(vVx.xyz);float fm=max(fw.x,max(fw.y,fw.z)),far=clamp(1.6-fm,0.0,1.0);
   if(vVx.w<2.5)vxFl=clamp(1.2/max(fm,0.01),0.25,1.0); // ступенька тоньше пикселя: гасим, чтобы броня не искрила точками
-  vec3 h=fract(c*vec3(0.1031,0.1030,0.0973));h+=dot(h,h.yxz+33.33);k*=0.99+(fract((h.x+h.y)*h.z)-0.5)*0.1*far;
-  if(vVx.w<2.5){float o=texture(uVx,(vVx.xyz+n*0.5).zyx/uVxS).g;o=vVx.w<1.5?clamp(o*2.0-1.004,0.0,1.0):clamp(1.004-o*2.0,0.0,1.0);vxAo=1.0-0.64*o;}
+  vec3 h=fract(c*vec3(0.1031,0.1030,0.0973));h+=dot(h,h.yxz+33.33);k*=0.99+(fract((h.x+h.y)*h.z)-0.5)*(0.1-0.045*uSm)*far;
+  if(vVx.w<2.5){vxAo=1.0-0.95*tx.g;}
   else vxAo=vc.g;
   return k*(vVx.w<2.5?vc:vec3(1.0))*vxAo;}`;
 /* блеск: солнце на броне и отражение неба под острым углом. Тень и копоть его гасят */
-const VX_S=`
+const VX_N=`
+if(uSm>0.0&&vxK>0.0){ // общий наклон брони: переводим из сетки танка в экран через касательные
+ vec3 dx=dFdx(vVx.xyz),dy=dFdy(vVx.xyz),q1=dFdx(-vViewPosition),q2=dFdy(-vViewPosition),at=vxD-vxL*dot(vxD,vxL);float dt=dot(cross(dx,dy),vxL);
+ if(abs(dt)>1e-9){vec3 vt=(q1*dot(cross(at,dy),vxL)+q2*dot(cross(dx,at),vxL))/dt*uVxF,ns=vt+normal*dot(vxD,vxL);float l=length(ns);if(l>0.2&&l<3.0)normal=normalize(mix(normal,ns/l,uSm*vxK));}}
+`,VX_S=`
 #if NUM_DIR_LIGHTS>0
-vxFl=mix(1.0,vxFl,1.0-smoothstep(0.1,0.24,abs(dot(normal,normalize(vViewPosition)))));reflectedLight.directDiffuse*=vxFl;
+vxFl=uSm>0.0&&vxK>0.0?1.0:mix(1.0,vxFl,1.0-smoothstep(0.1,0.24,abs(dot(normal,normalize(vViewPosition)))));reflectedLight.directDiffuse*=vxFl*mix(1.0,0.84,uSm*vxK);
 if(uSpec>0.0&&vVx.w>0.5&&vVx.w<2.5){vec3 vd=normalize(vViewPosition),sl=directionalLights[0].direction,hh=normalize(sl+vd);
  float lit=clamp(dot(reflectedLight.directDiffuse,vec3(0.333))/max(dot(diffuseColor.rgb,vec3(0.333))*dot(directionalLights[0].color,vec3(0.333))*0.3183,0.02),0.0,1.0);
  float nh=max(dot(normal,hh),0.0),fr=pow(1.0-max(dot(normal,vd),0.0),4.0),cl=clamp(dot(diffuse,vec3(0.4)),0.0,1.0);
- reflectedLight.directSpecular+=directionalLights[0].color*(pow(nh,26.0)*0.34+pow(nh,6.0)*0.05)*lit*uSpec*cl*vxAo*vxFl*vxFl;
- reflectedLight.indirectSpecular+=vec3(0.62,0.72,0.84)*fr*0.16*uSpec*cl*vxAo*vxFl*vxFl;}
+ reflectedLight.directSpecular+=directionalLights[0].color*mix(pow(nh,26.0)*0.34+pow(nh,6.0)*0.05,pow(nh,18.0)*0.075+pow(nh,5.0)*0.02,uSm*vxK)*lit*uSpec*cl*vxAo*vxFl*vxFl;
+ reflectedLight.indirectSpecular+=vec3(0.62,0.72,0.84)*fr*mix(0.16,0.09,uSm*vxK)*uSpec*cl*vxAo*vxFl*vxFl;}
 #endif`;
 function vxMat(tk,m,U){ // m — вид: V корпус и башня, W катки, F дальняя модель
-  const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec};mt.userData.vx=X;
+  const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm};mt.userData.vx=X;
   mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,X);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+VX_V+'varying vec3 vCmP;varying vec3 vCmN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCmP=position;vCmN=normal;vVx=vox;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+CM_GLSL.replace('varying vec3 vCmP;','').replace('varying vec3 vCmN;','')+VX_F)
       .replace('#include <color_fragment>','vec3 vxC=vxColor(vColor);diffuseColor.rgb*=vxC;\n'+CM_APPLY.replace('vec3 vc=vColor;','vec3 vc=vxC;'))
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=cmGlowV;')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+VX_N)
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+VX_S)
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;','vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;')};
-  mt.customProgramCacheKey=()=>'vx1';return mt}
+  mt.customProgramCacheKey=()=>'vx2';return mt}
 function vxBind(mt,U,t){const X=mt.userData.vx,G=U.G;X.uVx.value=t||U.t;X.uVxP.value=U.pal;X.uVxS.value.set(G.NZ,G.NY,G.NX);X.uVxF.value=G.F}
 // материалы танка; узор камуфляжа общий у корпуса и дальней модели, у катков узора нет
 const VX_NO={cmOn:{value:0}};
@@ -2806,10 +2832,10 @@ function vxSetup(tk){if(!VX.on||!tk.GEO||!tk.GEO.vx)return;if(!tk.mV){const U=ca
   const g=tk.GEO;vxBind(tk.mV,g.vx);vxBind(tk.mW,g.vx);vxBind(tk.mF,g.vxF);vxBind(tk.mM,g.vxM||g.vx);for(const m of [tk.mV,tk.mW,tk.mF,tk.mM]){m.transparent=tk.mat.transparent;m.opacity=tk.mat.opacity;m.depthWrite=tk.mat.depthWrite}}
 /* ---- повреждения: у подбитого места своя копия текстуры, на видеокарту уходит только изменившийся кусок ---- */
 function vxDmg(tk,B){if(!tk.mV)return;const G=tk.G,n=tk.grid.length;let o=tk.vxO;
-  if(!o){const U=tk.GEO.vx.t.image.data;o=tk.vxO={d:U&&U.length===n*2?U.slice():vxPack(tk.grid,tk.cidx,new Uint8Array(n*2)),t:null,n};for(const [a0,a1,b0,b1,c0,c1] of B)for(let a=Math.max(0,a0);a<Math.min(G.NX,a1);a++)for(let b=Math.max(0,b0);b<Math.min(G.NY,b1);b++){let q=(a*G.NY+b)*G.NZ+Math.max(0,c0);const e=(a*G.NY+b)*G.NZ+Math.min(G.NZ,c1);for(;q<e;q++){o.d[q*2]=tk.cidx[q];o.d[q*2+1]=VX_OC[tk.grid[q]&7]}}
+  if(!o){const U=tk.GEO.vx.t.image.data;o=tk.vxO={d:U&&U.length===n*4?U.slice():vxPack(tk.grid,tk.cidx,new Uint8Array(n*4),G),t:null,n};for(const [a0,a1,b0,b1,c0,c1] of B)vxCells(tk,o,Math.max(0,a0),Math.min(G.NX,a1),Math.max(0,b0),Math.min(G.NY,b1),Math.max(0,c0),Math.min(G.NZ,c1));
     o.t=vxTex(G,o.d);vxBind(tk.mV,tk.GEO.vx,o.t);return}
   for(const [a0,a1,b0,b1,c0,c1] of B){const A0=Math.max(0,a0),A1=Math.min(G.NX,a1),B0=Math.max(0,b0),B1=Math.min(G.NY,b1),C0=Math.max(0,c0),C1=Math.min(G.NZ,c1);if(A1<=A0||B1<=B0||C1<=C0)continue;
-    for(let a=A0;a<A1;a++)for(let b=B0;b<B1;b++){let q=(a*G.NY+b)*G.NZ+C0;for(let c=C0;c<C1;c++,q++){o.d[q*2]=tk.cidx[q];o.d[q*2+1]=VX_OC[tk.grid[q]&7]}}
+    vxCells(tk,o,A0,A1,B0,B1,C0,C1);
     const u=o.u;if(!u)o.u=[A0,A1,B0,B1,C0,C1];else{u[0]=Math.min(u[0],A0);u[1]=Math.max(u[1],A1);u[2]=Math.min(u[2],B0);u[3]=Math.max(u[3],B1);u[4]=Math.min(u[4],C0);u[5]=Math.max(u[5],C1)}}
   if(o.u&&VXQ.indexOf(tk)<0){o.f=frameN;VXQ.push(tk)}}
 const VXQ=[];let VXQn=-99;
@@ -2818,11 +2844,11 @@ function vxSend(){if(!VXQ.length)return;const now=phase==='battle'||phase==='rep
   for(let i=0;i<VXQ.length;i++){const tk=VXQ[i],o=tk.vxO;if(!o||!o.u||!tk.mV){VXQ.splice(i--,1);continue}
     if(now&&frameN>=o.f&&frameN-o.f<12&&tk.dirty&&(tk.dirty.body.size||tk.dirty.turret.size))continue;
     const pr=renderer.properties.get(o.t);if(!pr.__webglTexture){VXQ.splice(i--,1);o.u=null;continue} // ещё не загружена: уйдёт целиком сама
-    const [A0,A1,B0,B1,C0,C1]=o.u,G=tk.G,w=C1-C0,h=B1-B0,dp=A1-A0,n=w*h*dp*2,t=VX.sb&&VX.sb.length>=n?VX.sb:(VX.sb=new Uint8Array(n));let k=0;
-    for(let a=A0;a<A1;a++)for(let b=B0;b<B1;b++){const q=((a*G.NY+b)*G.NZ+C0)*2;t.set(o.d.subarray(q,q+w*2),k);k+=w*2}
+    const [A0,A1,B0,B1,C0,C1]=o.u,G=tk.G,w=C1-C0,h=B1-B0,dp=A1-A0,n=w*h*dp*4,t=VX.sb&&VX.sb.length>=n?VX.sb:(VX.sb=new Uint8Array(n));let k=0;
+    for(let a=A0;a<A1;a++)for(let b=B0;b<B1;b++){const q=((a*G.NY+b)*G.NZ+C0)*4;t.set(o.d.subarray(q,q+w*4),k);k+=w*4}
     const gl=renderer.getContext(),bf=gl.createBuffer();gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,bf);gl.bufferData(gl.PIXEL_UNPACK_BUFFER,t.subarray(0,n),gl.STREAM_DRAW);
     renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_3D,pr.__webglTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-    gl.texSubImage3D(gl.TEXTURE_3D,0,C0,B0,A0,w,h,dp,gl.RG,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);gl.deleteBuffer(bf);
+    gl.texSubImage3D(gl.TEXTURE_3D,0,C0,B0,A0,w,h,dp,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);gl.deleteBuffer(bf);
     o.u=null;VXQ.splice(i--,1);VXQn=frameN;if(now)return}}
 function vxDrop(tk){if(tk.vxO){tk.vxO.t.dispose();tk.vxO=null}}
 // образцы заводской краски (для яркости камуфляжа)
@@ -4460,6 +4486,7 @@ const SDEF=[
   {c:'gfx',t:'h',n:'Красота'},
   {c:'gfx',t:'sw',k:'post',n:'Киношные цвета и чёткость',d:'Глубже тени, теплее свет, резче картинка при низком разрешении'},
   {c:'gfx',t:'sw',k:'glow',n:'Свечение огня',d:'Выстрелы, трассеры и взрывы светятся',off:()=>!SET.post},
+  {c:'gfx',t:'sw',k:'smo',n:'Плавный свет на броне',d:'Наклонная броня без полос и ряби от кубиков'},
   {c:'gfx',t:'sw',k:'spec',n:'Блеск брони',d:'Солнце и небо отражаются на танках'},
   {c:'gfx',t:'seg',k:'grs',n:'Трава',d:'Растёт вокруг твоего танка. В снайперском прицеле скрыта',o:[[0,'Выкл'],[1,'Обычная'],[2,'Густая']]},
   {c:'gfx',t:'h',n:'Производительность'},
@@ -4540,7 +4567,7 @@ const NS_M=[['ic','Иконка типа'],['lv','Уровень танка'],['
 const NS_MP={std:{a:{ic:1,lv:0,md:0,nk:1,ds:1,dm:0,rl:0},e:{ic:1,lv:0,md:0,nk:1,ds:1,dm:0},d:{ic:0,lv:0,md:0,nk:0,ds:0}},alt:{a:{ic:1,lv:1,md:1,nk:1,ds:1,dm:1,rl:1},e:{ic:1,lv:1,md:1,nk:1,ds:1,dm:1},d:{ic:1,lv:0,md:1,nk:0,ds:0}}};
 const NS_SG={gm:0,gc:0,cm:0,lm:0,tb:0,cl:0};
 const nsCp=o=>JSON.parse(JSON.stringify(o));
-const SET_BASE={rec:1,recN:20,notch:0,anim:1,aiV:2,diffE:3,diffA:3,assist:isTouch?1:0,dyn:1,dynM:.4,life:30,fps:0,shake:1,showFps:0,aa:isTouch?0:1,camo:1,cb:0,sens:1,zsens:1,invY:0,joySz:1,joyFix:0,dz:.14,rev:1,cf:0,lockB:1,f2:1,eye:1,left:0,swp:0,lay:{},vol:.85,sfx:1,eng:1,mus:1,hmus:.8,mini:1,ros:1,feedOn:1,marker:1,rng:1,tmr:1,hitm:1,stt:1,srs:2,hds:0,hints:1,dmF:1,chB:1,rec:1,heat:1,tuned:0};
+const SET_BASE={rec:1,recN:20,notch:0,anim:1,aiV:2,diffE:3,diffA:3,assist:isTouch?1:0,dyn:1,dynM:.4,life:30,fps:0,shake:1,showFps:0,aa:isTouch?0:1,camo:1,cb:0,sens:1,zsens:1,invY:0,joySz:1,joyFix:0,dz:.14,rev:1,cf:0,lockB:1,f2:1,eye:1,left:0,swp:0,lay:{},vol:.85,sfx:1,eng:1,mus:1,hmus:.8,mini:1,ros:1,feedOn:1,marker:1,rng:1,tmr:1,hitm:1,stt:1,srs:2,hds:0,hints:1,dmF:1,chB:1,rec:1,heat:1,smo:1,tuned:0};
 const SET_DEF=()=>Object.assign(nsCp(SET_BASE),{mk:nsCp(NS_MP.std),sg:nsCp(NS_SG)},isTouch?PRESETS.mid:PRESETS.high);
 // на телефоне: картинка не выше 1.5× (дальше разница не видна, а нагрузка растёт квадратично), HUD — 1.25×
 const DPR_B=Math.min(devicePixelRatio,isTouch?1.5:2),HUD_D=Math.min(devicePixelRatio,isTouch?1.25:2);
@@ -4557,7 +4584,7 @@ function saveSet(){try{localStorage.setItem('t62a_settings',JSON.stringify(SET))
 let nsAni=0;
 function applySettings(){
   try{const r=document.documentElement.style,v=[null,'0px','28px','46px'][SET.notch|0];if(v===null){r.removeProperty('--sl');r.removeProperty('--sr')}else{r.setProperty('--sl',v);r.setProperty('--sr',v)}}catch(_){}
-  GFX.fx=SET.fx;GFX.life=SET.life;GFX.shadow=SET.sh;VX.spec.value=SET.spec?1:0;SHC.x=1e9;
+  GFX.fx=SET.fx;GFX.life=SET.life;GFX.shadow=SET.sh;VX.spec.value=SET.spec?1:0;VX.sm.value=SET.smo===0?0:1;SHC.x=1e9;
   sun.castShadow=SET.sh>0;const ms=SET.sh>1?2048:1024;
   if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   deb.castShadow=SET.sh>1;
@@ -6963,7 +6990,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.42.1-тест',97]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.43.0-тест',98]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
