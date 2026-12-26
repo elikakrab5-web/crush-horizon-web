@@ -2629,7 +2629,7 @@ function buildTank(F,M){
   const PAL=[0],pidx=new Map(),cidx=new Uint8Array(NX*NY*NZ);
   const pal=c=>{let q=pidx.get(c);if(q===undefined){q=PAL.length;PAL.push(c);pidx.set(c,q)}return q};
   for(const v of V.values())cidx[((v.x-i0)*NY+(v.y-j0))*NZ+(v.z-k0)]=pal(v.c);
-  const BURNT=pal(0x1b1815),SCORCH=pal(0x35302a),CHAR=pal(0x4a4339);
+  const BURNT=pal(0x1b1815),SCORCH=pal(0x35302a),CHAR=pal(0x4a4339),STEEL=pal(0x86857f),STEEL2=pal(0x5f5d57);
   // блоки корпуса и башни (общие для всех танков, пока целые)
   const chunks={body:{},turret:{}};
   for(const fr of ['body','turret'])for(let ca=0;ca*CH<NX;ca++)for(let cb=0;cb*CH<NY;cb++)for(let cc=0;cc*CH<NZ;cc++){
@@ -2648,7 +2648,7 @@ function buildTank(F,M){
   // габарит корпуса с гусеницами (без башни и пушки) — для столкновений
   let hx0=1e9,hx1=-1e9,hz=0;for(const v of V.values()){if(v.g==='turret'||v.g==='mantlet'||v.g==='barrel')continue;if(v.wx<hx0)hx0=v.wx;if(v.wx>hx1)hx1=v.wx;const az=Math.abs(v.wz);if(az>hz)hz=az}
   const hb=[hx0,hx1,hz];
-  return {hb,parts,link,G,PAL,cidx,BURNT,SCORCH,CHAR,chunks,gunBox,mantletGeo,barrelGeo,path:{P,cum,L:cum[cum.length-1]},GX,gy0,cx,yb,tip:M.tipX-GX,WH:WH.map(w=>({...w})),cubes:cubes+link.cubesPerSide*2*link.count};
+  return {hb,parts,link,G,PAL,cidx,BURNT,SCORCH,CHAR,STEEL,STEEL2,chunks,gunBox,mantletGeo,barrelGeo,path:{P,cum,L:cum[cum.length-1]},GX,gy0,cx,yb,tip:M.tipX-GX,WH:WH.map(w=>({...w})),cubes:cubes+link.cubesPerSide*2*link.count};
 }
 
 // шаблон звена: x вдоль хода, y<0 наружу (грунтозацепы), y>0 внутрь (гребень), z — по ширине
@@ -4081,7 +4081,7 @@ class Tank{
     this.burn=0;this.dead=false;this.deadT=0;this._reported=false;this.jobs=[];this.lastHit=null;this.far=null;if(this.merged||this.mergeJob)this.unmerge();this.remerge=false;
     if(this.T){this.grid=this.grid&&this.grid.length===this.T.G.grid.length?(this.grid.set(this.T.G.grid),this.grid):this.T.G.grid.slice();
       this.cidx=this.cidx&&this.cidx.length===this.T.cidx.length?(this.cidx.set(this.T.cidx),this.cidx):this.T.cidx.slice();
-      this.G=Object.assign({},this.T.G,{grid:this.grid});this.dirty={body:new Set(),turret:new Set()};this.gunDirty=false}this.repair={L:0,R:0};this.fly=null;this.smokeT=0;
+      this.G=Object.assign({},this.T.G,{grid:this.grid});this.dirty={body:new Set(),turret:new Set()};this.gunDirty=false}this.repair={L:0,R:0};this.fixT={};this.gunLost=false;this.fly=null;this.smokeT=0;
     if(this.turretG.parent!==this.body){this.body.add(this.turretG)}
     this.turretG.rotation.set(0,0,0);this.turretG.quaternion.set(0,0,0,1);
     if(this.T)this.turretG.position.set(this.cx,this.yb,0);
@@ -4212,7 +4212,7 @@ class Tank{
     if(m.crew){const hp=this.crew[m.id];return hp<=0?'dead':hp<100?'hurt':'ok'}
     if(m.fuel)return this.burn>0?'fire':'ok';
     if(m.ammo)return this.dead&&this.fly?'dead':'ok';
-    return this.mod[m.id]?'ok':'dead';
+    return this.mod[m.id]?this.mod[m.id]<1?'hurt':'ok':'dead';
   }
   updXray(){
     if(!this.xr||!XRAY.on||this.merged)return;
@@ -4230,7 +4230,7 @@ class Tank{
   }
   alive(){return CREW.filter(c=>this.crew[c]>0).length}
   // «Абсолютная надёжность»: с разбитым двигателем или трансмиссией танк ползёт на доле мощности
-  powerK(){return this.mod.engine&&this.mod.trans?1:(this.k.sk&&this.k.sk.reliable||0)}
+  powerK(){const m=this.mod,r=this.k.sk&&this.k.sk.reliable||0;if(!m.engine||!m.trans)return r;const p=(m.engine<1?.62:1)*(m.trans<1?.75:1)*(m.trackL<1||m.trackR<1?.8:1);return p+(1-p)*r}
   canDrive(){return !this.dead&&this.powerK()>0&&this.crew.driver>0&&this.mod.trackL&&this.mod.trackR}
   /* --- езда: тяжёлая машина --- */
   drive(thr,steer,dt){if(dt>.024){const n=Math.ceil(dt/.02);for(let i=0;i<n;i++)phDrive(this,thr,steer,dt/n)}else if(dt>0)phDrive(this,thr,steer,dt)}
@@ -4240,7 +4240,7 @@ class Tank{
     if(this.dead||this.fly)return;
     this.upM();
     let trav=this.M.TRAV*this.k.trav*(this.kd?this.kd.trav:1),elev=this.M.ELEV*this.k.elev*(this.kd?this.kd.elev:1);
-    if(!this.mod.drive)trav*=0.25+0.75*(this.k.sk?this.k.sk.reliable:0);
+    if(this.mod.drive<1){const b=this.mod.drive?.55:.25;trav*=b+(1-b)*(this.k.sk&&this.k.sk.reliable||0)}
     if(this.crew.gunner<=0){if(this.crew.commander>0){trav*=0.5;elev*=0.5}else{trav=0;elev=0}}
     if(this.player)gunHold(this,trav,elev,dt);
     // нужное направление ствола в мире (с баллистикой) переводим в систему корпуса: на склоне и при крене
@@ -4262,7 +4262,7 @@ class Tank{
   }
   muzzle(m,d){this.upM();this.barrel.localToWorld(m.set(this.T.tip+0.5,this.M.gyo||0,this.M.gz||0));d.set(1,0,0).transformDirection(this.barrel.matrixWorld)}
   canFire(){return !this.dead&&!this.fly&&this.st.reload<=0&&this.mod.breech&&(this.crew.gunner>0||this.crew.commander>0)}
-  reloadTime(){return this.M.RELOAD*this.k.reload*(this.kd?this.kd.rel:1)*(this.crew.loader>0?1:2.6)}
+  reloadTime(){return this.M.RELOAD*this.k.reload*(this.kd?this.kd.rel:1)*(this.crew.loader>0?1:2.6)*(this.mod.breech<1?1.35:1)}
   /* --- состояние каждый кадр --- */
   tick(dt){
     const s=this.st;this.stillT=Math.abs(s.v)<2?(this.stillT||0)+dt:0; // сколько стоит на месте (маскировочная сеть)
@@ -4273,7 +4273,8 @@ class Tank{
     const rc=s.recoil>0.82?(1-s.recoil)/0.18:s.recoil/0.82;this.barrel.position.x=-3.8*clamp(rc,0,1);
     if(s.reload>0&&!this.dead){s.reload-=dt;if(s.reload<=0){s.reload=0;if(this.player)S.reload()}}
     // ремонт гусениц
-    for(const k of ['L','R']){const m='track'+k;if(!this.mod[m]&&!this.dead){this.repair[k]-=dt;if(this.repair[k]<=0&&!RP.on){this.mod[m]=1;const L=this.links[k==='L'?-1:1];L.gap=null;this.placeLinks(k==='L'?-1:1);if(this.player)showMsg('Гусеница отремонтирована','')}}}
+    for(const k of ['L','R']){const m='track'+k;if(!this.mod[m]&&!this.dead){this.repair[k]-=dt;if(this.repair[k]<=0&&!RP.on){this.mod[m]=.5;const L=this.links[k==='L'?-1:1];L.gap=null;this.placeLinks(k==='L'?-1:1);if(this.player)showMsg('Гусеницу натянули','едет медленнее · ремкомплект починит до конца')}}}
+    this.selfFix(dt);
     // пожар
     if(this.burn>0){
       this.burn-=dt*(1+(this.k.sk?this.k.sk.fire:0)); // «Пожаротушение»
@@ -4344,8 +4345,8 @@ class Tank{
     const n=normalAt(this.G,h.ix,h.iy,h.iz,res.f.mask&~((1<<2)|(1<<3)|(1<<7)));
     const A=armorCalc(this,frame,p,n,res.L.d,type,calMM),ang=A.ang,nom=A.nom,eff=A.eff;
     out.eff=eff;out.angle=ang;out.nom=nom;
-    if(A.ric){out.kind='ricochet';out.n=n.clone().transformDirection(res.f.obj.matrixWorld);this.carve(frame,h.ix,h.iy,h.iz,0.6*cal,d);this.flush();return out}
-    if(pen<eff){out.kind='nopen';this.carve(frame,h.ix,h.iy,h.iz,1.05*cal,d);
+    if(A.ric){out.kind='ricochet';out.n=n.clone().transformDirection(res.f.obj.matrixWorld);this.dent(frame,h.ix,h.iy,h.iz,cal,d,n,1);this.flush();return out}
+    if(pen<eff){out.kind='nopen';this.dent(frame,h.ix,h.iy,h.iz,cal,d,n,explosive?2:0);
       // фугас без пробития: ударная волна и откол брони изнутри ранят экипаж и ломают модули рядом с местом разрыва
       if(explosive){const k=blastK(type,eff,calMM)*blastMul;
         if(k>0.02){const P0=o.clone().addScaledVector(d,h.t),nb=Math.round((2+6*k)*calMM/100);
@@ -4448,6 +4449,36 @@ class Tank{
     if(n)this.settle(fr,seeds);
     return n;
   }
+  // вмятина (непробитие) или борозда (рикошет): снаряд не прошёл, броня цела — снимаем только верхний слой, под ним блестит металл
+  dent(fr,ix,iy,iz,r,dir,n,ric){
+    const G=this.G,F=G.F,fam=FAM[fr],T=this.T;this.upM();
+    const dl=dir.clone().transformDirection(new THREE.Matrix4().copy(this.frameObj(fr).matrixWorld).invert()),nn=n.clone().normalize(),k=dl.dot(nn),t=dl.addScaledVector(nn,-k);
+    if(t.lengthSq()<.01)t.set(Math.abs(nn.y)<.8?0:1,Math.abs(nn.y)<.8?1:0,0).addScaledVector(nn,-(Math.abs(nn.y)<.8?nn.y:nn.x));t.normalize();const b=new V3().crossVectors(nn,t);
+    const L=ric===1?1.5+1.7*r:.95*r+.35,W=ric===1?.34+.26*r:L,D=ric===2?.22:ric?.3+.3*r:.36+.42*r,sh=ric===1?L*.55:0,ex=ric===1?L*1.9:L*(ric===2?2.6:1.55),rc=Math.ceil((ex+.4)*F),seeds=[],w=new V3();let cnt=0,ds=0;
+    const at=(a,b_,c)=>a<0||b_<0||c<0||a>=G.NX||b_>=G.NY||c>=G.NZ?0:this.grid[(a*G.NY+b_)*G.NZ+c],m=1.7;
+    for(let da=-rc;da<=rc;da++)for(let db=-rc;db<=rc;db++)for(let dc=-rc;dc<=rc;dc++){
+      const px=da/F,py=db/F,pz=dc/F,h=px*nn.x+py*nn.y+pz*nn.z;if(h<-D-.75||h>1.3)continue;
+      const u=px*t.x+py*t.y+pz*t.z-sh,v=px*b.x+py*b.y+pz*b.z,q=(u/L)*(u/L)+(v/W)*(v/W);if(Math.abs(u)>ex||Math.abs(v)>(ric===1?W*1.6:ex))continue;
+      const a=ix-G.i0+da,b_=iy-G.j0+db,c=iz-G.k0+dc,val=at(a,b_,c);if(!val||!((fam>>val)&1))continue;const id=(a*G.NY+b_)*G.NZ+c;
+      const dep=q<1?D*(1-q):0,ro=.82+R()*.36;
+      if(dep>.1&&h>-dep*ro&&at(Math.round(a-nn.x*m),Math.round(b_-nn.y*m),Math.round(c-nn.z*m))){ // под клеткой есть броня: насквозь вмятина не бывает
+        if(ds<9&&R()<.12){ds++;this.cellWorld(fr,ix+da,iy+db,iz+dc,w);const sp=50+R()*90;debris(w.x,w.y,w.z,(R()-.5)*sp+(ric===1?dir.x*sp:-dir.x*sp*.5),R()*sp*.8+15,(R()-.5)*sp+(ric===1?dir.z*sp:-dir.z*sp*.5),(1/F)*(.8+R()),2+R()*2,R()<.5?0x8f8f8b:T.PAL[this.cidx[id]])}
+        this.grid[id]=0;cnt++;this.dirtyCell(fr,a,b_,c);continue}
+      if(h<-dep-.55)continue;let col=0;
+      if(ric===1){const j=q+R()*.35;if(j<.85)col=T.STEEL;else if(j<1.35)col=T.STEEL2;else if(j<1.75)col=T.CHAR;else if(u>0&&Math.abs(v)<.22&&u<ex*(.75+R()*.25))col=T.STEEL2}
+      else{const g=Math.sqrt(q)+R()*.16;if(ric===2)col=g<1.1?T.BURNT:g<1.75?T.SCORCH:g<2.5&&R()<1.7-g*.6?T.CHAR:0;else col=g<.62?T.STEEL:g<1.08?T.STEEL2:g<1.32?T.CHAR:g<1.55&&R()<.35?T.CHAR:0}
+      if(col){this.cidx[id]=col;this.dirtyCell(fr,a,b_,c);if(q<1.4)seeds.push(id)}}
+    if(cnt)this.settle(fr,seeds);return cnt}
+  // отбитый ствол вернули на место: пушка снова целая
+  regun(){const G=this.G,B=this.T.gunBox,g0=this.T.G.grid,c0=this.T.cidx;let n=0;
+    for(let a=B[0];a<B[1];a++)for(let b=B[2];b<B[3];b++){let q=(a*G.NY+b)*G.NZ+B[4];for(let c=B[4];c<B[5];c++,q++){const v=g0[q];if(v!==5&&v!==6)continue;if(this.grid[q]!==v||this.cidx[q]!==c0[q]){this.grid[q]=v;this.cidx[q]=c0[q];n++}}}
+    this.gunLost=false;if(n){this.gunDirty=true;if(this.lm||this.lmJob)this.lmDrop();this.flush()}return n}
+  // починка узла: v=1 — как новый, v=.5 — на скорую руку, работает плохо
+  fix(k,v){if(k==='breech'&&(this.gunLost||v===1&&this.mod.breech<1))this.regun();this.mod[k]=v;delete this.fixT[k]}
+  // экипаж сам возится со сломанным: через время узел оживает, но в полсилы
+  selfFix(dt){if(this.dead||RP.on||phase!=='battle'||this._bench)return;
+    for(const k in SELF_T){if(this.mod[k])continue;const t=this.fixT[k]=(this.fixT[k]===undefined?(k==='breech'&&this.gunLost?SELF_GUN:SELF_T[k])*(this.k.rept||1):this.fixT[k])-dt;
+      if(t<=0){const lost=this.gunLost;this.fix(k,.5);if(this.player)showMsg(k==='breech'&&lost?'Ствол вернули на место':SELF_N[k]+' кое-как починили',SELF_W[k]+' · ремкомплект починит до конца')}}}
   /* ---- что больше ни за что не держится — падает ---- */
   settle(fr,seeds){
     const G=this.G,grid=this.grid,fam=FAM[fr],NZ=G.NZ,NYZ=G.NY*G.NZ,F=G.F;
@@ -4487,7 +4518,7 @@ class Tank{
     mx=(mx/cells.length+0.5)/F;my=(my/cells.length+0.5)/F;mz=(mz/cells.length+0.5)/F;
     const has=(i,j,k)=>set.has(i+','+j+','+k);
     const geo=VX.on?vxPart(list,F,[mx,my,mz],null,true):buildGeo(list,F,[mx,my,mz],(v,i,j,k)=>has(i,j,k),has,fr==='body');
-    for(const idx of cells){const [a,b,c]=dec(idx);if(this.grid[idx]===6&&fr==='gun')this.mod.breech=0;this.grid[idx]=0;this.dirtyCell(fr,a,b,c)}
+    for(const idx of cells){const [a,b,c]=dec(idx);if(this.grid[idx]===6&&fr==='gun'){this.mod.breech=0;this.gunLost=true;delete this.fixT.breech}this.grid[idx]=0;this.dirtyCell(fr,a,b,c)}
     const m=new THREE.Mesh(geoOf(geo),this.mat);m.castShadow=m.receiveShadow=true;m.userData.own=true;
     (fr==='gun'?this.barrel:obj).localToWorld(m.position.set(mx-pv[0],my-pv[1],mz-pv[2]));obj.getWorldQuaternion(m.quaternion);
     spawnPiece(m,new V3((R()-0.5)*25,8+R()*15,(R()-0.5)*25),new V3((R()-0.5)*2.5,(R()-0.5)*2.5,(R()-0.5)*2.5));
@@ -4554,7 +4585,7 @@ class Tank{
     const set=new Set(cells.map(q=>q[0]+','+q[1]+','+q[2])),has=(i,j,k)=>set.has(i+','+j+','+k);
     const list=cells.map(([i,j,k,idx])=>({x:i,y:j,z:k,c:this.T.PAL[this.cidx[idx]],wx:(i+0.5)/F,wy:(j+0.5)/F,wz:(k+0.5)/F}));
     const geo=buildGeo(list,F,[mx,my,mz],(v,i,j,k)=>has(i,j,k),has,false);
-    for(const q of cells)this.grid[q[3]]=0;this.gunDirty=true;
+    for(const q of cells)this.grid[q[3]]=0;this.gunDirty=true;this.gunLost=true;delete this.fixT.breech;
     this.upM();
     const m=new THREE.Mesh(geoOf(geo),this.mat);m.castShadow=true;m.userData.own=true;
     this.barrel.localToWorld(m.position.set(mx-this.T.GX,my-this.T.gy0,mz));this.barrel.getWorldQuaternion(m.quaternion);
@@ -4590,8 +4621,10 @@ class Tank{
   checkDeath(){if(!this.dead&&this.alive()<=1){this.dead=true;this.burn=Math.max(this.burn,6);this.mat.color.setRGB(0.45,0.43,0.4);onTankDead(this,'экипаж выведен из строя')}}
 }
 function player0(t){return t.player}
+// сколько секунд экипаж чинит узел сам; отбитый ствол дольше. Навык «Ремонт» ускоряет
+const SELF_T={engine:14,trans:14,drive:12,breech:16},SELF_GUN=35,SELF_N={engine:'Двигатель',trans:'Трансмиссию',drive:'Привод башни',breech:'Орудие'},SELF_W={engine:'едет медленнее',trans:'едет медленнее',drive:'башня крутится медленнее',breech:'стреляет реже и не так точно'};
 // что именно ломается на танке, пишется в реплей: только внешние вызовы, вложенные повторятся сами
-for(const n of ['carve','detachScreen','blowWheel','breakTrack','snapBarrel','detonate']){const f=Tank.prototype[n];Tank.prototype[n]=function(...a){if(RC.on&&!RC.d&&!(n==='detonate'&&this.dead&&this.fly))rcEv('o',tanks.indexOf(this),n,a.map(v=>v&&v.isVector3?{v:rcN(v)}:v&&v.ix!==undefined?{ix:v.ix,iy:v.iy,iz:v.iz}:typeof v==='number'?Math.round(v*1e3)/1e3:v));RC.d++;try{return f.apply(this,a)}finally{RC.d--}}}
+for(const n of ['carve','dent','regun','detachScreen','blowWheel','breakTrack','snapBarrel','detonate']){const f=Tank.prototype[n];Tank.prototype[n]=function(...a){if(RC.on&&!RC.d&&!(n==='detonate'&&this.dead&&this.fly))rcEv('o',tanks.indexOf(this),n,a.map(v=>v&&v.isVector3?{v:rcN(v)}:v&&v.ix!==undefined?{ix:v.ix,iy:v.iy,iz:v.iz}:typeof v==='number'?Math.round(v*1e3)/1e3:v));RC.d++;try{return f.apply(this,a)}finally{RC.d--}}}
 
 /* ================= ФИЗИКА ДВИЖЕНИЯ =================
    1 м = 10 единиц, g = 98. Танк — тяжёлый корпус на десяти пружинах-катках: пружины держат его над рельефом, отсюда
@@ -5258,7 +5291,7 @@ function shoot(tk){
   else s.reload=tk.reloadTime();
   if(tk.rage){tk.rage=false;s.reload*=1-tk.k.sk.rage} // «Кураж»
   s.reloadMax=s.reload;tk.muzzle(muzzle,gdir);
-  const disp=(tk.player?0.0006:[0.0019,0.0012,0.0008,tk.team===1?0.00025:0.00035][tk.ai?tk.ai.diff:1])*tk.k.disp*moveDisp(tk)*(tk.player?retK():1)*(tk.M.dispK||1);gdir.x+=(R()-0.5)*disp*2;gdir.y+=(R()-0.5)*disp*2;gdir.z+=(R()-0.5)*disp*2;gdir.normalize();
+  const disp=(tk.player?0.0006:[0.0019,0.0012,0.0008,tk.team===1?0.00025:0.00035][tk.ai?tk.ai.diff:1])*tk.k.disp*moveDisp(tk)*(tk.player?retK():tk.mod.breech<1?1.7:1)*(tk.M.dispK||1);gdir.x+=(R()-0.5)*disp*2;gdir.y+=(R()-0.5)*disp*2;gdir.z+=(R()-0.5)*disp*2;gdir.normalize();
   const tr=tracerNew(shellType(tk,kind)); // собственный ход танка прицел учитывает сам: снаряд летит туда, где маркер
   shells.push({p:muzzle.clone(),v:gdir.clone().multiplyScalar(shellV(tk,kind)),life:5,tr,owner:tk,run:0,kind,...crewShot(tk)});if(tk.player)tk.lastSh=shells[shells.length-1];S.shotBy&&S.shotBy(tk,cam.position.distanceTo(muzzle));
   s.recoil=1;phShot(tk);if(tk.player)retShot();
@@ -6044,7 +6077,7 @@ function update(dt){
   $('spd').textContent=P.dead?'наблюдение':Math.round(Math.abs(s.v)*0.36)+' км/ч';
   const rl=$('rel');
   if(P.dead){const inK=DEATH.t>=3.5&&DEATH.t<7&&V===DEATH.killer;rl.textContent=DEATH.t>=0&&DEATH.t<3.5?'Ваш танк уничтожен · огонь — пропустить':inK?'Вас уничтожил: '+V.name+' · '+V.M.name:V===P?'ваш подбитый танк · огонь — следующий':'наблюдение: '+V.name+' · '+V.M.name+' · огонь — следующий';rl.style.color=inK?'#ff6a5a':'#c9c6b2'}
-  else if(!P.mod.breech){rl.textContent='Орудие выведено';rl.style.color='#ff5a4a'}
+  else if(!P.mod.breech){rl.textContent=(P.gunLost?'Ствол отбит':'Орудие сломано')+' · чинят '+Math.max(1,Math.ceil(P.fixT.breech||0))+' с';rl.style.color='#ff5a4a'}
   else if(P.M.clip){const full=s.reload>0&&s.drum,left=full?0:s.clip;rl.textContent='Барабан '+left+'/'+P.M.clip+(s.reload>0?(full?' · перезарядка барабана ':' · следующий ')+s.reload.toFixed(1)+' с':isTouch?'':' · R — перезарядить');rl.style.color=s.reload>0?'#ffb347':'#9be37a'}
   else{rl.textContent=s.reload>0?'Перезарядка '+s.reload.toFixed(1)+' с':'Заряжено';rl.style.color=s.reload>0?'#ffb347':'#9be37a'}
   dmgT-=dt;if(dmgT<=0){dmgT=0.25;drawDmg();if(!$('board').hidden&&phase!=='loading')fillBoard()}
@@ -6053,10 +6086,11 @@ function update(dt){
 function drawDmg(){
   const P=player,m=P.mod,c=P.crew,ok='#9be37a',bad='#ff5a4a',warn='#ffb347';
   const row=(name,state,extra)=>`<span style="color:${state}">●</span> ${name}${extra?' <small>'+extra+'</small>':''}`;
+  const md=k=>m[k]?m[k]<1?[warn,'плохо']:[ok]:[bad,Math.ceil(P.fixT[k]===undefined?0:P.fixT[k])+'с'];
   $('dmg').innerHTML=[
-    row('Двигатель',m.engine?ok:bad),row('Трансмиссия',m.trans?ok:bad),
-    row('Гусеницы',(m.trackL&&m.trackR)?ok:warn,(!m.trackL?'Л '+Math.ceil(P.repair.L)+'с ':'')+(!m.trackR?'П '+Math.ceil(P.repair.R)+'с':'')),
-    row('Орудие',m.breech?ok:bad),row('Привод башни',m.drive?ok:bad),
+    row('Двигатель',...md('engine')),row('Трансмиссия',...md('trans')),
+    row('Гусеницы',m.trackL&&m.trackR?m.trackL<1||m.trackR<1?warn:ok:bad,(m.trackL&&m.trackR&&(m.trackL<1||m.trackR<1)?'плохо':'')+(!m.trackL?'Л '+Math.ceil(P.repair.L)+'с ':'')+(!m.trackR?'П '+Math.ceil(P.repair.R)+'с':'')),
+    row(P.gunLost?'Ствол отбит':'Орудие',...md('breech')),row('Привод башни',...md('drive')),
     row('Пожар',P.burn>0?bad:ok,P.burn>0?Math.ceil(P.burn)+'с':'нет'),
     row('Экипаж',CREW.every(k=>c[k]>=100)?ok:P.alive()>1?warn:bad,CREW.map(k=>({driver:'М',gunner:'Н',loader:'З',commander:'К'})[k]+(c[k]<=0?'✕':c[k]<100?'·':'')).join(' '))
   ].filter(r=>!isTouch||r.indexOf(ok)<0).join('<br>');   // на телефоне — только то, что сломано (как в Blitz)
@@ -6368,7 +6402,7 @@ const RET={b:0,hit:0,hk:'',rdy:0,last:0,sc:null,sz:0,a:1};
 const retK=()=>1+RET.b*3;
 function retTick(dt){const P=player;if(!P||!P.T)return;const s=P.st,q=P.k&&P.k.sk,dm=(P.k&&P.k.dispM)||1;
   const mv=Math.min(1,Math.abs(s.v)/P.M.VMAX)*.62*(1-(q?q.smooth||0:0)),hr=Math.min(1,Math.abs(s.w)/P.M.WMAX)*.42*(1-(q?q.turn||0:0)),tr=s.turning?Math.min(1,Math.abs(s.diff||0)*5)*.36*(1-(q?q.turret||0:0)):0,rk=Math.min(.35,(Math.abs(s.pv||0)+Math.abs(s.rv||0))*.5)+(s.air?.5:0);
-  const want=Math.min(1.15,(mv+hr+tr+rk)*dm);RET.b+=(want-RET.b)*Math.min(1,dt*(want>RET.b?9:1.75));if(RET.b<.004)RET.b=0;
+  const want=Math.min(1.15,(mv+hr+tr+rk)*dm+(P.mod.breech<1?.26:0));RET.b+=(want-RET.b)*Math.min(1,dt*(want>RET.b?9:1.75));if(RET.b<.004)RET.b=0;
   const r=s.reload>0;if(!r&&RET.last)RET.rdy=.45;RET.last=r;if(RET.rdy>0)RET.rdy-=dt;if(RET.hit>0)RET.hit-=dt}
 const retShot=()=>{RET.b=Math.min(1.3,RET.b+.75*phCal(player.M))};
 function retHit(k){rcEv('R',k);if(k!=='no')RC.shot=k==='kill'?2:Math.max(RC.shot||0,1);RET.hit=k==='kill'?.75:.42;RET.hk=k}
@@ -6790,8 +6824,8 @@ const BPT={heavy:['agr','agr','sup','care'],medium:['flk','flk','agr','sup'],lig
 function botChar(b){const ls=BPT[b.M.type]||BPT.medium,p=BPS[ls[R()*ls.length|0]],j=()=>.88+R()*.24;return {ag:p.ag+(R()-.5)*.4,id:p.id*j(),pk:p.pk+(R()<.35?1:0),wt:p.wt*j(),rx:p.rx*j()}}
 // расчёт справляется сам, без волшебства: ремкомплект чинит модули не чаще раза в минуту (как у игрока), а на место выбитого водителя или наводчика садится другой член экипажа
 function botFix(e,dt){const ai=e.ai,m=e.mod,c=e.crew,K=[1.8,1.4,1.1,1][ai.diff];
-  const md=!m.breech||!m.engine||!m.trans||!m.drive;
-  if(md&&seeClock-(ai.kitT||-99)>60){if((ai.fxT=(ai.fxT||(6+R()*6)*K)-dt)<=0){m.breech=m.engine=m.trans=m.drive=1;ai.kitT=seeClock;ai.fxT=0}}else ai.fxT=0;
+  const md=m.breech<1||m.engine<1||m.trans<1||m.drive<1;
+  if(md&&seeClock-(ai.kitT||-99)>60){if((ai.fxT=(ai.fxT||(6+R()*6)*K)-dt)<=0){for(const k of ['breech','engine','trans','drive'])if(m[k]<1)e.fix(k,1);ai.kitT=seeClock;ai.fxT=0}}else ai.fxT=0;
   const no=c.driver<=0?'driver':c.gunner<=0&&c.commander<=0?'gunner':'';
   if(no){if((ai.swT=(ai.swT||(9+R()*5)*K)-dt)<=0){ai.swT=0;const f=['loader','commander','gunner','driver'].find(k=>k!==no&&c[k]>0&&!(k==='gunner'&&c.commander<=0)&&!(k==='driver'));if(f){c[no]=c[f];c[f]=0}}}else ai.swT=0;
   ai.out=!m.breech||c.gunner<=0&&c.commander<=0;ai.hurt=e.alive()<=2||!m.engine||ai.out||e.burn>0}
@@ -7219,7 +7253,7 @@ for(const id in TREE_LAYOUT){const M=MODELS[id]||{},old=TREES[id]||[],pre0=MOD_N
       out.push({...o,col,row:i+1,kind,img:pre+(ik[Math.min(i+1,ik.length-1)]),req:prev});prev=uid})});
   TREES[id]=out}
 const CONS=[
-  {id:'rep',name:'Ремкомплект',kind:'ремонт',desc:'чинит все модули и гусеницы',about:'Сразу чинит все повреждённые модули — двигатель, трансмиссию, казённик орудия, привод башни — и обе гусеницы. Пригодится на любом танке: со сбитой гусеницей машина стоит на месте и становится лёгкой целью.',cd:60,price:2250},
+  {id:'rep',name:'Ремкомплект',kind:'ремонт',desc:'чинит все модули и гусеницы',about:'Сразу и до конца чинит все повреждённые модули — двигатель, трансмиссию, орудие, привод башни — и обе гусеницы. Отбитый ствол тоже вернётся. Пригодится на любом танке: со сбитой гусеницей машина стоит на месте и становится лёгкой целью.',cd:60,price:2250},
   {id:'med',name:'Аптечка',kind:'лечение',desc:'возвращает в строй весь экипаж',about:'Лечит всех раненых: командира, наводчика, механика-водителя и заряжающего. Раненый экипаж дольше перезаряжает орудие, хуже целится и медленнее водит танк.',cd:60,price:2250},
   {id:'ext',name:'Автоматический огнетушитель',kind:'пожар',desc:'сам тушит пожар, как только он начался',about:'Срабатывает сам в тот момент, когда танк загорелся, — нажимать ничего не нужно. Пожар быстро съедает прочность машины, поэтому огнетушитель часто спасает бой, особенно у танков с бензиновым двигателем.',cd:60,price:2250,auto:true},
   {id:'big',name:'Большой ремкомплект',kind:'всё сразу',desc:'разом чинит модули, лечит экипаж и тушит пожар',about:'Три в одном: одним нажатием чинит модули и гусеницы, лечит весь экипаж и тушит пожар. Дороже и перезаряжается дольше, зато освобождает два слота под другое снаряжение.',cd:90,price:7000},
@@ -7473,7 +7507,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.45.1-тест',104]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.46.0-тест',105]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -8970,8 +9004,8 @@ function useCons(cid,silent){
   if(phase!=='battle'||player.dead)return false;
   const c=consDef(cid);if(!c||!consSlots(PROF.tank).includes(cid))return false;
   const cd=consCD(cid);if(cd>0){if(!silent)showMsg(c.name,'перезарядка: ещё '+Math.ceil(cd)+' с');return false}
-  const P=player,dur=Math.round((c.dur||0)*(P.k.durk||1)*10)/10,brokenMods=Object.keys(P.mod).filter(k=>!P.mod[k]),hurt=CREW.some(x=>P.crew[x]<100);
-  const fixMods=()=>{for(const k in P.mod)P.mod[k]=1;P.repair.L=P.repair.R=0;for(const s of [-1,1]){P.links[s].gap=null;P.placeLinks(s)}};
+  const P=player,dur=Math.round((c.dur||0)*(P.k.durk||1)*10)/10,brokenMods=Object.keys(P.mod).filter(k=>P.mod[k]<1),hurt=CREW.some(x=>P.crew[x]<100);
+  const fixMods=()=>{for(const k in P.mod)P.fix(k,1);P.repair.L=P.repair.R=0;for(const s of [-1,1]){P.links[s].gap=null;P.placeLinks(s)}};
   if(cid==='rep'){if(!brokenMods.length){showMsg(c.name,'всё исправно — чинить нечего');return false}fixMods();showMsg(c.name,'модули и гусеницы в строю')}
   else if(cid==='med'){if(!hurt){showMsg(c.name,'экипаж цел — лечить некого');return false}for(const x of CREW)P.crew[x]=100;showMsg(c.name,'экипаж снова в строю')}
   else if(cid==='ext'){if(P.burn<=0){if(!silent)showMsg(c.name,'сработает сам при пожаре');return false}P.burn=0;showMsg(c.name,'пожар потушен автоматически')}
