@@ -2717,7 +2717,7 @@ const flash2=new THREE.PointLight(0xffa050,0,500,2);scene.add(flash2);
 /* ================= КУБИКИ БЕЗ ЛИШНИХ ГРАНЕЙ =================
    Раньше каждая видимая грань кубика была отдельной. Теперь соседние грани в одной плоскости склеены в большие прямоугольники,
    а цвет каждого кубика и затенение в углах видеокарта берёт из объёмной текстуры — той же сетки, по которой ломается броня. */
-const VX={on:renderer.capabilities.isWebGL2&&!/novx/.test(location.search+location.hash),spec:{value:1},sm:{value:1},ed:{value:.24},shN:{value:1.7},shB:{value:.0019},n:0};
+const VX={on:renderer.capabilities.isWebGL2&&!/novx/.test(location.search+location.hash),spec:{value:1},sm:{value:1},ed:{value:.1},shN:{value:1.7},shB:{value:.0019},n:0};
 // один прямоугольник: d — сторона, s — слой, (iu,jv) — угол, w×h — размер; vox — координаты в сетке, w — чьё затенение брать
 class VxOut{
   constructor(){this.p=[];this.n=[];this.c=[];this.v=[];this.i=[];this.q=0}
@@ -2866,7 +2866,7 @@ float vxShF(sampler2D m,vec2 sz,float bias,float rad,vec4 q){q.z+=bias;
  if(s<0.5||s>3.5)return s*0.25;
  s+=vxC1(m,u+vec2(0.0,-a.y),z)+vxC1(m,u-b,z)+vxC1(m,u+vec2(0.0,-b.y),z)+vxC1(m,u+vec2(b.x,-b.y),z)+vxC1(m,u+vec2(-a.x,0.0),z)+vxC1(m,u+vec2(-b.x,0.0),z)+vxC1(m,u,z)
   +vxC1(m,u+vec2(b.x,0.0),z)+vxC1(m,u+vec2(a.x,0.0),z)+vxC1(m,u+vec2(-b.x,b.y),z)+vxC1(m,u+vec2(0.0,b.y),z)+vxC1(m,u+b,z)+vxC1(m,u+vec2(0.0,a.y),z);
- return s/17.0;}
+ return smoothstep(0.22,0.78,s/17.0);}
 #endif
 #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
 uniform highp mat4 directionalShadowMatrix[NUM_DIR_LIGHT_SHADOWS];
@@ -2883,8 +2883,13 @@ vxFl=uSm>0.0&&vxK>0.0?1.0:mix(1.0,vxFl,1.0-smoothstep(0.1,0.24,abs(dot(normal,no
 if(uSpec>0.0&&vVx.w>0.5&&vVx.w<2.5){vec3 vd=normalize(vViewPosition),sl=directionalLights[0].direction,hh=normalize(sl+vd);
  float lit=clamp(dot(reflectedLight.directDiffuse,vec3(0.333))/max(dot(diffuseColor.rgb,vec3(0.333))*dot(directionalLights[0].color,vec3(0.333))*0.3183,0.02),0.0,1.0);
  float nh=max(dot(normal,hh),0.0),fr=pow(1.0-max(dot(normal,vd),0.0),4.0),cl=clamp(dot(diffuse,vec3(0.4)),0.0,1.0);
- reflectedLight.directSpecular+=directionalLights[0].color*mix(pow(nh,26.0)*0.34+pow(nh,6.0)*0.05,pow(nh,18.0)*0.075+pow(nh,5.0)*0.02,uSm*vxK)*lit*uSpec*cl*vxAo*vxFl*vxFl;
- reflectedLight.indirectSpecular+=vec3(0.62,0.72,0.84)*fr*mix(0.16,0.09,uSm*vxK)*uSpec*cl*vxAo*vxFl*vxFl;}
+ reflectedLight.directSpecular+=directionalLights[0].color*mix(pow(nh,20.0)*0.07+pow(nh,6.0)*0.02,pow(nh,14.0)*0.028+pow(nh,5.0)*0.012,uSm*vxK)*lit*uSpec*cl*min(vxAo,1.0)*vxFl*vxFl;
+ reflectedLight.indirectSpecular+=vec3(0.62,0.72,0.84)*fr*mix(0.07,0.05,uSm*vxK)*uSpec*cl*min(vxAo,1.0)*vxFl*vxFl;}
+if(vVx.w>0.5&&vVx.w<2.5){ // грани спорят сильнее: к солнцу светлее, от солнца темнее; самое яркое прижимаем, чтобы не выгорало в белое
+ float nl=max(dot(normal,directionalLights[0].direction),0.0);
+ reflectedLight.directDiffuse*=0.46+0.68*nl;reflectedLight.indirectDiffuse*=0.84;
+ float L=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(0.3,0.59,0.11)),g=L>0.6?(0.6+(L-0.6)/(1.0+(L-0.6)*1.8))/L:1.0;
+ reflectedLight.directDiffuse*=g;reflectedLight.indirectDiffuse*=g;reflectedLight.directSpecular*=g;reflectedLight.indirectSpecular*=g;}
 #endif`;
 function vxMat(tk,m,U){ // m — вид: V корпус и башня, W катки, F дальняя модель
   const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm,uEd:VX.ed,uShN:VX.shN,uShB:VX.shB};mt.userData.vx=X;
@@ -2896,7 +2901,7 @@ function vxMat(tk,m,U){ // m — вид: V корпус и башня, W кат�
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+VX_N).replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n'+VX_SH).replace('#include <lights_fragment_begin>',VX_LB)
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+VX_S)
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;','vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;')};
-  mt.customProgramCacheKey=()=>'vx7';return mt}
+  mt.customProgramCacheKey=()=>'vx8';return mt}
 function vxBind(mt,U,t){const X=mt.userData.vx,G=U.G;X.uVx.value=t||U.t;X.uVxP.value=U.pal;X.uVxS.value.set(G.NZ,G.NY,G.NX);X.uVxF.value=G.F}
 // материалы танка; узор камуфляжа общий у корпуса и дальней модели, у катков узора нет
 const VX_NO={cmOn:{value:0}};
@@ -2987,7 +2992,7 @@ POST.snap=(W,H1,cb)=>{const g=renderer.getContext(),r0=POST.sn||(POST.sn=new THR
 POST.free=()=>{if(POST.rt){POST.rt.dispose();POST.rt=null}if(POST.b){POST.b.forEach(b=>b.dispose());POST.b=null}};
 POST.draw=()=>{renderer.setRenderTarget(POST.rt);renderer.render(scene,cam);{const g=renderer.getContext();if(g.invalidateFramebuffer)g.invalidateFramebuffer(g.FRAMEBUFFER,[g.DEPTH_STENCIL_ATTACHMENT])}const ac=renderer.autoClear;renderer.autoClear=false;
   const gl=SET.glow&&SET.post&&shPhase()&&HEAT.l<2?1:0;if(gl){mB.uniforms.t.value=POST.rt.texture;mB.uniforms.d.value.set(1/POST.w,1/POST.h);draw(mB,POST.b[0]);const bw=POST.b[0].width,bh=POST.b[0].height;for(const r of [1,2.2]){mG.uniforms.t.value=POST.b[0].texture;mG.uniforms.d.value.set(r/bw,0);draw(mG,POST.b[1]);mG.uniforms.t.value=POST.b[1].texture;mG.uniforms.d.value.set(0,r/bh);draw(mG,POST.b[0])}}
-  const u=mF.uniforms;u.t.value=POST.rt.texture;u.tB.value=gl?POST.b[0].texture:null;u.uGl.value=gl?1.15:0;u.uAa.value=SET.aa?1:0;u.uGr.value=shPhase()&&SET.post?1:0;u.uSh.value=POST.w<innerWidth*DPR_B*.98?.2:.13;draw(mF,null);renderer.autoClear=ac}}
+  const u=mF.uniforms;u.t.value=POST.rt.texture;u.tB.value=gl?POST.b[0].texture:null;u.uGl.value=gl?1.15:0;u.uAa.value=SET.aa?1:0;u.uGr.value=shPhase()&&SET.post?1:0;u.uSh.value=POST.w<innerWidth*DPR_B*.98?.2:.155;draw(mF,null);renderer.autoClear=ac}}
 // огонь горящего танка подсвечивает землю и броню рядом
 function fireLight(){if(!SET.post||!shPhase()||flash2.intensity>.95)return;let b=null,bd=700;for(const t of tanks){if(!(t.burn>0)||t._bench)continue;const d=Math.hypot(t.st.x-cam.position.x,t.st.z-cam.position.z);if(d<bd){bd=d;b=t}}
   if(!b)return;const k=performance.now()/1000;flash2.position.set(b.st.x,(b.st.gy||0)+34,b.st.z);flash2.intensity=.42+.1*Math.sin(k*17)*Math.sin(k*7.3+1)}
@@ -3141,7 +3146,7 @@ float envSh(sampler2D m,vec2 sz,float bias,float rad,vec4 c){vec2 e=abs(c.xy-.5)
  if(ed<.485&&c.z<1.){float z=c.z+bias;vec2 t=c.xy*sz,b=floor(t),f=t-b;b=(b+.5)/sz;vec2 o=1./sz;vec3 wx=vec3(1.-f.x,1.,f.x);
   float q0=envC(m,b-o,z),q1=envC(m,b+vec2(o.x,-o.y),z),q2=envC(m,b+vec2(-o.x,o.y),z),q3=envC(m,b+o,z),qs=q0+q1+q2+q3;
   if(qs<.5||qs>3.5)s=qs*.25;else{
-  s=dot(wx,vec3(q0,envC(m,b+vec2(0.,-o.y),z),q1))*(1.-f.y)+dot(wx,vec3(envC(m,b+vec2(-o.x,0.),z),envC(m,b,z),envC(m,b+vec2(o.x,0.),z)))+dot(wx,vec3(q2,envC(m,b+vec2(0.,o.y),z),q3))*f.y;s*=.25;}}
+  s=dot(wx,vec3(q0,envC(m,b+vec2(0.,-o.y),z),q1))*(1.-f.y)+dot(wx,vec3(envC(m,b+vec2(-o.x,0.),z),envC(m,b,z),envC(m,b+vec2(o.x,0.),z)))+dot(wx,vec3(q2,envC(m,b+vec2(0.,o.y),z),q3))*f.y;s*=.25;s=smoothstep(.17,.83,s);}}
 #ifdef ENV_GND
  return mix(min(s,gBk.r),gBk.g,k);
 #else
@@ -5984,15 +5989,17 @@ function worldFx(dt,vs){
   for(let i=feed.length-1;i>=0;i--){feed[i].ttl-=dt;if(feed[i].ttl<=0){feed.splice(i,1);btFeed()}}
   sun.position.set(vs.x+260,520,vs.z+180);sun.target.position.set(vs.x,0,vs.z);
 }
+const REV_T={on:false};
 function update(dt){
   const P=player,s=P.st;
   // --- игрок едет (в отсчёте стоим) ---
   let thr=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1);
   let steer=clamp((keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)-joy.x,-1,1);
   // джойстик влево — танк едет влево: вперёд, на месте и при скатывании поворачивает нос, на заднем ходу уходит корма
-  // назад-влево: танк уезжает назад и влево. Работает, только когда джойстик явно вниз (ниже 28° от горизонтали) и танк уже не катится вперёд;
-  // разворот на месте, торможение и скатывание с горы не переворачиваются
-  if(SET.revT&&thr<0&&steer){const a=Math.atan2(-thr,Math.abs(steer)),m=clamp((a-.47)/.11,0,1)*clamp((4-s.v)/6,0,1);steer*=1-2*m}
+  // назад-влево: танк уезжает назад и влево. Едешь вперёд и дёрнул назад — сперва тормозит прямо, нос не водит, потом сразу идёт куда джойстик.
+  // Почти вбок (полого) — разворот на месте без отката; граница с запасом, чтобы дрожащий палец не перекидывал поворот
+  if(SET.revT&&thr<0&&steer){const a=Math.atan2(-thr,Math.abs(steer));REV_T.on=REV_T.on?a>.24:a>.38;
+    if(REV_T.on)steer*=-clamp((14-s.v)/12,0,1);else if(s.v<8)thr=0}else REV_T.on=false;
   if(SET.cf&&thr>.12&&Math.abs(steer)<.06&&!camS.free&&!P.dead&&!P.M.yawLim){const df=wrap(camS.yaw-s.yaw);if(Math.abs(df)>.05)steer=clamp(df*2.2,-1,1)*(Math.abs(df)>1.2?1:.8)}
   // ПТ-САУ: если цель за пределами сектора наводки — корпус доворачивается сам (как в Blitz)
   if(P.M.yawLim&&!P.dead&&Math.abs(steer)<0.05&&Math.abs(P.st.aimOver||0)>0.01)steer=clamp(P.st.aimOver*4,-1,1)*(Math.abs(thr)<0.05?1:0.6);
@@ -7507,7 +7514,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.46.0-тест',105]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.46.1-тест',106]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
