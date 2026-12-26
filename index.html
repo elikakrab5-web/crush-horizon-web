@@ -4845,7 +4845,7 @@ const SDEF=[
   {c:'ctl',t:'seg',k:'joyFix',n:'Джойстик',d:'Динамический появляется там, где коснулся пальцем. Фиксированный стоит на месте',o:[[1,'Фиксированный'],[0,'Динамический']],tc:1},
   {c:'ctl',t:'seg',k:'dz',n:'Отзывчивость джойстика',d:'Меньше отзывчивость, больше защита от случайных движений пальца',o:[[.22,'Низкая'],[.14,'Средняя'],[.07,'Высокая']],tc:1},
   {c:'ctl',t:'sw',k:'cf',n:'Движение вслед за камерой',d:'Едешь вперёд, и танк сам поворачивает туда, куда смотрит камера'},
-  {c:'ctl',t:'sw',k:'revI',n:'Инверсия при заднем ходе',d:'Выключена: джойстик влево — нос всегда влево. Включена: назад влево уходит корма, как у машины'},
+  {c:'ctl',t:'sw',k:'revT',n:'Назад — куда джойстик',d:'Включено: тянешь назад-влево — танк едет назад и влево. Выключено: влево поворачивает нос, а танк уходит вправо'},
   {c:'ctl',t:'h',n:'Прицеливание'},
   {c:'ctl',t:'rng',k:'sens',n:'Чувствительность камеры',min:.3,max:2.5,step:.05,f:pct},
   {c:'ctl',t:'rng',k:'zsens',n:'Чувствительность в прицеле',d:'Отдельно для снайперского режима, чтобы точно доводить',min:.3,max:2.5,step:.05,f:pct},
@@ -4895,7 +4895,7 @@ const NS_M=[['ic','Иконка типа'],['lv','Уровень танка'],['
 const NS_MP={std:{a:{ic:1,lv:0,md:0,nk:1,ds:1,dm:0,rl:0},e:{ic:1,lv:0,md:0,nk:1,ds:1,dm:0},d:{ic:0,lv:0,md:0,nk:0,ds:0}},alt:{a:{ic:1,lv:1,md:1,nk:1,ds:1,dm:1,rl:1},e:{ic:1,lv:1,md:1,nk:1,ds:1,dm:1},d:{ic:1,lv:0,md:1,nk:0,ds:0}}};
 const NS_SG={gm:0,gc:0,cm:0,lm:0,tb:0,cl:0};
 const nsCp=o=>JSON.parse(JSON.stringify(o));
-const SET_BASE={rec:1,recN:20,notch:0,anim:1,aiV:2,diffE:3,diffA:3,assist:isTouch?1:0,dyn:1,dynM:.4,life:30,fps:0,shake:1,showFps:0,aa:isTouch?0:1,camo:1,cb:0,sens:1,zsens:1,invY:0,joySz:1,joyFix:0,dz:.14,revI:0,cf:0,lockB:1,f2:1,eye:1,left:0,swp:0,lay:{},vol:.85,sfx:1,eng:1,mus:1,hmus:.8,mini:1,ros:1,feedOn:1,marker:1,rng:1,tmr:1,hitm:1,stt:1,srs:2,hds:0,hints:1,dmF:1,chB:1,rec:1,heat:1,smo:1,tuned:0};
+const SET_BASE={rec:1,recN:20,notch:0,anim:1,aiV:2,diffE:3,diffA:3,assist:isTouch?1:0,dyn:1,dynM:.4,life:30,fps:0,shake:1,showFps:0,aa:isTouch?0:1,camo:1,cb:0,sens:1,zsens:1,invY:0,joySz:1,joyFix:0,dz:.14,revT:1,cf:0,lockB:1,f2:1,eye:1,left:0,swp:0,lay:{},vol:.85,sfx:1,eng:1,mus:1,hmus:.8,mini:1,ros:1,feedOn:1,marker:1,rng:1,tmr:1,hitm:1,stt:1,srs:2,hds:0,hints:1,dmF:1,chB:1,rec:1,heat:1,smo:1,tuned:0};
 const SET_DEF=()=>Object.assign(nsCp(SET_BASE),{mk:nsCp(NS_MP.std),sg:nsCp(NS_SG)},isTouch?PRESETS.mid:PRESETS.high);
 // на телефоне: картинка не выше 1.5× (дальше разница не видна, а нагрузка растёт квадратично), HUD — 1.25×
 const DPR_B=Math.min(devicePixelRatio,isTouch?1.5:2),HUD_D=Math.min(devicePixelRatio,isTouch?1.25:2);
@@ -5956,8 +5956,10 @@ function update(dt){
   // --- игрок едет (в отсчёте стоим) ---
   let thr=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1);
   let steer=clamp((keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)-joy.x,-1,1);
-  // джойстик влево — нос влево, куда бы танк ни катился. Инверсия заднего хода — только по желанию и только от джойстика вниз, не от скорости
-  if(SET.revI&&thr<0)steer*=1-2*clamp((-thr-.05)/.25,0,1);
+  // джойстик влево — танк едет влево: вперёд, на месте и при скатывании поворачивает нос, на заднем ходу уходит корма
+  // назад-влево: танк уезжает назад и влево. Работает, только когда джойстик явно вниз (ниже 28° от горизонтали) и танк уже не катится вперёд;
+  // разворот на месте, торможение и скатывание с горы не переворачиваются
+  if(SET.revT&&thr<0&&steer){const a=Math.atan2(-thr,Math.abs(steer)),m=clamp((a-.47)/.11,0,1)*clamp((4-s.v)/6,0,1);steer*=1-2*m}
   if(SET.cf&&thr>.12&&Math.abs(steer)<.06&&!camS.free&&!P.dead&&!P.M.yawLim){const df=wrap(camS.yaw-s.yaw);if(Math.abs(df)>.05)steer=clamp(df*2.2,-1,1)*(Math.abs(df)>1.2?1:.8)}
   // ПТ-САУ: если цель за пределами сектора наводки — корпус доворачивается сам (как в Blitz)
   if(P.M.yawLim&&!P.dead&&Math.abs(steer)<0.05&&Math.abs(P.st.aimOver||0)>0.01)steer=clamp(P.st.aimOver*4,-1,1)*(Math.abs(thr)<0.05?1:0.6);
@@ -7471,7 +7473,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.45.0-тест',103]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.45.1-тест',104]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
