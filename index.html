@@ -2720,7 +2720,7 @@ const flash2=new THREE.PointLight(0xffa050,0,500,2);scene.add(flash2);
 /* ================= КУБИКИ БЕЗ ЛИШНИХ ГРАНЕЙ =================
    Раньше каждая видимая грань кубика была отдельной. Теперь соседние грани в одной плоскости склеены в большие прямоугольники,
    а цвет каждого кубика и затенение в углах видеокарта берёт из объёмной текстуры — той же сетки, по которой ломается броня. */
-const VX={on:renderer.capabilities.isWebGL2&&!/novx/.test(location.search+location.hash),spec:{value:1},sm:{value:1},ed:{value:.1},shN:{value:1.7},shB:{value:.0019},n:0};
+const VX={on:renderer.capabilities.isWebGL2&&!/novx/.test(location.search+location.hash),spec:{value:1},sm:{value:1},ed:{value:.1},tx:{value:null},txK:{value:0},shN:{value:1.7},shB:{value:.0019},n:0};
 // один прямоугольник: d — сторона, s — слой, (iu,jv) — угол, w×h — размер; vox — координаты в сетке, w — чьё затенение брать
 class VxOut{
   constructor(){this.p=[];this.n=[];this.c=[];this.v=[];this.i=[];this.q=0}
@@ -2849,6 +2849,48 @@ function vxPal(P){const d=new Uint8Array(64*4);for(let i=0;i<P.length&&i<64;i++)
 // данные модели для видеокарты
 function vxModel(T){const G=T.G,U={G,t:vxTex(G,vxPack(G.grid,T.cidx,new Uint8Array(G.grid.length*4),G)),pal:vxPal(T.PAL)};return U}
 /* ---- материал ---- */
+/* ================= ТЕКСТУРА БРОНИ =================
+   Рисуется кодом при запуске, файлов не нужно. Плитка 512×512 без швов: R — пятна и зерно краски, G — где краска стёрта (чем больше, тем раньше сойдёт), B и A — уклон мелких неровностей */
+function txMake(){
+  const S=512,N=S*S,H=new Float32Array(N),T=new Float32Array(N),C=new Float32Array(N);let sd=77123;const rn=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
+  const noise=(A,f,k,fy)=>{const g=fy||f,L=new Float32Array(f*g);for(let i=0;i<L.length;i++)L[i]=rn()-.5;const X=new Int32Array(S),W=new Float32Array(S);for(let x=0;x<S;x++){const q=x*f/S,i=q|0,t=q-i;X[x]=i;W[x]=t*t*(3-2*t)}
+    for(let y=0;y<S;y++){const q=y*g/S,j=q|0,t0=q-j,t=t0*t0*(3-2*t0),a=j*f,b=((j+1)%g)*f;for(let x=0;x<S;x++){const i=X[x],i2=(i+1)%f,w=W[x],u=L[a+i]+(L[a+i2]-L[a+i])*w,v=L[b+i]+(L[b+i2]-L[b+i])*w;A[y*S+x]+=(u+(v-u)*t)*k}}};
+  // краска: крупные выгоревшие пятна, мелкая крапинка
+  noise(T,5,.55);noise(T,11,.4);noise(T,29,.3);noise(T,83,.24);noise(T,200,.3);
+  // неровности: вмятины проката, шершавость литья
+  noise(H,9,1.5);noise(H,21,.9);noise(H,64,.5);noise(H,150,.34);noise(H,256,.2);
+  // сколы: мелкие рваные пятна, собраны кучками
+  const G=new Float32Array(N);noise(G,6,1);noise(G,13,.5);noise(C,41,.42);noise(C,97,.5);noise(C,190,.5);noise(C,256,.25);for(let i=0;i<N;i++)C[i]=.36+C[i]*.62+G[i]*.42;
+  // царапины: тонкие, пучками в одну сторону
+  const put=(x,y,k,h)=>{const i=((y%S+S)%S|0)*S+((x%S+S)%S|0);if(C[i]<k)C[i]=k;H[i]-=h;T[i]+=h*.12};
+  for(let b=0;b<30;b++){const bx=rn()*S,by=rn()*S,ba=(rn()-.5)*1.1+(rn()<.25?1.5:0),n=1+(rn()*4|0);for(let q=0;q<n;q++){let x=bx+(rn()-.5)*46,y=by+(rn()-.5)*46,a=ba+(rn()-.5)*.22;const l=14+rn()*rn()*120,cv=(rn()-.5)*.004,k=.5+rn()*.34;for(let t=0;t<l;t++){const e=Math.min(1,Math.min(t,l-t)/9);put(x,y,k*(.72+.28*e),.5*e);x+=Math.cos(a);y+=Math.sin(a);a+=cv}}}
+  // вмятины от осколков: кратер с содранным краем
+  for(let b=0;b<11;b++){const cx=rn()*S,cy=rn()*S,r=1.8+rn()*rn()*4,R0=Math.ceil(r*1.7);for(let y=-R0;y<=R0;y++)for(let x=-R0;x<=R0;x++){const d=Math.hypot(x,y)/r;if(d>1.6)continue;const i=((cy+y+S)%S|0)*S+((cx+x+S)%S|0);H[i]+=d<1?-(1-d*d)*1.1:(1.6-d)*.3;if(d<1.05)C[i]=Math.max(C[i],.66+.2*(1-d));T[i]-=d<.7?.12:0}}
+  const D=new Uint8Array(N*4),q=v=>v<0?0:v>255?255:v;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,o=i*4,gx=H[y*S+(x+1)%S]-H[y*S+(x+S-1)%S],gy=H[((y+1)%S)*S+x]-H[((y+S-1)%S)*S+x];D[o]=q(128+T[i]*200);D[o+1]=q(C[i]*255);D[o+2]=q(128+gx*105);D[o+3]=q(128+gy*105)}
+  const t=new THREE.DataTexture(D,S,S,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+if(VX.on)VX.tx.value=txMake();
+const TX_F=`
+uniform sampler2D uTx;uniform float uTxK;float txMt=0.0,txNs=0.0;vec3 vxNg=vec3(0.0);float vxSp=1.0,vxEg=0.0,vxFr=1.0;
+// p — место на танке в единицах игры, n — сторона листа, eg — кромка, ao — затенение
+vec3 txPaint(vec3 c,vec3 p,vec3 dx,vec3 dy,vec3 n,float eg,float ao){
+  const float K=0.036;vec3 a=abs(n),w=a*a;w*=w;w*=step(0.2,w/(w.x+w.y+w.z));w/=w.x+w.y+w.z;
+  vec4 t=vec4(0.0);vec3 g=vec3(0.0);vec4 q;p*=K;dx*=K;dy*=K;
+  if(w.x>0.0){q=textureGrad(uTx,p.zy+vec2(n.x>0.0?0.37:0.0,0.0),dx.zy,dy.zy);t+=q*w.x;g.zy+=(q.ba-0.5)*w.x;}
+  if(w.z>0.0){q=textureGrad(uTx,p.xy+vec2(n.z>0.0?0.61:0.13,0.0),dx.xy,dy.xy);t+=q*w.z;g.xy+=(q.ba-0.5)*w.z;}
+  if(w.y>0.0){q=textureGrad(uTx,p.xz+vec2(0.0,0.29),dx.xz,dy.xz);t+=q*w.y;g.xz+=(q.ba-0.5)*w.y;}
+  vec2 u=a.x>a.z?p.zy:p.xy,ux=a.x>a.z?dx.zy:dx.xy,uy=a.x>a.z?dy.zy:dy.xy;if(a.y>max(a.x,a.z)){u=p.xz;ux=dx.xz;uy=dy.xz;}
+  float m=textureGrad(uTx,u*0.23+0.4,ux*0.23,uy*0.23).r-0.5,side=1.0-a.y;
+  float s=textureGrad(uTx,vec2(u.x*1.3,u.y*0.09),vec2(ux.x*1.3,ux.y*0.09),vec2(uy.x*1.3,uy.y*0.09)).r-0.5;
+  float L=dot(c,vec3(0.3,0.59,0.11)),pt=max(smoothstep(0.15,0.22,L)*(1.0-smoothstep(1.22,1.36,c.r/max(c.g,0.01))),txMt); // на резине и саже краски нет
+  c*=1.0+(t.r-0.5)*0.62+m*0.5+0.06;                                              // зерно и выгоревшие пятна
+  c*=1.0-0.27*(1.0-txNs)*side*smoothstep(0.03,0.3,s+m*0.35);c=mix(c,vec3(dot(c,vec3(0.3,0.59,0.11))),0.16+0.2*clamp(m+0.3,0.0,1.0));                           // потёки сверху вниз
+  c=mix(c,c*vec3(0.62,0.52,0.4),smoothstep(0.12,0.5,ao)*(0.55+m));            // грязь в углах и стыках
+  c=mix(c,vec3(0.3,0.26,0.19)*(0.6+L),(1.0-txNs)*max(n.y,0.0)*smoothstep(-0.05,0.3,m+(t.r-0.5)*0.3)*0.3); // пыль на крыше
+  float th=0.6-0.045*eg-0.16*m-0.12*txMt,ch=smoothstep(th,th+0.05,t.g)*pt,rm=smoothstep(th-0.07,th,t.g)*pt*(1.0-ch)*(1.0-0.6*txMt);
+  c=mix(c,c*vec3(0.55,0.4,0.3),rm*0.75);                                      // ржавая кайма
+  c=mix(c,vec3(0.44,0.425,0.4)*(0.85+(t.r-0.5)*0.9)*(1.0-0.35*txMt),ch*0.88);                     // голый металл
+  vxNg=g;vxSp=clamp(1.0+(t.r-0.5)*1.6-ao+ch*2.2,0.25,3.5);return c;}`;
 const VX_V=`attribute vec4 vox;attribute vec4 vq;varying vec4 vVx;varying vec4 vQt;`,VX_F=`
 uniform highp sampler3D uVx;uniform sampler2D uVxP;uniform vec3 uVxS;uniform float uVxF;uniform float uSpec;uniform float uSm;uniform float uEd;uniform float uShN;uniform float uShB;uniform highp mat3 normalMatrix;vec3 vxD=vec3(0.0,1.0,0.0);float vxK=0.0;varying vec4 vVx;varying vec4 vQt;varying vec3 vCmP;varying vec3 vCmN;
 float vxAo=1.0,vxFl=1.0;
@@ -2864,7 +2906,8 @@ vec3 vxColor(vec3 vc){
   float fm=max(fw.x,max(fw.y,fw.z)),far=clamp(1.6-fm,0.0,1.0);
   if(vVx.w<2.5)vxFl=clamp(1.2/max(fm,0.01),0.25,1.0); // ступенька тоньше пикселя: гасим, чтобы броня не искрила точками
   vec3 h=fract(c*vec3(0.1031,0.1030,0.0973));h+=dot(h,h.yxz+33.33);k*=0.99+(fract((h.x+h.y)*h.z)-0.5)*(0.1-0.045*uSm)*far;
-  if(vVx.w<2.5){vxAo=tx.g>0.78?1.0+uEd*far:1.0-0.95*tx.g;}
+  vxFr=far;
+  if(vVx.w<2.5){vxEg=tx.g>0.78?1.0:0.0;vxAo=tx.g>0.78?1.0+uEd*far:1.0-0.95*tx.g;}
   else vxAo=vc.g;
   return k*(vVx.w<2.5?vc:vec3(1.0))*vxAo;}`;
 /* блеск: солнце на броне и отражение неба под острым углом. Тень и копоть его гасят */
@@ -2886,15 +2929,26 @@ vec4 vxShC(vec4 q,vec3 nv){if(vVx.w>2.5)return q;vec3 nw=normalize((vec4(nv,0.0)
  q.xyz+=mat3(directionalShadowMatrix[0])*nw*uShN;q.z-=uShB;return q;}
 #endif
 `,VX_LB=THREE.ShaderChunk.lights_fragment_begin.replace(/vDirectionalShadowCoord\s*\[ i \]/,'vxShC(vDirectionalShadowCoord[ i ],normal)').replace('directionalLightShadow.shadowRadius','directionalLightShadow.shadowRadius*2.1').replace('getShadow( directionalShadowMap[ i ]','vxShF( directionalShadowMap[ i ]');
+/* звенья гусеницы: потёртая сталь с землёй; у каждого звена свой кусок рисунка */
+function txLinks(mt){if(!VX.on)return mt;mt.onBeforeCompile=sh=>{sh.uniforms.uTx=VX.tx;sh.uniforms.uTxK=VX.txK;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vTp;varying vec3 vTn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTp=position;vTn=normal;\n#ifdef USE_INSTANCING\nvTp+=vec3(float(gl_InstanceID)*5.37,0.0,float(gl_InstanceID)*2.71);\n#endif');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTp;varying vec3 vTn;'+TX_F).replace('#include <color_fragment>','#include <color_fragment>\n{vec3 tdx=dFdx(vTp),tdy=dFdy(vTp);if(uTxK>0.0){txMt=1.0;txNs=1.0;diffuseColor.rgb=txPaint(diffuseColor.rgb/max(diffuse,vec3(0.05)),vTp,tdx,tdy,normalize(vTn),0.0,0.15)*diffuse;}}')};
+  mt.customProgramCacheKey=()=>'txl1';return mt}
+const TX_A=`
+{vec3 tp=vVx.xyz/uVxF,tdx=dFdx(tp),tdy=dFdy(tp),tw=abs(tdx)+abs(tdy);
+ if(uTxK>0.0&&vVx.w>0.5){txNs=step(2.5,vVx.w);vec3 tn=vxK>0.0?vxD:(tw.x<=tw.y&&tw.x<=tw.z?vec3(1.0,0.0,0.0):tw.y<=tw.z?vec3(0.0,1.0,0.0):vec3(0.0,0.0,1.0));
+  diffuseColor.rgb=mix(diffuseColor.rgb,txPaint(diffuseColor.rgb/max(diffuse,vec3(0.05)),tp,tdx,tdy,tn,vxEg*vxFr,clamp(1.0-vxAo,0.0,1.0))*diffuse,uTxK);}}
+`;
 const VX_N=`
 if(uSm>0.0&&vxK>0.0){ // общий наклон брони: из сетки танка в экран поворотом части и танка
  vec4 qt=normalize(vQt);vec3 dq=vxD+2.0*cross(qt.xyz,cross(qt.xyz,vxD)+qt.w*vxD);vec3 ns=normalize(normalMatrix*dq);normal=normalize(mix(normal,ns,uSm*vxK*smoothstep(-0.75,-0.4,dot(ns,normal))));}
+if(uTxK>0.0){vec4 qt=normalize(vQt);vec3 gg=vxNg+2.0*cross(qt.xyz,cross(qt.xyz,vxNg)+qt.w*vxNg);normal=normalize(normal-(normalMatrix*gg)*1.1*uTxK);}
 `,VX_S=`
 #if NUM_DIR_LIGHTS>0
 vxFl=uSm>0.0&&vxK>0.0?1.0:mix(1.0,vxFl,1.0-smoothstep(0.1,0.24,abs(dot(normal,normalize(vViewPosition)))));reflectedLight.directDiffuse*=vxFl*mix(1.0,0.84,uSm*vxK);
 if(uSpec>0.0&&vVx.w>0.5&&vVx.w<2.5){vec3 vd=normalize(vViewPosition),sl=directionalLights[0].direction,hh=normalize(sl+vd);
  float lit=clamp(dot(reflectedLight.directDiffuse,vec3(0.333))/max(dot(diffuseColor.rgb,vec3(0.333))*dot(directionalLights[0].color,vec3(0.333))*0.3183,0.02),0.0,1.0);
- float nh=max(dot(normal,hh),0.0),fr=pow(1.0-max(dot(normal,vd),0.0),4.0),cl=clamp(dot(diffuse,vec3(0.4)),0.0,1.0);
+ float nh=max(dot(normal,hh),0.0),fr=pow(1.0-max(dot(normal,vd),0.0),4.0),cl=clamp(dot(diffuse,vec3(0.4)),0.0,1.0)*vxSp;
  reflectedLight.directSpecular+=directionalLights[0].color*mix(pow(nh,20.0)*0.07+pow(nh,6.0)*0.02,pow(nh,14.0)*0.028+pow(nh,5.0)*0.012,uSm*vxK)*lit*uSpec*cl*min(vxAo,1.0)*vxFl*vxFl;
  reflectedLight.indirectSpecular+=vec3(0.62,0.72,0.84)*fr*mix(0.07,0.05,uSm*vxK)*uSpec*cl*min(vxAo,1.0)*vxFl*vxFl;}
 if(vVx.w>0.5&&vVx.w<2.5){ // грани спорят сильнее: к солнцу светлее, от солнца темнее; самое яркое прижимаем, чтобы не выгорало в белое
@@ -2904,20 +2958,20 @@ if(vVx.w>0.5&&vVx.w<2.5){ // грани спорят сильнее: к солн
  reflectedLight.directDiffuse*=g;reflectedLight.indirectDiffuse*=g;reflectedLight.directSpecular*=g;reflectedLight.indirectSpecular*=g;}
 #endif`;
 function vxMat(tk,m,U){ // m — вид: V корпус и башня, W катки, F дальняя модель
-  const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm,uEd:VX.ed,uShN:VX.shN,uShB:VX.shB};mt.userData.vx=X;
+  const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm,uEd:VX.ed,uShN:VX.shN,uShB:VX.shB,uTx:VX.tx,uTxK:VX.txK};mt.userData.vx=X;
   mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,X);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+VX_V+'varying vec3 vCmP;varying vec3 vCmN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCmP=position;vCmN=normal;{int vk=int(vox.w+0.5),vd=(vk>>2)&7,va=vd>>1;float vs=(vd&1)==0?1.0:-1.0,vu=(vk&32)!=0?-0.03:0.03,vv=(vk&64)!=0?-0.03:0.03;vec3 ve=va==0?vec3(-0.5*vs,vu,vv):va==1?vec3(vv,-0.5*vs,vu):vec3(vu,vv,-0.5*vs);int vf=vk&3;vVx=vec4(vf==0?vox.xyz:vox.xyz+ve,float(vf));vQt=(vk&128)!=0?vq:vec4(0.0,0.0,0.0,1.0);}');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+CM_GLSL.replace('varying vec3 vCmP;','').replace('varying vec3 vCmN;','')+VX_F)
-      .replace('#include <color_fragment>','vec3 vxC=vxColor(vColor);diffuseColor.rgb*=vxC;\n'+CM_APPLY.replace('vec3 vc=vColor;','vec3 vc=vxC;'))
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+CM_GLSL.replace('varying vec3 vCmP;','').replace('varying vec3 vCmN;','')+TX_F+VX_F)
+      .replace('#include <color_fragment>','vec3 vxC=vxColor(vColor);diffuseColor.rgb*=vxC;\n'+CM_APPLY.replace('vec3 vc=vColor;','vec3 vc=vxC;')+TX_A)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=cmGlowV;')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+VX_N).replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n'+VX_SH).replace('#include <lights_fragment_begin>',VX_LB)
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+VX_S)
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;','vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;')};
-  mt.customProgramCacheKey=()=>'vx8';return mt}
+  mt.customProgramCacheKey=()=>'vx9';return mt}
 function vxBind(mt,U,t){const X=mt.userData.vx,G=U.G;X.uVx.value=t||U.t;X.uVxP.value=U.pal;X.uVxS.value.set(G.NZ,G.NY,G.NX);X.uVxF.value=G.F}
 // материалы танка; узор камуфляжа общий у корпуса и дальней модели, у катков узора нет
 const VX_NO={cmOn:{value:0}};
-function vxSetup(tk){if(!VX.on||!tk.GEO||!tk.GEO.vx)return;if(!tk.mV){const U=camoInstall(tk.mat),N={};for(const k in U)N[k]={value:U[k].value};N.cmOn={value:0};tk.mV=vxMat(tk,'V',U);tk.mW=vxMat(tk,'W',N);tk.mF=vxMat(tk,'F',U);tk.mM=vxMat(tk,'M',U)}
+function vxSetup(tk){if(!VX.on||!tk.GEO||!tk.GEO.vx)return;if(!tk.mV){const U=camoInstall(tk.mat),N={};for(const k in U)N[k]={value:U[k].value};N.cmOn={value:0};tk.mV=vxMat(tk,'V',U);tk.mW=vxMat(tk,'W',N);tk.mF=vxMat(tk,'F',U);tk.mM=vxMat(tk,'M',U);if(!tk.matW){tk.matW=txLinks(new THREE.MeshLambertMaterial({vertexColors:true}));tk.matW.color=tk.mat.color;for(const s in tk.links||{})if(tk.links[s]&&tk.links[s].im)tk.links[s].im.material=tk.matW}}
   const g=tk.GEO;vxBind(tk.mV,g.vx);vxBind(tk.mW,g.vx);vxBind(tk.mF,g.vxF);vxBind(tk.mM,g.vxM||g.vx);for(const m of [tk.mV,tk.mW,tk.mF,tk.mM]){m.transparent=tk.mat.transparent;m.opacity=tk.mat.opacity;m.depthWrite=tk.mat.depthWrite}}
 /* ---- повреждения: у подбитого места своя копия текстуры, на видеокарту уходит только изменившийся кусок ---- */
 const VX_D0={t:{dispose(){}}};
@@ -4885,7 +4939,7 @@ const BSTAT={hits:0,pens:0,mods:0,shots:0};
 /* ================= настройки ================= */
 // пресеты графики: одним нажатием выставляют сразу всё. lod — с какого расстояния танк рисуется упрощённо (10 единиц = 1 м)
 const PRESETS_={min:{q:1,sh:0,res:.4,fx:.5,draw:4500,life:10,anim:0,lod:170,trk:0,scr:0,ani:1},low:{q:1,sh:0,res:.5,fx:.5,draw:4500,life:10,anim:0,lod:230,trk:0,scr:1,ani:1},mid:{q:2,sh:1,res:.75,fx:.5,draw:6500,life:30,anim:1,lod:310,trk:1,scr:1,ani:2},high:{q:3,sh:1,res:1,fx:1,draw:9000,life:30,anim:1,lod:460,trk:1,scr:1,ani:4},ultra:{q:3,sh:2,res:1,fx:1,draw:12000,life:60,anim:1,lod:640,trk:1,scr:1,ani:16}};
-const PRESETS=PRESETS_;for(const [n,p,g,b,r] of [['min',0,0,0,0],['low',1,0,0,0],['mid',1,0,1,1],['high',1,1,1,2],['ultra',1,1,1,2]])Object.assign(PRESETS[n],{post:p,glow:g,spec:b,grs:r});PRESETS.mid.lod=400;PRESETS.high.lod=560;PRESETS.ultra.lod=800;for(const [n,e] of [['min',0],['low',0],['mid',1],['high',1],['ultra',1]])PRESETS[n].env=e;
+const PRESETS=PRESETS_;for(const [n,p,g,b,r] of [['min',0,0,0,0],['low',1,0,0,0],['mid',1,0,1,1],['high',1,1,1,2],['ultra',1,1,1,2]])Object.assign(PRESETS[n],{post:p,glow:g,spec:b,grs:r});PRESETS.mid.lod=400;PRESETS.high.lod=560;PRESETS.ultra.lod=800;for(const [n,e] of [['min',0],['low',0],['mid',1],['high',1],['ultra',1]]){PRESETS[n].env=e;PRESETS[n].btx=e}
 const pct=v=>Math.round(v*100)+'%';
 const NS_T=[['acc','Общие'],['gfx','Графика'],['ctl','Управление'],['mrk','Маркеры'],['hud','Бой'],['oth','Другое']];
 // t: seg — выбор из списка, sw — переключатель, rng — ползунок, go — переход, h — заголовок раздела
@@ -4902,6 +4956,7 @@ const SDEF=[
   {c:'gfx',t:'sw',k:'post',n:'Киношные цвета и чёткость',d:'Глубже тени, теплее свет, резче картинка при низком разрешении'},
   {c:'gfx',t:'sw',k:'glow',n:'Свечение огня',d:'Выстрелы, трассеры и взрывы светятся',off:()=>!SET.post},
   {c:'gfx',t:'sw',k:'smo',n:'Плавный свет на броне',d:'Наклонная броня без полос и ряби от кубиков'},
+  {c:'gfx',t:'sw',k:'btx',n:'Текстура брони',d:'Сколы, царапины, потёки и пыль на краске'},
   {c:'gfx',t:'sw',k:'spec',n:'Блеск брони',d:'Солнце и небо отражаются на танках'},
   {c:'gfx',t:'seg',k:'env',n:'Земля и природа',d:'Рисунок земли и камня, потёки на стенах. Простая быстрее на слабом телефоне',o:[[0,'Простая'],[1,'Красивая']]},
   {c:'gfx',t:'seg',k:'grs',n:'Трава',d:'Растёт вокруг твоего танка. В снайперском прицеле скрыта',o:[[0,'Выкл'],[1,'Обычная'],[2,'Густая']]},
@@ -4992,6 +5047,7 @@ try{const s=JSON.parse(localStorage.getItem('t62a_settings')||'null');if(s){
   // настройки прошлых версий: новые строки берём из ближайшего пресета, размер кнопок переносим в раскладку
   if(s.lod===undefined){const p=PRESETS[s.q===1?'low':s.sh===2?'ultra':s.q===3?'high':'mid'];for(const k of ['lod','trk','scr','ani'])s[k]=p[k];if(s.shake)s.shake=1;if(s.btn&&s.btn!==1)s.btS=s.btn}
   if(s.post===undefined){const p=PRESETS[s.q===1?s.res<.45?'min':'low':s.sh===2?'ultra':s.q===3?'high':'mid'];for(const k of ['post','glow','spec','grs','lod'])s[k]=p[k]}
+  if(s.btx===undefined)s.btx=PRESETS[s.q===1?s.res<.45?'min':'low':s.sh===2?'ultra':s.q===3?'high':'mid'].btx;
   if(s.env===undefined)s.env=PRESETS[s.q===1?s.res<.45?'min':'low':s.sh===2?'ultra':s.q===3?'high':'mid'].env;
   const mk=s.mk||{},sg=s.sg||{};delete s.mk;delete s.sg;Object.assign(SET,s);for(const g in SET.mk)Object.assign(SET.mk[g],mk[g]);Object.assign(SET.sg,sg);if(!SET.lay||typeof SET.lay!=='object')SET.lay={}}
   if(!SET.aiV){SET.aiV=2;SET.diffE=3;try{localStorage.setItem('t62a_settings',JSON.stringify(SET))}catch(_){}}}catch(_){}
@@ -5001,7 +5057,7 @@ function saveSet(){try{localStorage.setItem('t62a_settings',JSON.stringify(SET))
 let nsAni=0;
 function applySettings(){
   try{const r=document.documentElement.style,v=[null,'0px','28px','46px'][SET.notch|0];if(v===null){r.removeProperty('--sl');r.removeProperty('--sr')}else{r.setProperty('--sl',v);r.setProperty('--sr',v)}}catch(_){}
-  GFX.fx=SET.fx;GFX.life=SET.life;GFX.shadow=SET.sh;VX.spec.value=SET.spec?1:0;VX.sm.value=SET.smo===0?0:1;SHC.x=1e9;envSet(SET.env);
+  GFX.fx=SET.fx;GFX.life=SET.life;GFX.shadow=SET.sh;VX.spec.value=SET.spec?1:0;VX.sm.value=SET.smo===0?0:1;VX.txK.value=SET.btx?1:0;SHC.x=1e9;envSet(SET.env);
   sun.castShadow=SET.sh>0;const ms=SET.sh>1?2048:1024;
   if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   deb.castShadow=SET.sh>1;
@@ -6282,7 +6338,7 @@ Tank.prototype.flush=recWrap(Tank.prototype.flush,'пробоины_сетка')
 function recGpu(){const x=PFR.gx,g=renderer.getContext();if(!x)return;const dj=PFR.gq.length&&g.getParameter(x.GPU_DISJOINT_EXT);while(PFR.gq.length){const q=PFR.gq[0];if(!g.getQueryParameter(q,g.QUERY_RESULT_AVAILABLE))break;if(!dj){PFR.S.gp+=g.getQueryParameter(q,g.QUERY_RESULT)/1e6;PFR.S.gn++}g.deleteQuery(q);PFR.gq.shift()}}
 const recZero=()=>({n:0,ms:0,wr:0,cp:0,sec:{},gp:0,gn:0,cl:0,tr:0,sc:0,st:0,rn:0});
 function recDev(){const g=renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=navigator;return {ua:n.userAgent,gpu:e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER),cores:n.hardwareConcurrency,ram:n.deviceMemory,screen:[screen.width,screen.height],win:[innerWidth,innerHeight],dpr:devicePixelRatio,dprB:DPR_B,maxTex:renderer.capabilities.maxTextureSize,gpuTimer:!!PFR.gx}}
-const recSet=()=>{const o={};for(const k of ['q','sh','res','fx','draw','life','anim','lod','trk','scr','ani','aa','fps','dyn','dynM','heat','post','glow','spec','grs','env','camo','tuned','tuneMs'])o[k]=SET[k];o.preset=Object.keys(PRESETS).find(n=>Object.keys(PRESETS[n]).every(k=>PRESETS[n][k]===SET[k]))||'вручную';return o};
+const recSet=()=>{const o={};for(const k of ['q','sh','res','fx','draw','life','anim','lod','trk','scr','ani','aa','fps','dyn','dynM','heat','post','glow','spec','btx','grs','env','camo','tuned','tuneMs'])o[k]=SET[k];o.preset=Object.keys(PRESETS).find(n=>Object.keys(PRESETS[n]).every(k=>PRESETS[n][k]===SET[k]))||'вручную';return o};
 function recStart(){Object.assign(PFR,{on:true,b:false,t0:recNow(),last:0,rows:[],hit:[],bench:[],long:[],S:recZero(),tot:recZero(),dts:[],st:[],gq:[],cur:{},pr:renderer.info.programs.length,map:PROF.map||'std',tank:player.mid,dead:0,gx:renderer.capabilities.isWebGL2?renderer.getContext().getExtension('EXT_disjoint_timer_query_webgl2'):null,b0:0,b1:0,md:0,nf:0,pc:null,pj:0});
   PFR.dev=recDev();PFR.set0=recSet();renderer.info.autoReset=false;PFR.bat=[];recBat('начало');if(!PFR.po&&window.PerformanceObserver)try{PFR.po=new PerformanceObserver(l=>{if(PFR.on&&!PFR.b)for(const e of l.getEntries())if(PFR.long.length<200)PFR.long.push([rc1((e.startTime-PFR.t0)/1e3),Math.round(e.duration)])});PFR.po.observe({entryTypes:['longtask']})}catch(_){}}
 function recBat(k){try{navigator.getBattery&&navigator.getBattery().then(b=>{PFR.bat&&PFR.bat.push([k,Math.round(b.level*100),b.charging?1:0])}).catch(()=>{})}catch(_){}}
@@ -7583,7 +7639,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.48.0-тест',109]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.49.0-тест',110]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -8609,7 +8665,7 @@ function cmRefOf(tk){const id=tk.mid;if(CM_REF[id])return CM_REF[id];const sats=
   return CM_REF[id]={ref:n?sl/n:0.33,s0,med}}
 function camoApply(tk,id){
   // катки — отдельным материалом без узора (цвет общий с корпусом: подбитый танк темнеет целиком)
-  if(!tk.matW){tk.matW=new THREE.MeshLambertMaterial({vertexColors:true});tk.matW.color=tk.mat.color;for(const w of tk.wheels||[])if(w.m)w.m.material=tk.matW;for(const s in tk.links||{})if(tk.links[s]&&tk.links[s].im)tk.links[s].im.material=tk.matW}
+  if(!tk.matW){tk.matW=txLinks(new THREE.MeshLambertMaterial({vertexColors:true}));tk.matW.color=tk.mat.color;for(const w of tk.wheels||[])if(w.m)w.m.material=tk.matW;for(const s in tk.links||{})if(tk.links[s]&&tk.links[s].im)tk.links[s].im.material=tk.matW}
   const U=camoInstall(tk.mat),c=CM_BY[id];
   if(!c){U.cmOn.value=0;return}
   U.cmOn.value=1;U.cmPat.value=c.pat;U.cmSc.value=c.sc;const rf=cmRefOf(tk);U.cmRef.value=rf.ref;U.cmS0.value=rf.s0;(window.__cmStats=window.__cmStats||{})[tk.mid]=rf;
