@@ -1677,6 +1677,8 @@ body.koOn #hangarUI{visibility:hidden!important}body.koOn #hangarUI *{animation-
 #nsBt .blW{background:rgba(14,17,20,.93)}
 .rgU{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:8;width:max-content;max-width:calc(100vw - 210px);text-align:center;pointer-events:none;font-family:Montserrat,sans-serif}.rgU .b{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.rgU button{pointer-events:auto;min-width:0;min-height:0;height:38px;margin:0;padding:0 11px;border:0;border-radius:2px 9px 2px 9px;background:rgba(20,24,28,.78);color:#fff;font:600 12px Montserrat,sans-serif;box-shadow:none;text-transform:none;letter-spacing:0}.rgU button.on{background:#c0392b}.rgU p{display:inline-block;margin:5px 0 0;padding:5px 10px;border-radius:6px;background:rgba(0,0,0,.62);color:#e6ebef;font:500 12px/1.35 Montserrat,sans-serif}.rgU p b{font-weight:700}.rgU p.g{box-shadow:inset 0 -2px 0 #58c46a}.rgU p.y{box-shadow:inset 0 -2px 0 #ffc14a}.rgU p.r{box-shadow:inset 0 -2px 0 #ff5a4a}
 body.rng:not(.inHangar) :is(#rosA,#rosE,#tbar,#tabBtn,#mini,#capB,#feed){display:none!important}.rgS{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;max-height:56vh;overflow-y:auto}body:not(.rng) .rgU,body.cdl .rgU{display:none}
+.blT.ch small{color:#ffcf8a}#hangarUI .blT .sg button,#nsBt .blT .sg button{min-width:54px;height:40px}
+#hmLg{position:fixed;left:50%;bottom:max(74px,calc(env(safe-area-inset-bottom) + 74px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.55);color:#e6ebef;font:600 11px/1.2 Montserrat,sans-serif;white-space:nowrap;pointer-events:none}#hmLg[hidden]{display:none}#hmLg i{width:11px;height:11px;border-radius:2px;margin-left:8px}#hmLg i:first-child{margin-left:0}
 .nsW{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:Montserrat,sans-serif;overflow:hidden;pointer-events:auto}
 .nsBg{position:absolute;inset:0;z-index:-1;background:rgba(16,19,23,.86);overflow:hidden}#nsBt .nsBg{background:rgba(12,15,18,.88)}.nsBg i{position:absolute;inset:-24px;background-size:cover;background-position:50% 60%;filter:blur(9px) brightness(.4) saturate(.85)}
 :is(.nsW,#nsEd,.nsSg) button{min-width:0;min-height:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-family:Montserrat,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
@@ -2961,15 +2963,15 @@ function txLinks(mt){if(!VX.on)return mt;mt.onBeforeCompile=sh=>{sh.uniforms.uTx
   mt.customProgramCacheKey=()=>'txl2';return mt}
 // цвет брони: зелёный пробьёт, жёлтый пополам, красный нет; серо-синий — экран, каток, гусеница
 const HM_F=`
-uniform float uHm;uniform highp sampler3D uHmT;uniform vec4 uHmA;uniform float uHmB;uniform float uHmK;`;
+uniform float uHm;uniform highp sampler3D uHmT;uniform vec4 uHmA;uniform float uHmB;uniform float uHmK;uniform vec4 uHmO;uniform vec3 uHmQ;`;
 const HM_A=`
-if(uHm>0.0&&vVx.w>0.5){vec4 ht=texelFetch(uHmT,ivec3(floor(vVx.xyz)).zyx,0);float hv=vVx.w>2.5?255.0:floor(ht.r*255.0+0.5);
- if(hv>0.5){vec3 hc=vec3(0.36,0.46,0.6);
+if(uHm>0.0&&vVx.w>0.5){vec4 ht=texelFetch(uHmT,ivec3(floor((floor(vVx.xyz)+0.5+uHmO.xyz)*uHmO.w)-uHmQ).zyx,0);float hv=vVx.w>2.5?255.0:floor(ht.r*255.0+0.5);
+ if(hv>0.5){vec3 hc=vec3(0.36,0.46,0.6),hs=vec3(0.0,1.0,0.0);
   if(hv<253.0){vec3 hn=normalize(ht.gba*255.0-128.0+vec3(0.0001));vec4 qt=normalize(vQt);
-   hn=normalize(normalMatrix*(hn+2.0*cross(qt.xyz,cross(qt.xyz,hn)+qt.w*hn)));float nom=hv*uHmK,an=degrees(acos(clamp(abs(dot(hn,normalize(vViewPosition))),0.0,1.0))),ef=nom/max(cos(radians(max(0.0,an-uHmA.y))),0.12),q=uHmA.x/ef;
+   hn=normalize(normalMatrix*(hn+2.0*cross(qt.xyz,cross(qt.xyz,hn)+qt.w*hn)));hs=dot(hn,vViewPosition)<0.0?-hn:hn;float nom=hv*uHmK,an=degrees(acos(clamp(abs(dot(hn,normalize(vViewPosition))),0.0,1.0))),ef=nom/max(cos(radians(max(0.0,an-uHmA.y))),0.12),q=uHmA.x/ef;
    if(uHmB>0.0&&1.0-ef/uHmB>0.3)q=max(q,1.0);if(an>uHmA.z&&uHmA.w<=3.0*nom)q=0.0;
-   hc=q<1.0?mix(vec3(0.9,0.1,0.07),vec3(1.0,0.76,0.05),smoothstep(0.86,0.97,q)):mix(vec3(1.0,0.76,0.05),vec3(0.12,0.82,0.2),smoothstep(1.03,1.14,q));}
-  float hl=dot(gl_FragColor.rgb,vec3(0.3,0.59,0.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,hc*(0.3+1.25*hl),0.78*uHm);}}
+   hc=q<1.0?mix(vec3(0.9,0.1,0.07),vec3(1.0,0.76,0.05),smoothstep(0.88,0.93,q)):mix(vec3(1.0,0.76,0.05),vec3(0.12,0.82,0.2),smoothstep(1.07,1.12,q));}
+  float hl=hv<253.0?0.62+0.38*clamp(dot(hs,normalize(vec3(0.25,0.75,0.6))),0.0,1.0):0.35+1.1*dot(gl_FragColor.rgb,vec3(0.3,0.59,0.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,hc*hl,(hv<253.0?0.9:0.75)*uHm);}}
 `;
 const TX_A=`
 {vec3 tp=vVx.xyz/uVxF,tdx=dFdx(tp),tdy=dFdy(tp),tw=abs(tdx)+abs(tdy);
@@ -2997,7 +2999,7 @@ if(vVx.w>0.5&&vVx.w<2.5){ // грани спорят сильнее: к солн
 #endif`;
 const HM_T0=(()=>{const t=new THREE.Data3DTexture(new Uint8Array(1),1,1,1);t.format=THREE.RedFormat;t.type=THREE.UnsignedByteType;t.unpackAlignment=1;t.needsUpdate=true;return t})();
 function vxMat(tk,m,U){ // m — вид: V корпус и башня, W катки, F дальняя модель
-  const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm,uEd:VX.ed,uShN:VX.shN,uShB:VX.shB,uTx:VX.tx,uTxK:VX.txK,uHm:{value:0},uHmT:{value:HM_T0},uHmA:{value:new THREE.Vector4()},uHmB:{value:0},uHmK:{value:4}};mt.userData.vx=X;
+  const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.color=tk.mat.color;const X={uVx:{value:null},uVxP:{value:null},uVxS:{value:new V3(1,1,1)},uVxF:{value:1},uSpec:VX.spec,uSm:VX.sm,uEd:VX.ed,uShN:VX.shN,uShB:VX.shB,uTx:VX.tx,uTxK:VX.txK,uHm:{value:0},uHmT:{value:HM_T0},uHmA:{value:new THREE.Vector4()},uHmB:{value:0},uHmK:{value:4},uHmO:{value:new THREE.Vector4(0,0,0,1)},uHmQ:{value:new V3()}};mt.userData.vx=X;
   mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,X);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+VX_V+'varying vec3 vCmP;varying vec3 vCmN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCmP=position;vCmN=normal;{int vk=int(vox.w+0.5),vd=(vk>>2)&7,va=vd>>1;float vs=(vd&1)==0?1.0:-1.0,vu=(vk&32)!=0?-0.03:0.03,vv=(vk&64)!=0?-0.03:0.03;vec3 ve=va==0?vec3(-0.5*vs,vu,vv):va==1?vec3(vv,-0.5*vs,vu):vec3(vu,vv,-0.5*vs);int vf=vk&3;vVx=vec4(vf==0?vox.xyz:vox.xyz+ve,float(vf));vQt=(vk&128)!=0?vq:vec4(0.0,0.0,0.0,1.0);}');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+CM_GLSL.replace('varying vec3 vCmP;','').replace('varying vec3 vCmN;','')+TX_F+VX_F+HM_F)
@@ -3810,7 +3812,7 @@ const SCREEN_MM={2:8,3:25,7:20};
 const SH_RULE={ap:{norm:5,ric:70},apcr:{norm:2,ric:70},heat:{norm:0,ric:80},he:{norm:0,ric:99},hesh:{norm:0,ric:99}};
 // по какому правилу считать наклон и рикошет: у Т-62А и Grille 15 основной снаряд подкалиберный
 const shellRule=(owner,kind)=>{const t=shellType(owner,kind);return t==='ap'&&owner&&owner.M&&owner.M.baseApcr?'apcr':t};
-const shellType=(owner,kind)=>kind==='apcr'&&owner&&owner.M&&owner.M.hesh?'hesh':kind==='apcr'&&owner&&owner.M&&owner.M.heat?'heat':kind||'ap';
+const shellType=(owner,kind)=>owner&&owner.M&&owner.M.ty&&owner.M.ty[kind]?owner.M.ty[kind]:kind==='apcr'&&owner&&owner.M&&owner.M.hesh?'hesh':kind==='apcr'&&owner&&owner.M&&owner.M.heat?'heat':kind||'ap';
 function armorCalc(tk,frame,p,n,dir,type,calMM){
   const cos=Math.abs(dir.x*n.x+dir.y*n.y+dir.z*n.z),ang=Math.acos(clamp(cos,0,1))*180/Math.PI;
   const R_=SH_RULE[type]||SH_RULE.ap,nom=tk.M.armor(frame==='body'?'hull':frame,p,n)*(tk.k&&tk.k.arm||1); // arm — «Усиленная броня»
@@ -3857,8 +3859,8 @@ const zoned=(Z,f)=>{const g=function(fr,p,n){const k=f(fr,p,n),o=this&&this.az;r
 const armorMM=zoned({gun:['Маска и ствол',180,'t',[]],t0:['Лоб башни',242,'t',['t0']],t1:['Скулы башни',200,'t',[]],t2:['Борт башни',153,'t',['t1']],t3:['Корма башни',65,'t',['t2']],tr:['Крыша башни',40,'t',[]],h0:['Лоб корпуса',102,'h',['h0']],h1:['Борт корпуса',79,'h',['h1']],h2:['Корма корпуса',45,'h',['h2']],hr:['Крыша корпуса',30,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return 'gun';
   if(frame==='turret'){if(n.y>0.8)return 'tr';const a=Math.abs(Math.atan2(p.z,p.x-cx))*180/Math.PI;return a<35?'t0':a<65?'t1':a<110?'t2':'t3'}
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>23&&n.x>0.3)return 'h0';if(p.x<-26&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>23&&n.x>0.3&&n.y>-0.6)return 'h0';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-26&&n.x<-0.3)return 'h2';return 'h1';
 });
 
 /* ================= ИС-7: броня и модули ================= */
@@ -3882,8 +3884,8 @@ const IS7_TUR=[
 const armorIS7=zoned({gun:['Маска и ствол',250,'t',[]],t0:['Лоб башни',350,'t',['t0']],t1:['Скулы башни',280,'t',[]],t2:['Борт башни',185,'t',['t1']],t3:['Корма башни',94,'t',['t2']],tr:['Крыша башни',30,'t',[]],h0:['Лоб корпуса',150,'h',['h0']],h1:['Борт, верх',150,'h',['h1']],h1b:['Борт, низ',100,'h',[]],h2:['Корма корпуса',70,'h',['h2']],hr:['Крыша корпуса',30,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return 'gun';
   if(frame==='turret'){if(n.y>0.8)return 'tr';const a=Math.abs(Math.atan2(p.z,p.x-IS7.cx))*180/Math.PI;return a<30?'t0':a<60?'t1':a<115?'t2':'t3'}
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>21&&n.x>0.3)return 'h0';if(p.x<-29&&n.x<-0.3)return 'h2';return p.y>10.5?'h1':'h1b';
+  if(p.x>21&&n.x>0.25&&n.y>-0.6)return 'h0';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-29&&n.x<-0.3)return 'h2';return p.y>10.5?'h1':'h1b';
 });
 /* ================= ИСУ-152: броня и модули ================= */
 const ISU_HULL=[
@@ -3904,7 +3906,7 @@ const ISU_TUR=[
 ];
 const armorISU=zoned({gun:['Маска и ствол',120,'t',[]],t0:['Лоб рубки',90,'t',['t0']],t1:['Борт рубки',75,'t',['t1']],t2:['Корма рубки',60,'t',['t2']],tr:['Крыша рубки',30,'t',[]],h0:['Лоб корпуса',90,'h',['h0']],h1:['Борт корпуса',90,'h',['h1']],h2:['Корма корпуса',60,'h',['h2']],hr:['Крыша корпуса',25,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return 'gun';
-  if(n.y>0.75)return p.y>18?'tr':'hr';if(n.y<-0.6)return 'hb';
+  if(p.x>28&&n.x>0.3&&n.y>-0.6&&p.y<=18)return 'h0';if(n.y>0.75)return p.y>18?'tr':'hr';if(n.y<-0.6)return 'hb';
   if(p.y>10.2)return n.x>0.4?'t0':p.x<-3&&n.x<-0.4?'t2':'t1';
   if(p.x>28&&n.x>0.3)return 'h0';if(p.x<-26&&n.x<-0.3)return 'h2';return 'h1';
 });
@@ -3928,8 +3930,8 @@ const E100_TUR=[
 const armorE100=zoned({gun:['Маска и ствол',250,'t',[]],t0:['Лоб башни',240,'t',['t0']],t1:['Борт башни',200,'t',['t1']],t2:['Корма башни',150,'t',['t2']],tr:['Крыша башни',40,'t',[]],h0:['Лоб корпуса, верх',200,'h',['h0']],h0b:['Лоб корпуса, низ',150,'h',[]],h1:['Борт корпуса',120,'h',['h1']],h2:['Корма корпуса',150,'h',['h2']],hr:['Крыша корпуса',40,'h',[]],hb:['Днище',40,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return 'gun';
   if(frame==='turret'){if(n.y>0.8)return 'tr';const a=Math.abs(Math.atan2(p.z,p.x-E100.cx))*180/Math.PI;return a<35?'t0':a<125?'t1':'t2'}
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>30&&p.y>10&&n.x>0.3)return 'h0';if(p.x>36&&n.x>0.3)return 'h0b';if(p.x<-40&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>30&&p.y>10&&n.x>0.3&&n.y>-0.6)return 'h0';if(p.x>36&&n.x>0.3&&n.y>-0.6)return 'h0b';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-40&&n.x<-0.3)return 'h2';return 'h1';
 });
 /* ================= AMX 50 B: броня и модули ================= */
 const AMX_HULL=[
@@ -3951,8 +3953,8 @@ const AMX_TUR=[
 const armorAMX=zoned({gun:['Маска и ствол',80,'t',[]],t0:['Лоб башни',100,'t',['t0']],t1:['Борт башни',50,'t',['t1']],t2:['Корма башни',30,'t',['t2']],tr:['Крыша башни',30,'t',[]],tl:['Низ башни (погон)',50,'t',[]],h0:['Лоб корпуса',120,'h',['h0']],h1:['Борт корпуса',40,'h',['h1']],h2:['Корма корпуса',30,'h',['h2']],hr:['Крыша корпуса',30,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return p.x>14?'gun':n.y>0.7?'tr':n.x>0.45?'t0':n.x<-0.5?'t2':'t1'; // верхняя качающаяся башня и ствол
   if(frame==='turret')return 'tl';
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>18&&n.x>0.15||p.x>28&&n.x>0.3)return 'h0';if(p.x<-30&&n.x<-0.3)return 'h2';return 'h1';
+  if(n.y>-0.6&&(p.x>18&&n.x>0.15||p.x>28&&n.x>0.3))return 'h0';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-30&&n.x<-0.3)return 'h2';return 'h1';
 });
 /* ================= модели техники ================= */
 const TYPES={heavy:{n:'Тяжёлый танк',s:'ТТ'},medium:{n:'Средний танк',s:'СТ'},light:{n:'Лёгкий танк',s:'ЛТ'},td:{n:'ПТ-САУ',s:'ПТ'},spg:{n:'САУ',s:'САУ'}};
@@ -4023,8 +4025,8 @@ const FV_TUR=[
 const armorFV=zoned({gun:['Маска',200,'t',[]],gb:['Ствол',60,'t',[]],t0:['Лоб башни',254,'t',['t0']],t1:['Борт башни',102,'t',['t1']],t2:['Корма башни',32,'t',['t2']],tr:['Крыша башни',30,'t',[]],h0:['Лоб корпуса',152,'h',['h0']],h1:['Борт корпуса',51,'h',['h1']],h2:['Корма корпуса',76,'h',['h2']],hr:['Крыша корпуса',30,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return p.x<9?'gun':'gb';
   if(frame==='turret')return n.y>0.7?'tr':n.x>0.35?'t0':n.x<-0.5?'t2':'t1';
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>26&&n.x>0.25)return 'h0';if(p.x<-34&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>26&&n.x>0.25&&n.y>-0.6)return 'h0';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-34&&n.x<-0.3)return 'h2';return 'h1';
 });
 MODELS.fv183={id:'fv183',name:'FV215b (183)',premium:true,type:'td',tier:10,nation:'uk',gen:FV183.gen,cx:FV183.cx,yb:FV183.yb,GX:FV183.GX,tipX:FV183.tipX,gyo:FV183.gyo,tz0:FV183.tz0,tw:FV183.tw,
   yawLim:45*D2R,hesh:true,shells:{ap:['ББ','Бронебойный'],apcr:['БФ','Бронебойно-фугасный (HESH)'],he:['ОФ','Фугасный']},mv:{ap:830,apcr:830,he:830},
@@ -4053,8 +4055,8 @@ const IS4_TUR=[
 const armorIS4=zoned({gun:['Маска',250,'t',[]],gb:['Ствол',60,'t',[]],t0:['Лоб башни',250,'t',['t0']],t1:['Борт башни',200,'t',['t1']],t2:['Корма башни',170,'t',['t2']],tr:['Крыша башни',45,'t',[]],h0:['Лоб корпуса, верх',160,'h',['h0']],h0b:['Лоб корпуса, низ',140,'h',[]],h1:['Борт корпуса',160,'h',['h1']],h2:['Корма корпуса',100,'h',['h2']],hr:['Крыша корпуса',30,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return p.x<26?'gun':'gb';
   if(frame==='turret'){if(n.y>0.8)return 'tr';const a=Math.abs(Math.atan2(p.z,p.x-IS4.cx))*180/Math.PI;return a<35?'t0':a<120?'t1':'t2'}
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>22&&n.x>0.3)return p.y>8?'h0':'h0b';if(p.x<-35&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>22&&n.x>0.3&&n.y>-0.6)return p.y>8?'h0':'h0b';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-35&&n.x<-0.3)return 'h2';return 'h1';
 });
 MODELS.is4={id:'is4',name:'ИС-4',mv:{ap:950,apcr:1190,he:950},type:'heavy',tier:10,nation:'ussr',gen:IS4.gen,cx:IS4.cx,yb:IS4.yb,GX:IS4.GX,tipX:IS4.tipX,gyo:IS4.gyo,tz0:IS4.tz0,tw:IS4.tw,
   hull:IS4_HULL,tur:IS4_TUR,armor:armorIS4,penAt:m=>258-0.015*m,cal:1.22,R:80,
@@ -4082,8 +4084,8 @@ const GR_TUR=[
 const armorGR=zoned({gun:['Маска',30,'t',[]],gb:['Ствол',20,'t',[]],t0:['Лоб рубки',20,'t',['t0']],t1:['Борт и корма рубки',15,'t',['t1']],tr:['Крыша рубки',10,'t',[]],h0:['Лоб корпуса',50,'h',['h0']],h1:['Борт корпуса',30,'h',['h1']],h2:['Корма корпуса',20,'h',['h2']],hr:['Крыша корпуса',20,'h',[]],hb:['Днище',15,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return p.x<0?'gun':'gb';
   if(frame==='turret'){if(n.y>0.7)return 'tr';return Math.abs(Math.atan2(p.z,p.x-GRILLE.cx))*180/Math.PI<40?'t0':'t1'}
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>24&&n.x>0.25)return 'h0';if(p.x<-27&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>24&&n.x>0.25&&n.y>-0.6)return 'h0';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-27&&n.x<-0.3)return 'h2';return 'h1';
 });
 MODELS.grille15={id:'grille15',name:'Grille 15',openTop:true,openTopY:30,mv:{ap:1480,apcr:950,he:800},baseApcr:true,heat:true,heatPen:330,shells:{ap:['БП','Подкалиберный'],apcr:['КС','Кумулятивный'],he:['ОФ','Осколочно-фугасный']},type:'td',tier:10,nation:'ger',gen:GRILLE.gen,cx:GRILLE.cx,yb:GRILLE.yb,GX:GRILLE.GX,tipX:GRILLE.tipX,gyo:GRILLE.gyo,tz0:GRILLE.tz0,tw:GRILLE.tw,
   yawLim:50*D2R,hull:GR_HULL,tur:GR_TUR,armor:armorGR,penAt:m=>279-0.01*m,cal:1.5,R:90,dispK:0.75,
@@ -4110,8 +4112,8 @@ const SH_TUR=[
 const armorSH=zoned({gun:['Маска и ствол',40,'t',[]],t0:['Лоб и борт башни',40,'t',['t0','t1']],t2:['Корма башни',15,'t',['t2']],tr:['Крыша башни',15,'t',[]],h0:['Лоб корпуса',25,'h',['h0']],h1:['Борт корпуса',32,'h',['h1']],h2:['Корма корпуса',12,'h',['h2']],hr:['Крыша корпуса',15,'h',[]],hb:['Днище',10,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return 'gun';
   if(frame==='turret'){if(n.y>0.8)return 'tr';return Math.abs(Math.atan2(p.z,p.x-SHER.cx))*180/Math.PI<125?'t0':'t2'}
-  if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>22&&n.x>0.25)return 'h0';if(p.x<-32&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>22&&n.x>0.25&&n.y>-0.6)return 'h0';if(n.y>0.75)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-32&&n.x<-0.3)return 'h2';return 'h1';
 });
 MODELS.sheridan={id:'sheridan',name:'XM551 Sheridan',mv:{ap:820,apcr:740,he:690},type:'light',tier:10,nation:'usa',gen:SHER.gen,cx:SHER.cx,yb:SHER.yb,GX:SHER.GX,tipX:SHER.tipX,gyo:SHER.gyo,tz0:SHER.tz0,tw:SHER.tw,
   heat:true,heatPen:310,shells:{ap:['ББ','Бронебойный'],apcr:['КС','Кумулятивный'],he:['ОФ','Осколочно-фугасный']},
@@ -4140,8 +4142,8 @@ const O7_TUR=[
 const armorO7=zoned({gun:['Маска',258,'t',[]],gb:['Ствол',60,'t',[]],t0:['Лоб башни',258,'t',['t0']],t1:['Борт башни',225,'t',['t1']],t2:['Корма башни',90,'t',['t2']],tr:['Крыша башни',40,'t',[]],h0:['Нос, верх',132,'h',['h0']],h0b:['Нос, низ',110,'h',[]],h1:['Борт корпуса',115,'h',['h1']],h2:['Корма корпуса',45,'h',['h2']],hr:['Крыша корпуса',30,'h',[]],hb:['Днище',20,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return p.x<19?'gun':'gb';
   if(frame==='turret'){if(n.y>0.85)return 'tr';const a=Math.abs(Math.atan2(p.z,p.x-O777.cx))*180/Math.PI;return a<40?'t0':a<130?'t1':'t2'}
-  if(n.y>0.8)return 'hr';if(n.y<-0.6)return 'hb';
-  if(p.x>16&&n.x>0.25)return p.y>7?'h0':'h0b';if(p.x<-34&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x>16&&n.x>0.25&&n.y>-0.6)return p.y>7?'h0':'h0b';if(n.y>0.8)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x<-34&&n.x<-0.3)return 'h2';return 'h1';
 });
 MODELS.o777={id:'o777',name:'Объект 777 II',mv:{ap:950,apcr:890,he:840},heat:true,heatPen:340,shells:{ap:['ББ','Бронебойный'],apcr:['КС','Кумулятивный'],he:['ОФ','Осколочно-фугасный']},type:'heavy',tier:10,nation:'ussr',gen:O777.gen,cx:O777.cx,yb:O777.yb,GX:O777.GX,tipX:O777.tipX,gyo:O777.gyo,gz:.15,tz0:O777.tz0,tw:O777.tw,
   hull:O7_HULL,tur:O7_TUR,armor:armorO7,penAt:m=>258-0.015*m,cal:1.22,R:80,
@@ -4168,10 +4170,10 @@ const JP_TUR=[
 ];
 const armorJP=zoned({gun:['Маска',250,'t',[]],gb:['Ствол',70,'t',[]],t0:['Лоб рубки',250,'t',['t0']],t1:['Борт рубки',150,'t',['t1']],t2:['Корма рубки',150,'t',['t2']],tc:['Командирская башенка',100,'t',[]],h0:['Нос, верхний лист',200,'h',['h0']],h0b:['Нос, нижний лист',150,'h',[]],h1:['Борт корпуса',120,'h',['h1']],h2:['Корма корпуса',150,'h',['h2']],hr:['Крыша',40,'h',[]],hb:['Днище',40,'h',[]]},(frame,p,n)=>{
   if(frame==='gun')return p.x<18?'gun':'gb';
-  if(n.y>0.8)return 'hr';if(n.y<-0.6)return 'hb';
+  if(p.x>30&&n.x>0.2&&n.y>-0.6)return p.y>11?'h0':'h0b';if(n.y>0.8)return 'hr';if(n.y<-0.6)return 'hb';
   if(p.y>31.6)return 'tc';
   if(p.y>18.2&&p.x<14)return p.x<-37&&n.x<-0.3?'t2':n.x>0.3?'t0':'t1';
-  if(p.x>30&&n.x>0.2)return p.y>11?'h0':'h0b';if(p.x<-37&&n.x<-0.3)return 'h2';return 'h1';
+  if(p.x<-37&&n.x<-0.3)return 'h2';return 'h1';
 });
 MODELS.jpe100={id:'jpe100',name:'Jagdpanzer E 100',mv:{ap:830,apcr:810,he:790},heat:true,heatPen:380,shells:{ap:['ББ','Бронебойный'],apcr:['КС','Кумулятивный'],he:['ОФ','Осколочно-фугасный']},type:'td',tier:10,nation:'ger',gen:JPE.gen,cx:JPE.cx,yb:JPE.yb,GX:JPE.GX,tipX:JPE.tipX,gyo:JPE.gyo,tz0:JPE.tz0,tw:JPE.tw,
   yawLim:12*D2R,hull:JP_HULL,tur:JP_TUR,armor:armorJP,penAt:m=>301.4-0.024*m,cal:1.7,R:90,
@@ -4484,7 +4486,7 @@ class Tank{
     const h=res.mainHit,frame=res.frame;
     const p=new V3((h.ix+0.5)/F,(h.iy+0.5)/F,(h.iz+0.5)/F);
     if(h.v===6){out.kind='barrel';if(this.mod.breech){this.mod.breech=0;out.mods.push('ствол перебит')}this.snapBarrel(h,d);this.flush();return out}
-    const n=normalAt(this.G,h.ix,h.iy,h.iz,res.f.mask&~((1<<2)|(1<<3)|(1<<7)));
+    const n=plateAt(this,h.ix,h.iy,h.iz,frame,res.f.mask&~((1<<2)|(1<<3)|(1<<7)));
     const A=armorCalc(this,frame,p,n,res.L.d,opt&&opt.rule||type,calMM),ang=A.ang,nom=A.nom,eff=A.eff;
     out.eff=eff;out.angle=ang;out.nom=nom;
     if(A.ric){out.kind='ricochet';out.n=n.clone().transformDirection(res.f.obj.matrixWorld);this.dent(frame,h.ix,h.iy,h.iz,cal,d,n,1);this.flush();return out}
@@ -5044,7 +5046,7 @@ const SDEF=[
   {c:'hud',t:'sw',k:'rng',n:'Дальномер',d:'Расстояние до точки прицела'},
   {c:'hud',t:'sw',k:'tmr',n:'Таймер перезарядки',d:'Секунды до выстрела под прицелом'},
   {c:'hud',t:'sw',k:'marker',n:'Толщина брони',d:'Сколько миллиметров под прицелом'},
-  {c:'hud',t:'sw',k:'hm',n:'Подсветка брони в прицеле',d:'Зелёное пробьёшь, жёлтое пополам, красное нет'},
+  {c:'hud',t:'sw',k:'hm',n:'Подсветка брони в прицеле',d:'Зелёное пробьёшь, жёлтое на грани, красное нет'},
   {c:'hud',t:'sw',k:'hitm',n:'Отметка попадания',d:'Крестик на прицеле, когда попал'},
   {c:'hud',t:'h',n:'Экран боя'},
   {c:'hud',t:'seg',k:'mini',n:'Мини-карта',o:[[0,'Скрыта'],[.8,'Малая'],[1,'Средняя'],[1.3,'Большая']]},
@@ -5195,10 +5197,11 @@ function modelSteps(id,F){
       GEO.far={body:geoOf(mergeData(fb)),turret:geoOf(mergeData(ft)),gun:gg?geoOf(gg):geoOf(mergeData([{d:T1.mantletGeo,off:[0,0,0]},{d:T1.barrelGeo,off:[0,0,0]}]))};
       if(VX.on){GEO.vx=vxModel(T);GEO.vxF=vxModel(T1);GEO.smp=vxSmp(T);
         if(F>=2){const T2=F===2?T:B.T2,g2=(f,o,p)=>vxRegion(T2.G,T2.G.grid,f,o,0,1e4,0,1e4,0,1e4,p),E={pos:new Float32Array(0),nor:new Int8Array(0),col:new Uint8Array(0),idx:new Uint32Array(0)},b2=[{d:g2(FAM.body|(1<<3),1,famPivot('body',T2)),off:[0,0,0]}],k2=farTrack(T2,M);if(k2)b2.push({d:k2,off:[0,0,0]});
-          GEO.mid={body:geoOf(mergeData(b2)),turret:geoOf(g2(FAM.turret,2,famPivot('turret',T2))||mergeData([{d:E,off:[0,0,0]}])),gun:geoOf(g2(FAM.gun,2,famPivot('gun',T2))||mergeData([{d:E,off:[0,0,0]}]))};GEO.vxM=F===2?GEO.vx:vxModel(T2);B.T2=null}}
+          GEO.mid={body:geoOf(mergeData(b2)),turret:geoOf(g2(FAM.turret,2,famPivot('turret',T2))||mergeData([{d:E,off:[0,0,0]}])),gun:geoOf(g2(FAM.gun,2,famPivot('gun',T2))||mergeData([{d:E,off:[0,0,0]}]))};GEO.vxM=F===2?GEO.vx:vxModel(T2);if(F===3)T.AF=afBuild(T2);B.T2=null}}
       B.GEO=GEO;
       for(const fr of ['body','turret'])for(const k in T.chunks[fr])T.chunks[fr][k].d=null;
-      B.T1=null}}
+      B.T1=null}},
+    {w:3,name:M.name+': листы брони',fn:()=>{afGet(B.T)}}
   ];
 }
 // все модели, кроме «ленивых» (вариант орудия собирается, когда понадобится)
@@ -5477,7 +5480,7 @@ function shellPen(sh){
   return sh.owner?penOf(sh.owner.M,sh.owner.k,sh.kind,sh.run/10)*(sh.pb?1.05:1)*(sh.kp||1):300}   // pb — «Бронебойщик»
 // пробитие снаряда kind на дистанции m метров с учётом улучшений и оборудования (одна формула для боя и ангара)
 // pap/ph — «Калиброванные снаряды» (ББ, БП / КС, ОФ, HESH), fall — «Увеличенный заряд»: меньше теряет на дистанции
-function penOf(M,k,kind,m){const pap=k.pap||1,ph=k.ph||1,f=k.fall||1;
+function penOf(M,k,kind,m){const pap=k.pap||1,ph=k.ph||1,f=k.fall||1;{const q=M.ps&&M.ps[kind];if(q)return Math.max(1,q.p-q.d*(m-100)/400*(q.f?f:0)+(q.k?k.pen:0))*(q.f?pap:ph)}
   if(kind==='he')return (M.hePen||M.cal*50)*ph;
   if(kind==='apcr'&&M.hesh)return (M.heatPen||230)*ph;                       // HESH: пробитие не падает с дистанцией
   if(kind==='apcr'&&M.heat)return (M.heatPen+k.pen)*ph;         // кумулятивный: тоже не падает
@@ -5547,7 +5550,7 @@ function predict(tk,res,penMM,type,calMM){type=type||'ap';calMM=calMM||100;
   if(!res.main)return{kind:'screen',eff:0};
   const h=res.mainHit;if(h.v===6)return{kind:'screen',eff:0};
   const F=tk.T.G.F,p=new V3((h.ix+0.5)/F,(h.iy+0.5)/F,(h.iz+0.5)/F);
-  const n=normalAt(tk.G,h.ix,h.iy,h.iz,res.f.mask&~((1<<2)|(1<<3)|(1<<7)));
+  const n=plateAt(tk,h.ix,h.iy,h.iz,res.frame,res.f.mask&~((1<<2)|(1<<3)|(1<<7)));
   if((type==='he'||type==='hesh')&&n0>0)pen=0;
   const A=armorCalc(tk,res.frame,p,n,res.L.d,type,calMM),eff=A.eff;
   if(A.ric)return{kind:'red',eff};
@@ -5640,15 +5643,15 @@ function arcHitsTank(e,pt,o){const kd=(e.ai&&e.ai.kind)||'ap',v=shellV(e,kd),dx=
   return false}
 function pickAim(e,tg){
   e.muzzle(muzzle,gdir);tg.upM();
-  let best=null,bs=-1;const d=Math.hypot(tg.st.x-e.st.x,tg.st.z-e.st.z),pen0=(e.M.penAt(d/10)+e.k.pen)*(e.k.pap||1),canApcr=e.ai&&e.ai.diff>=2&&!e.M.hesh;
+  let best=null,bs=-1;const d=Math.hypot(tg.st.x-e.st.x,tg.st.z-e.st.z),k0=e.M.hesh?'apcr':'ap',pen0=penOf(e.M,e.k,k0,d/10),canApcr=e.ai&&e.ai.diff>=2&&!e.M.hesh;
   let pen=pen0;e.ai&&(e.ai.kind='ap');
   const pts=e.ai&&e.ai.diff>=2?tg.M.spots.concat(EXTRA_SPOTS(tg)):tg.M.spots;
-  for(let pass=0;pass<(canApcr?2:1);pass++){if(pass===1){if(bs>=0.9)break;pen=pen0+45-0.012*d/10;bs=-1;best=null}
+  for(let pass=0;pass<(canApcr?2:1);pass++){if(pass===1){if(bs>=0.9)break;pen=penOf(e.M,e.k,'apcr',d/10);bs=-1;best=null}
   for(const s of pts){
     const w=tg.root.localToWorld(new V3(s.p[0],s.p[1],s.p[2])),dir=w.clone().sub(muzzle),len=dir.length();dir.divideScalar(len);
     const blk=rayHit(muzzle,dir,len);if(blk&&blk.kind!=='ground'&&blk.t<len-20)continue;
     const r=tg.raycast(muzzle,dir,len+60);if(!r||!r.main)continue;
-    const pr=predict(tg,r,pen,e.M.hesh?'hesh':pass===1?'apcr':shellRule(e,'ap'),e.M.cal*100),k=pr.kind==='green'?1:pr.kind==='yellow'?0.4:0;
+    const pr=predict(tg,r,pen,shellRule(e,pass===1?'apcr':k0),e.M.cal*100),k=pr.kind==='green'?1:pr.kind==='yellow'?0.4:0;
     const sc=s.w*k*(e.ai&&s.p===e.ai.aimL?1.35:1);if(sc>bs){bs=sc;best=s}
   }
   if(pass===1&&bs>0&&e.ai)e.ai.kind='apcr'}
@@ -6109,25 +6112,70 @@ const NSP=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 function nsProxy(tk,on){let P=tk.shP;const hi=GFX.shadow>1&&tk.GEO&&tk.GEO.mid&&tk.player?1:0;if(P&&(P.G!==tk.GEO||P.hi!==hi)){for(const m of P.m)if(m.parent)m.parent.remove(m);P=tk.shP=null}
   if(on&&!P&&tk.GEO&&tk.GEO.far){P=tk.shP={G:tk.GEO,hi,m:[]};const Q=hi?tk.GEO.mid:tk.GEO.far;for(const [g,par] of [[Q.body,tk.body],[Q.turret,tk.turretG],[Q.gun,tk.gunG]]){const m=new THREE.Mesh(g,NSP);m.castShadow=true;m.receiveShadow=false;if(hi)m.scale.set(.995,.985,.985);else m.scale.set(.985,.96,.95);par.add(m);m.updateMatrix();m.matrixAutoUpdate=false;P.m.push(m)}}
   if(!P||P.on===on&&P.ch===tk.chunkM&&P.lm===tk.lm&&P.sh===GFX.shadow)return;P.on=on;P.ch=tk.chunkM;P.lm=tk.lm;P.sh=GFX.shadow;for(const m of P.m)m.visible=on;const c=!on&&GFX.shadow>0;for(const fr of ['body','turret'])for(const k in tk.chunkM[fr])tk.chunkM[fr][k].castShadow=c;tk.mantlet.castShadow=tk.barrel.castShadow=c;for(const w of tk.wheels)w.m.castShadow=c;for(const s in tk.links||{})if(tk.links[s])tk.links[s].im.castShadow=c;if(tk.lm)for(const m of [tk.lm.b,tk.lm.t])if(m)m.castShadow=c}
+/* ================= ЛИСТЫ БРОНИ =================
+   Танк из кубиков, поэтому любой скос — лесенка. Настоящий наклон листа — это сумма открытых граней вокруг: у лесенки она даёт ровно угол скоса.
+   Наклон разглаживаем вдоль поверхности, пока лист не станет ровным, а на рёбрах между листами останавливаемся; мелочь (люки, болты, ящики)
+   берёт наклон листа под собой. По этим данным считаются и выстрел, и маркер, и подсветка */
+const AF_O=(()=>{const o=[];for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const q=a*a+b*b+c*c;if(q&&q<=4)o.push([a,b,c])}return o.sort((p,q)=>p[0]*p[0]+p[1]*p[1]+p[2]*p[2]-q[0]*q[0]-q[1]*q[1]-q[2]*q[2])})();
+let AF_I=new Int32Array(0);
+function afBuild(T){const G=T.G,{grid:g,NX,NY,NZ,F}=G,YZ=NY*NZ,gn=g.length,out=new Map(),K=AF_O.length;if(AF_I.length<gn)AF_I=new Int32Array(gn);const PV=[0,1,0,0,2,3,3,0];
+  for(let pt=1;pt<4;pt++){const L=[],EX=[];AF_I.fill(-1,0,gn);
+    for(let i=0;i<gn;i++){const v=g[i];if(!v||PV[v]!==pt)continue;const z=i%NZ,q=(i-z)/NZ,y=q%NY,x=(q-y)/NY;let ex=0;
+      if(x===NX-1||PV[g[i+YZ]]!==pt)ex|=1;if(!x||PV[g[i-YZ]]!==pt)ex|=2;if(y===NY-1||PV[g[i+NZ]]!==pt)ex|=4;if(!y||PV[g[i-NZ]]!==pt)ex|=8;if(z===NZ-1||PV[g[i+1]]!==pt)ex|=16;if(!z||PV[g[i-1]]!==pt)ex|=32;
+      if(ex){AF_I[i]=L.length;L.push(i);EX.push(ex)}}
+    const n=L.length;if(!n)continue;let N=new Float32Array(n*3),B=new Float32Array(n*3);const nb=new Int32Array(n*K).fill(-1);
+    for(let k=0;k<n;k++){const i=L[k],z=i%NZ,q=(i-z)/NZ,y=q%NY,x=(q-y)/NY,e=EX[k],o=k*3;N[o]=(e&1)-(e>>1&1);N[o+1]=(e>>2&1)-(e>>3&1);N[o+2]=(e>>4&1)-(e>>5&1);
+      // тонкий лист в один кубик: грани с двух сторон гасят друг друга, берём сторону наружу
+      if(!N[o]&&!N[o+1]&&!N[o+2]){if((e&48)===48)N[o+2]=z+G.k0<0?-1:1;else if((e&12)===12)N[o+1]=1;else N[o]=1}
+      let c=k*K;for(let j=0;j<K;j++){const a=x+AF_O[j][0],b=y+AF_O[j][1],d=z+AF_O[j][2];if(a<0||b<0||d<0||a>=NX||b>=NY||d>=NZ)continue;const m=AF_I[(a*NY+b)*NZ+d];if(m>=0)nb[c++]=m*3}}
+    const nrm=()=>{for(let o=0;o<n*3;o+=3){const x=N[o],y=N[o+1],z=N[o+2],l=Math.sqrt(x*x+y*y+z*z)||1;N[o]=x/l;N[o+1]=y/l;N[o+2]=z/l}};
+    // 1) площадь открытых граней вокруг, 2) выравнивание вдоль листа: чем дальше, тем строже «тот же лист»
+    const st=5+Math.round(F*2.5);for(let t=0;t<st;t++){const c0=t<2?0:t<4?.75:t<6?.85:.92;
+      for(let k=0;k<n;k++){const o=k*3,x0=N[o],y0=N[o+1],z0=N[o+2];let x=x0,y=y0,z=z0;for(let j=k*K,e=j+K;j<e;j++){const m=nb[j];if(m<0)break;const a=N[m],b=N[m+1],c=N[m+2],d=a*x0+b*y0+c*z0;if(d<=c0)continue;const w=t<2?1:d-c0;x+=a*(t<2?1:w/(1-c0));y+=b*(t<2?1:w/(1-c0));z+=c*(t<2?1:w/(1-c0))}B[o]=x;B[o+1]=y;B[o+2]=z}
+      const q=N;N=B;B=q;if(t)nrm()}
+    // 3) цельные листы: растём от самых ровных мест, пока наклон отличается не больше чем на 10°
+    const S=new Uint8Array(n),R=new Int32Array(n).fill(-1),RG=[],od=[];let mx=0;
+    for(let k=0;k<n;k++){let s=0;const o=k*3;for(let j=k*K,e=j+K;j<e;j++){const m=nb[j];if(m<0)break;if(N[m]*N[o]+N[m+1]*N[o+1]+N[m+2]*N[o+2]>.992)s++}S[k]=s;if(s>mx)mx=s}
+    {const bk=Array.from({length:mx+1},()=>[]);for(let k=0;k<n;k++)bk[S[k]].push(k);for(let s=mx;s>=0;s--)for(const k of bk[s])od.push(k)}
+    const c1=Math.cos(10*Math.PI/180),Q=[];
+    for(const k0 of od){if(R[k0]>=0)continue;const r=RG.length;let sx=N[k0*3],sy=N[k0*3+1],sz=N[k0*3+2],l=1,cn=1,same=0,all=0;R[k0]=r;Q.length=0;Q.push(k0);
+      for(let h=0;h<Q.length;h++){const k=Q[h];for(let j=k*K,e=j+K;j<e;j++){const m=nb[j];if(m<0)break;const q=m/3;all++;if(R[q]===r){same++;continue}if(R[q]>=0)continue;if((N[m]*sx+N[m+1]*sy+N[m+2]*sz)/l<c1)continue;R[q]=r;same++;cn++;Q.push(q);sx+=N[m];sy+=N[m+1];sz+=N[m+2];l=Math.sqrt(sx*sx+sy*sy+sz*sz)}}
+      RG.push({x:sx/l,y:sy/l,z:sz/l,n:cn,f:same/Math.max(1,all)})}
+    // 4) узкие каёмки на рёбрах и мелочь отдаём соседнему большому листу
+    const ok=RG.map(r=>r.n>=14*F*F&&r.f>.55);if(!ok.includes(true)){let b=0;RG.forEach((r,i)=>{if(r.n>RG[b].n)b=i});ok[b]=true}
+    let left=[];for(let k=0;k<n;k++)if(!ok[R[k]])left.push(k);
+    for(let t=0;t<24&&left.length;t++){const nx=[],set=[];for(const k of left){const o=k*3,C={};let bs=0,br=-1;for(let j=k*K,e=j+K;j<e;j++){const m=nb[j];if(m<0)break;const r=R[m/3];if(!ok[r])continue;const q=RG[r],d=Math.max(.05,N[o]*q.x+N[o+1]*q.y+N[o+2]*q.z);const v=C[r]=(C[r]||0)+d*d;if(v>bs){bs=v;br=r}}if(br>=0)set.push(k,br);else nx.push(k)}
+      if(!set.length)break;for(let j=0;j<set.length;j+=2)R[set[j]]=set[j+1];left=nx}
+    // 5) ровный лист получает один наклон на всю площадь, литая круглая броня — плавный, без граней
+    const dv=new Float32Array(RG.length),dn=new Int32Array(RG.length),lf=new Uint8Array(n);for(const k of od){const r=R[k],q=RG[r],o=k*3,d=N[o]*q.x+N[o+1]*q.y+N[o+2]*q.z;if(d>.9){if(S[k]>mx*.5){dv[r]+=1-d;dn[r]++}}else lf[k]=1}
+    const flat=RG.map((r,q)=>dn[q]&&Math.acos(1-dv[q]/dn[q])*57.3<4.2);
+    for(let k=0;k<n;k++){const o=k*3,q=RG[R[k]];if(flat[R[k]]||lf[k]){N[o]=q.x;N[o+1]=q.y;N[o+2]=q.z}}
+    for(let t=0;t<4+F*2;t++){for(let k=0;k<n;k++){const o=k*3;if(flat[R[k]]){B[o]=N[o];B[o+1]=N[o+1];B[o+2]=N[o+2];continue}let x=N[o],y=N[o+1],z=N[o+2];const x0=x,y0=y,z0=z;for(let j=k*K,e=j+K;j<e;j++){const m=nb[j];if(m<0)break;if(flat[R[m/3]])continue;const a=N[m],b=N[m+1],c=N[m+2];if(a*x0+b*y0+c*z0<.8)continue;x+=a;y+=b;z+=c}B[o]=x;B[o+1]=y;B[o+2]=z}const q=N;N=B;B=q;nrm()}
+    // 6) левый борт такой же, как правый
+    for(let k=0;k<n;k++){const i=L[k],z=i%NZ,o=k*3;let a=N[o],b=N[o+1],c=N[o+2];const w=-(z+G.k0)-1-G.k0;if(z+G.k0<0&&w>=0&&w<NZ){const m=AF_I[i-z+w]*3;if(m>=0&&N[m]*a+N[m+1]*b-N[m+2]*c>.2){a=N[m];b=N[m+1];c=-N[m+2]}}out.set(i,[Math.round(a*127),Math.round(b*127),Math.round(c*127),0,pt])}}
+  return {m:out,G}}
+// наклон для кубика (i,j,k — общие координаты). Попали в пробоину — берём ближайший целый лист
+const AF_N=(()=>{const o=[];for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)for(let c=-4;c<=4;c++)o.push([a*a+b*b+c*c,a,b,c]);return o.sort((p,q)=>p[0]-q[0])})();
+function afGet(T){return T.AF||(T.AF=afBuild(T))}
+function plateAt(tk,i,j,k,frame,mask){const A=afGet(tk.T),G=A.G,q=G.F/tk.T.G.F,pt=frame==='gun'?3:frame==='turret'?2:1,x=Math.floor((i+.5)*q)-G.i0,y=Math.floor((j+.5)*q)-G.j0,z=Math.floor((k+.5)*q)-G.k0;
+  for(const [,a,b,c] of AF_N){const u=x+a,v=y+b,w=z+c;if(u<0||v<0||w<0||u>=G.NX||v>=G.NY||w>=G.NZ)continue;const e=A.m.get((u*G.NY+v)*G.NZ+w);if(e&&e[4]===pt)return new V3(e[0],e[1],e[2]).normalize()}
+  return normalAt(tk.G,i,j,k,mask)}
 /* ================= ПОДСВЕТКА БРОНИ В ПРИЦЕЛЕ =================
-   Для модели один раз считается, сколько миллиметров у каждого наружного кубика (понемногу каждый кадр, чтобы не дёргалось).
+   Для модели один раз считается, сколько миллиметров у каждого наружного кубика .
    Дальше цвет выбирает видеокарта: толщина, наклон к линии прицела и пробитие твоего снаряда. Правила те же, что у маркера */
 const HM={tk:null,c:new Map(),job:null,a:0,t0:0,off:0};
 const hmDrop=()=>{hmOff();for(const t of HM.c.values())t.dispose();HM.c.clear();HM.job=null};
 function hmSet(tk,v){for(const m of [tk.mV,tk.mW])if(m&&m.userData.vx)m.userData.vx.uHm.value=v}
-function hmOff(){if(HM.tk){hmSet(HM.tk,0);HM.tk=null}HM.a=0}
-function hmStep(ms){const J=HM.job,{G,M,o}=J,{grid:g,NX,NY,NZ,F}=G,YZ=NY*NZ,N=g.length,t0=performance.now(),p=new V3(),n=new V3(),B=F>=3?3:2;
-  if(!J.f){J.f=[];for(let a=-B;a<=B;a++)for(let b=-B;b<=B;b++)for(let c=-B;c<=B;c++)if(a*a+b*b+c*c<=B*B+1&&(a||b||c))J.f.push(a,b,c,a*YZ+b*NZ+c)}const S=J.f,SL=S.length;
-  for(let i=J.i;i<N;i++){if(!(i&1023)&&performance.now()-t0>ms){J.i=i;return false}
-    const v=g[i];if(!v)continue;const z=i%NZ,q=(i-z)/NZ,y=q%NY,x=(q-y)/NY;
-    if(x&&x<NX-1&&y&&y<NY-1&&z&&z<NZ-1&&g[i+1]&&g[i-1]&&g[i+NZ]&&g[i-NZ]&&g[i+YZ]&&g[i-YZ])continue;
-    if(v===2){o[i*4]=254;continue}if(v===3||v===7){o[i*4]=255;continue}
-    // наклон — точно как у попадания (normalAt), только быстрее
-    if(x<B||y<B||z<B||x>=NX-B||y>=NY-B||z>=NZ-B)n.copy(normalAt(G,x+G.i0,y+G.j0,z+G.k0,v>4?96:1<<v));
-    else{let a=0,b=0,c=0;const w=v>4;for(let q=0;q<SL;q+=4){const u=g[i+S[q+3]];if(w?u===5||u===6:u===v){a-=S[q];b-=S[q+1];c-=S[q+2]}}const l=Math.sqrt(a*a+b*b+c*c)||1;n.set(a/l,b/l,c/l)}
-    p.set((x+G.i0+.5)/F,(y+G.j0+.5)/F,(z+G.k0+.5)/F);const e=i*4;o[e]=Math.max(1,Math.min(250,Math.round(M.armor(v>4?'gun':v===4?'turret':'hull',p,n)/4)));o[e+1]=Math.round(n.x*127+128);o[e+2]=Math.round(n.y*127+128);o[e+3]=Math.round(n.z*127+128)}
-  const t=new THREE.Data3DTexture(o,NZ,NY,NX);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=t.magFilter=THREE.NearestFilter;t.unpackAlignment=1;t.needsUpdate=true;
-  if(HM.c.size>1){const k=HM.c.keys().next().value;HM.c.get(k).dispose();HM.c.delete(k)}HM.c.set(J.k,t);HM.job=null;return true}
+function hmOff(){if(HM.tk){hmSet(HM.tk,0);HM.tk=null}HM.a=0;if(HM.lg)HM.lg.hidden=true}
+// подпись цветов под прицелом
+function hmLeg(){if(!HM.lg){HM.lg=document.createElement('div');HM.lg.id='hmLg';HM.lg.innerHTML='<i style="background:#25c94a"></i>пробьёшь<i style="background:#ffc21a"></i>на грани<i style="background:#e0281c"></i>не пробьёшь<i style="background:#6d7f98"></i>экран, ходовая, ствол';document.body.appendChild(HM.lg)}HM.lg.hidden=false}
+function hmMake(w){const T=w.T,A=afGet(T),G=A.G,{NX,NY,NZ,F,grid:g}=G,YZ=NY*NZ,M=w.M,o=new Uint8Array(g.length*4),p=new V3(),n=new V3();
+  for(let i=0;i<g.length;i++){const v=g[i];if(v&&v!==1&&v!==4&&v!==5)o[i*4]=255} // экран, каток, ствол
+  for(const [i,e] of A.m){const v=g[i];if(v===6)continue;const z=i%NZ,q=(i-z)/NZ,y=q%NY,x=(q-y)/NY;n.set(e[0],e[1],e[2]).normalize();p.set((x+G.i0+.5)/F,(y+G.j0+.5)/F,(z+G.k0+.5)/F);
+    const k=i*4;o[k]=Math.max(1,Math.min(250,Math.round(M.armor(v===5?'gun':v===4?'turret':'hull',p,n)/4)));o[k+1]=e[0]+128;o[k+2]=e[1]+128;o[k+3]=e[2]+128}
+  // сетка листов грубее сетки танка: чуть расширяем, чтобы у наружных кубиков всегда был ответ
+  if(F!==T.G.F){const u=new Uint32Array(o.buffer),s=u.slice();for(let i=YZ;i<g.length-YZ;i++)if(!s[i])u[i]=s[i-1]||s[i+1]||s[i-NZ]||s[i+NZ]||s[i-YZ]||s[i+YZ]||0}
+  const t=new THREE.Data3DTexture(o,NZ,NY,NX);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=t.magFilter=THREE.NearestFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}
 function hmTick(){if(!VX.on)return;const t=performance.now(),dt=Math.min(.1,(t-HM.t0)/1000);HM.t0=t;
   const on=SET.hm!==0&&camS.zoom&&phase==='battle'&&!player.dead&&!RP.on&&player.T;let w=null;
   // ближайший к перекрестию замеченный враг, который виден в прицеле
@@ -6137,9 +6185,9 @@ function hmTick(){if(!VX.on)return;const t=performance.now(),dt=Math.min(.1,(t-H
   if(!w){if(HM.tk)hmOff();return}
   if(w!==HM.tk){hmOff();HM.tk=w}
   const G=w.T.G,k=w.mid+'|'+G.F,tx=HM.c.get(k);
-  if(!tx){if(!HM.job||HM.job.k!==k)HM.job={k,G,M:w.M,o:new Uint8Array(G.grid.length*4),i:0};hmStep(5);return}
-  HM.a=Math.min(1,HM.a+dt*5);const sh=player.shell,ty=shellRule(player,sh),R_=SH_RULE[ty]||SH_RULE.ap,cal=player.M.cal*100,m=Math.hypot(w.st.x-player.st.x,w.st.z-player.st.z)/10;
-  for(const q of [w.mV,w.mW]){const X=q&&q.userData.vx;if(!X)continue;X.uHm.value=HM.a;X.uHmT.value=tx;X.uHmA.value.set(penOf(player.M,player.k,sh,m),R_.norm,R_.ric,cal*3);X.uHmB.value=ty==='hesh'?cal*1.6:ty==='he'?cal:0;X.uHmK.value=(w.k&&w.k.arm||1)*4}}
+  if(!tx){if(HM.c.size>1){const q=HM.c.keys().next().value;HM.c.get(q).dispose();HM.c.delete(q)}HM.c.set(k,hmMake(w));return}
+  HM.a=Math.min(1,HM.a+dt*5);hmLeg();const sh=player.shell,ty=shellRule(player,sh),R_=SH_RULE[ty]||SH_RULE.ap,cal=player.M.cal*100,m=Math.hypot(w.st.x-player.st.x,w.st.z-player.st.z)/10;
+  for(const q of [w.mV,w.mW]){const X=q&&q.userData.vx;if(!X)continue;X.uHm.value=HM.a;X.uHmT.value=tx;{const A=afGet(w.T).G;X.uHmO.value.set(G.i0,G.j0,G.k0,A.F/G.F);X.uHmQ.value.set(A.i0,A.j0,A.k0)}X.uHmA.value.set(penOf(player.M,player.k,sh,m),R_.norm,R_.ric,cal);X.uHmB.value=ty==='hesh'?cal*1.6:ty==='he'?cal:0;X.uHmK.value=(w.k&&w.k.arm||1)*4}}
 function lodTick(){
   hmTick();
   const lk=lodK();let nearN=frameN&1,continue_=0;let lmB=45000;  // склеивание живых танков вдали: не больше ~45 тыс. вершин за кадр
@@ -7736,7 +7784,7 @@ const cRand=a=>a[R()*a.length|0];
 function fmtSec(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' с':Math.floor(s/60)+' мин '+(s%60)+' с'}
 // обновление игры в приложении: пока идёт загрузка, приложение (CHUpd) проверяет связь, сайт и качает новую версию;
 // скачалась — перезапускаемся уже в ней. Что-то не вышло — пишем, что именно, и даём повторить или играть так
-const VER=['2.51.0-тест',112]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
+const VER=['2.51.1-тест',113]; // версия и номер сборки: deploy_web.sh сверяет их с выкладкой
 const BN_E={net:['Нет интернета','Включи Wi-Fi или мобильные данные. Как связь появится, проверка начнётся сама.'],
   host:['Сайт обновлений не отвечает','Телефон в сети, но до обновления не достучаться. Попробуй другую сеть, включи или выключи VPN.'],
   cut:['Связь оборвалась','Скачанное сохранилось, закачка продолжится с этого же места.'],
@@ -9395,7 +9443,7 @@ hesh:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAA9z0lE
    Ползунки с − и +, пробитие и скорость снаряда, цена за штуку. Изменения вступают в силу по «Применить». */
 const BK_T={ap:'Бронебойный',apcr:'Подкалиберный',heat:'Кумулятивный',he:'Осколочно-фугасный',hesh:'Бронебойно-фугасный'};
 // какой на самом деле снаряд лежит в ячейке k у машины id
-function bkType(id,k){const M=MODELS[modelFor(id)]||MODELS[id];
+function bkType(id,k){const M=MODELS[modelFor(id)]||MODELS[id];if(M.ty&&M.ty[k])return M.ty[k];
   if(k==='he')return 'he';if(k==='apcr')return M.hesh?'hesh':M.heat?'heat':'apcr';return M.baseApcr?'apcr':'ap'}
 const bkPic=(id,k)=>{const t=bkType(id,k),i=t==='apcr'&&k==='apcr'?'apcrp':t;return `<img class="csI" src="${SHELL_IMG[i]}" alt="">`};
 // пробитие на дистанции d метров — как в бою (shellPen)
@@ -10610,14 +10658,20 @@ const BL_IDS=Object.keys(MODELS);
 for(const id of BL_IDS){const M=MODELS[id];BAL.O[id]={M:{...M},mv:{...M.mv},txt:[...(M.armorTxt||[])],cap:AMMO_CAP[id],cost:TANK_COST[id]?{...TANK_COST[id]}:null}}
 const blSub=id=>MODELS[id].hidden&&MODELS[id].base; // вторая пушка той же машины: броня и ход общие с основной
 // параметры: k — ключ, n — имя, u — единица, s — шаг, a..b — пределы, d — знаков после запятой, g — заводское значение, f — применить
-function blDefs(id){const O=BAL.O[id],m=O.M,sh=k=>m.shells&&m.shells[k]?m.shells[k][1]:SHELLS[k].name,P=(k,n,u,s,a,b,g,f,d,h)=>({k,n,u,s,a,b,g:BL_R(g,d),f,d:d||0,h}),L=[],sub=blSub(id);
+// типы снарядов: в любой из трёх слотов можно поставить любой
+const BL_SH={ap:['ББ','Бронебойный','доворот 5°, рикошет от 70°, с расстоянием слабеет мало'],apcr:['БП','Подкалиберный','доворот 2°, рикошет от 70°, с расстоянием слабеет сильнее'],heat:['КС','Кумулятивный','одинаково на любой дистанции, теряет силу на экранах и гусеницах'],he:['ОФ','Осколочно-фугасный','мало пробивает, зато ранит взрывом'],hesh:['БФ','Бронебойно-фугасный (HESH)','фугас с большим пробитием, рвётся на экранах']};
+const BL_SL=[['ap','Первый снаряд, основной','pen'],['apcr','Второй снаряд','apcr'],['he','Третий снаряд','he']];
+const blOT=(id,k)=>{const m=BAL.O[id].M;return k==='ap'?m.baseApcr?'apcr':'ap':k==='apcr'?m.hesh?'hesh':m.heat?'heat':'apcr':'he'};
+const blTy=(id,k)=>{const c=BAL.t[id],v=c&&c['t_'+k];return BL_SH[v]?v:blOT(id,k)};
+function blDefs(id){const O=BAL.O[id],m=O.M,sh=k=>blTy(id,k)===blOT(id,k)&&m.shells&&m.shells[k]?m.shells[k][1]:BL_SH[blTy(id,k)][1],hint=k=>/^ap/.test(blTy(id,k))?'на 100 метрах':'одинаково на любой дистанции',P=(k,n,u,s,a,b,g,f,d,h)=>({k,n,u,s,a,b,g:BL_R(g,d),f,d:d||0,h}),L=[],sub=blSub(id);
   const p1=m.penAt(100),dr=m.penAt(100)-m.penAt(500);
+  L.push(['Типы снарядов',BL_SL.map(([k,n])=>({k:'t_'+k,n,ty:1,g:blOT(id,k),d:0,u:''}))]);
   L.push(['Орудие',[
-    P('pen','Пробитие: '+sh('ap'),'мм',5,5,1500,p1,null,0,'на 100 метрах'),
-    P('drop','Потеря пробития к 500 м','мм',1,0,400,dr,null,1,'сколько мм снаряд теряет на дистанции'),
-    m.heat?P('apcr','Пробитие: '+sh('apcr'),'мм',5,5,1500,m.heatPen,(M,v)=>{M.heatPen=v},0,'одинаково на любой дистанции'):
-    m.hesh?P('apcr','Пробитие: '+sh('apcr'),'мм',5,5,1500,230,(M,v)=>{M.heatPen=v},0,'одинаково на любой дистанции'):
-      P('apcr','Пробитие: '+sh('apcr'),'мм',5,5,1500,p1+43.8,null,0,'на 100 метрах'),
+    P('pen','Пробитие: '+sh('ap'),'мм',5,5,1500,p1,null,0,hint('ap')),
+    P('drop','Потеря пробития к 500 м','мм',1,0,400,dr,null,1,'только у ББ и БП'),
+    m.heat?P('apcr','Пробитие: '+sh('apcr'),'мм',5,5,1500,m.heatPen,(M,v)=>{M.heatPen=v},0,hint('apcr')):
+    m.hesh?P('apcr','Пробитие: '+sh('apcr'),'мм',5,5,1500,230,(M,v)=>{M.heatPen=v},0,hint('apcr')):
+      P('apcr','Пробитие: '+sh('apcr'),'мм',5,5,1500,p1+43.8,null,0,hint('apcr')),
     P('he','Пробитие: '+sh('he'),'мм',1,1,800,m.cal*50,(M,v)=>{M.hePen=v}),
     P('reload',m.clip?'Перезарядка барабана':'Перезарядка','с',.1,.3,180,m.RELOAD,(M,v)=>{M.RELOAD=v},1,'без улучшений и экипажа'),
     ...(m.clip?[P('clip','Снарядов в барабане','шт.',1,1,12,m.clip,(M,v)=>{M.clip=v}),P('gap','Пауза между снарядами','с',.1,.1,20,m.clipGap,(M,v)=>{M.clipGap=v},1)]:[]),
@@ -10643,23 +10697,27 @@ function blDefs(id){const O=BAL.O[id],m=O.M,sh=k=>m.shells&&m.shells[k]?m.shells
 const BL_D={},blAll=id=>BL_D[id]||(BL_D[id]=blDefs(id)),blFlat=id=>blAll(id).flatMap(g=>g[1]),blDef=(id,k)=>blFlat(id).find(p=>p.k===k);
 const blVal=(id,p)=>{const c=BAL.t[id];return c&&c[p.k]!==undefined?c[p.k]:p.g},blN=id=>Object.keys(BAL.t[id]||{}).length;
 // заводские числа + правки → в модель
-function blApply(id){const M=MODELS[id],O=BAL.O[id],c=BAL.t[id]||{};
+function blApply(id){const M=MODELS[id],O=BAL.O[id],c=BAL.t[id]||{};delete BL_D[id];delete M.ty;delete M.ps;for(const k of ['heat','hesh','baseApcr','shells'])if(O.M[k]===undefined)delete M[k];else M[k]=O.M[k];
   for(const k of ['penAt','heatPen','hePen','apAdd','RELOAD','clip','clipGap','dispK','cal','TRAV','ELEV','ELMIN','ELMAX','yawLim','VMAX','VREV','ACC','BRAKE','WMAX','WACC'])if(O.M[k]===undefined)delete M[k];else M[k]=O.M[k];
   M.mv={...O.mv};delete M.az;M.armorTxt=[...O.txt];if(O.cap)AMMO_CAP[id]=O.cap;if(O.cost)Object.assign(TANK_COST[id],O.cost);
   const base=blSub(id),src=base?{...Object.fromEntries(Object.entries(BAL.t[base]||{}).filter(([k])=>/^(z_|vmax|vrev|acc|brake|hull|hacc)/.test(k))),...c}:c;
   for(const k in src){const p=blDef(id,k)||base&&blDef(base,k);if(p&&p.f)p.f(M,src[k])}
   if(c.pen!==undefined||c.drop!==undefined){const p=c.pen!==undefined?c.pen:O.M.penAt(100),d=c.drop!==undefined?c.drop:O.M.penAt(100)-O.M.penAt(500);M.penAt=m=>Math.max(1,p+d/4-d/400*m)}
   if(!O.M.heat&&!O.M.hesh&&(c.apcr!==undefined||c.pen!==undefined)){const p=blDef(id,'apcr');M.apAdd=(c.apcr!==undefined?c.apcr:p.g)-M.penAt(100)+1.2}
+  // чужой тип в слоте: пробитие берём из строки слота, поведение — по типу
+  for(const [k,,pk] of BL_SL){const t=blTy(id,k);if(t===blOT(id,k))continue;if(M.shells===O.M.shells)M.shells=M.shells?{...M.shells}:{};M.shells[k]=BL_SH[t];
+    if(k==='ap'){M.baseApcr=t==='apcr';if(t!=='ap'&&t!=='apcr')(M.ty=M.ty||{}).ap=t}else if(k==='apcr'){M.heat=t==='heat';M.hesh=t==='hesh';if(t==='ap'||t==='he')(M.ty=M.ty||{}).apcr=t}else (M.ty=M.ty||{}).he=t;
+    const fall=t==='ap'||t==='apcr',dr=c.drop!==undefined?c.drop:O.M.penAt(100)-O.M.penAt(500);(M.ps=M.ps||{})[k]={p:c[pk]!==undefined?c[pk]:blDef(id,pk).g,d:fall?dr+(t==='apcr'?4.8:0):0,f:fall?1:0,k:t==='he'||t==='hesh'?0:1}}
   const Z=M.armor&&M.armor.Z;if(Z){let az=null;const n=[[],[]];for(const k in Z){const v=src['z_'+k];if(v===undefined)continue;(az=az||{})[k]=v;for(const t of Z[k][3]||[])n[t[0]==='h'?0:1][+t[1]]=v}M.az=az;
     n.forEach((q,i)=>{if(q.length&&M.armorTxt[i]){let j=0;M.armorTxt[i]=M.armorTxt[i].replace(/\d+/g,x=>{const v=q[j++];return v===undefined?x:v})}})}
   UG_RANGE=null;hmDrop()}
 function blApplyAll(){for(const id of BL_IDS)blApply(id)}
 function blSave(){try{localStorage.setItem(BLK,JSON.stringify({v:1,t:BAL.t}))}catch(_){toast('Не сохранилось: память телефона для игры заполнена')}}
-function blSet(id,p,v){v=+String(v).replace(',','.');if(!isFinite(v))return;v=BL_R(clamp(v,p.a,p.b),p.d);const c=BAL.t[id]||(BAL.t[id]={});if(Math.abs(v-p.g)<1e-9)delete c[p.k];else c[p.k]=v;if(!Object.keys(c).length)delete BAL.t[id];
+function blSet(id,p,v){if(p.ty){if(!BL_SH[v])return;const c=BAL.t[id]||(BAL.t[id]={});if(v===p.g)delete c[p.k];else c[p.k]=v;if(!Object.keys(c).length)delete BAL.t[id];blApply(id);blSave();if(RNG.on){drawAmmo();RNG.t=0}return v}v=+String(v).replace(',','.');if(!isFinite(v))return;v=BL_R(clamp(v,p.a,p.b),p.d);const c=BAL.t[id]||(BAL.t[id]={});if(Math.abs(v-p.g)<1e-9)delete c[p.k];else c[p.k]=v;if(!Object.keys(c).length)delete BAL.t[id];
   blApply(id);for(const q of BL_IDS)if(blSub(q)===id)blApply(q);if(p.k==='cap'){const n=AMMO_CAP[id],a=Math.round(n*.7),b=Math.round(n*.2);PROF.ammo[id]={ap:a,apcr:b,he:n-a-b};saveProf()}blSave();return v}
 // чужие или старые записи проверяем: неизвестное выкидываем
-function blClean(t){const o={};let n=0;for(const id in t||{}){if(!BAL.O[id])continue;for(const k in t[id]){const p=blDef(id,k);let v=t[id][k];if(Array.isArray(v))v=v[1];if(!p||typeof v!=='number'||!isFinite(v))continue;v=BL_R(clamp(v,p.a,p.b),p.d);if(Math.abs(v-p.g)<1e-9)continue;(o[id]=o[id]||{})[k]=v;n++}}return {t:o,n}}
-const blName=id=>MODELS[id].name+(blSub(id)?' (БЛ-10)':''),blFmt=(v,p)=>String(BL_R(v,p.d)).replace('.',',')+(p.u?' '+p.u:'');
+function blClean(t){const o={};let n=0;for(const id in t||{}){if(!BAL.O[id])continue;for(const k in t[id]){const p=blDef(id,k);let v=t[id][k];if(Array.isArray(v))v=v[1];if(p&&p.ty){if(BL_SH[v]&&v!==p.g){(o[id]=o[id]||{})[k]=v;n++}continue}if(!p||typeof v!=='number'||!isFinite(v))continue;v=BL_R(clamp(v,p.a,p.b),p.d);if(Math.abs(v-p.g)<1e-9)continue;(o[id]=o[id]||{})[k]=v;n++}}return {t:o,n}}
+const blName=id=>MODELS[id].name+(blSub(id)?' (БЛ-10)':''),blFmt=(v,p)=>p.ty?BL_SH[v][0]:String(BL_R(v,p.d)).replace('.',',')+(p.u?' '+p.u:'');
 function blText(){const L=['CRUSH HORIZON. БАЛАНС','Версия игры '+VER[0]+', сборка '+VER[1],''],T={};
   for(const id of BL_IDS){const c=BAL.t[id];if(!c)continue;L.push(blName(id));T[id]={};for(const [g,ps] of blAll(id))for(const p of ps)if(c[p.k]!==undefined){L.push('  '+g+' / '+p.n+': '+blFmt(p.g,p)+' -> '+blFmt(c[p.k],p));T[id][p.k]=[p.g,c[p.k]]}L.push('')}
   L.push('Строку ниже не менять, по ней игра загружает настройки','CHBAL1:'+JSON.stringify({v:1,ver:VER,t:T}));return L.join('\n')}
@@ -10679,9 +10737,11 @@ function blDraw(b){BLU.el=b;const ob=b.querySelector('.blR'),ol=b.querySelector(
   const l=H_('div','blL');for(const q of BL_IDS){const n=blN(q),x=H_('button',q===id?'on':'',`${esc(blName(q))}${n?`<em>${n}</em>`:''}`);x.addEventListener('click',()=>{BLU.id=q;blDraw(b)});l.appendChild(x)}w.appendChild(l);
   const B=H_('div','nsB blR');w.appendChild(B);
   if(blSub(id))B.appendChild(H_('p','blP','Это вторая пушка ИСУ-152. Броня и ход меняются на вкладке «ИСУ-152».'));
-  for(const [t,ps] of blAll(id)){B.appendChild(H_('h4','nsT',t));const G=H_('div','nsG'+(ps.length%2?' odd':''));B.appendChild(G);for(const p of ps)G.appendChild(blRow(id,p,h))}
+  for(const [t,ps] of blAll(id)){B.appendChild(H_('h4','nsT',t));if(ps[0].ty){for(const p of ps)B.appendChild(blTyRow(id,p));continue}const G=H_('div','nsG'+(ps.length%2?' odd':''));B.appendChild(G);for(const p of ps)G.appendChild(blRow(id,p,h))}
   B.appendChild(H_('p','blP','Числа указаны без улучшений, экипажа и оборудования: в бою они добавятся сверху. Правки действуют сразу и во всех боях, у ботов тоже.'));
   b.appendChild(w);B.scrollTop=BLU.y;l.scrollLeft=BLU.ly;const on=l.querySelector('.on');if(on&&(on.offsetLeft<l.scrollLeft||on.offsetLeft+on.offsetWidth>l.scrollLeft+l.clientWidth))l.scrollLeft=on.offsetLeft-40}
+function blTyRow(id,p){const v=blVal(id,p),r=H_('div','nsR blT'+(v!==p.g?' ch':''),`<div><b>${esc(p.n)}</b><small>${v!==p.g?'был '+BL_SH[p.g][0]+' · ':''}${BL_SH[v][2]}</small></div>`),s=H_('div','sg');s.setAttribute('role','radiogroup');s.setAttribute('aria-label',p.n);
+  for(const t in BL_SH){const k=H_('button',t===v?'on':'',t==='hesh'?'HESH':BL_SH[t][0]);k.setAttribute('role','radio');k.setAttribute('aria-checked',t===v);k.title=BL_SH[t][1];k.addEventListener('click',()=>{if(t===blVal(id,p))return;blSet(id,p,t);blRe()});s.appendChild(k)}r.appendChild(s);return r}
 function blRow(id,p,h){const r=H_('div','nsR blN',`<div><b>${esc(p.n)}</b><small></small></div><div class="blC"><button class="z" aria-label="Вернуть как было">↺</button><button class="m" aria-label="Меньше">−</button><label><input inputmode="decimal" autocomplete="off" aria-label="${esc(p.n)}"><i>${p.u}</i></label><button class="p" aria-label="Больше">+</button></div>`),i=r.querySelector('input'),s=r.querySelector('small');
   const re=()=>{const v=blVal(id,p),ch=v!==p.g;i.value=String(BL_R(v,p.d)).replace('.',',');r.classList.toggle('ch',ch);s.textContent=ch?'было '+blFmt(p.g,p):p.h||'';const n=BL_IDS.reduce((a,q)=>a+blN(q),0);h.querySelector('.blS').textContent='Отправить файл'+(n?' · '+n:'');const c=h.parentNode&&h.parentNode.querySelector('.blL .on');if(c)c.innerHTML=esc(blName(id))+(blN(id)?`<em>${blN(id)}</em>`:'')};
   const put=v=>{blSet(id,p,v);re()};i.addEventListener('focus',()=>setTimeout(()=>i.select(),30));i.addEventListener('change',()=>put(i.value));i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')i.blur()});i.addEventListener('keyup',e=>e.stopPropagation());
@@ -10746,8 +10806,8 @@ function rngInfo(){const e=RNG.ui&&RNG.ui.lastChild;if(!e||!player.T||player.dea
   player.muzzle(RV1,RV2);let best=null,bt=null,bd=1e9;for(const b of bots){if(!b.T||!b.chunkM)continue;const d=Math.hypot(b.st.x-player.st.x,b.st.z-player.st.z);if(d>bd)continue;const r=b.raycast(RV1,RV2,5000);if(r){best=r;bt=b;bd=d}}
   if(!bt){e.innerHTML='Наведись на танк: здесь появится толщина брони';e.className='';return}
   RNG.sel=bt;const m=Math.round(best.first.t/10),k=player.shell,ty=shellRule(player,k),pn=penOf(player.M,player.k,k,m),h=best.mainHit;let t='экран или гусеница',c='';
-  if(h){const F=bt.T.G.F,p=new V3((h.ix+.5)/F,(h.iy+.5)/F,(h.iz+.5)/F),n=normalAt(bt.G,h.ix,h.iy,h.iz,best.f.mask&~((1<<2)|(1<<3)|(1<<7))),fr=best.frame==='body'?'hull':best.frame,A=armorCalc(bt,best.frame,p,n,best.L.d,ty,player.M.cal*100),f=bt.M.armor,z=f.Z&&f.Z[f.f(fr,p,n)],q=predict(bt,best,pn,ty,player.M.cal*100);
-    c=q.kind==='green'?'g':q.kind==='red'?'r':'y';t=`${z?esc(z[0]):'броня'}: <b>${Math.round(A.nom)} мм</b>, под углом <b>${A.eff>1500?'1500+':Math.round(A.eff)}</b>`+(A.ric?' · рикошет':c==='g'?' · пробьёт':c==='r'?' · не пробьёт':' · пополам')}
+  if(h){const F=bt.T.G.F,p=new V3((h.ix+.5)/F,(h.iy+.5)/F,(h.iz+.5)/F),n=plateAt(bt,h.ix,h.iy,h.iz,best.frame,best.f.mask&~((1<<2)|(1<<3)|(1<<7))),fr=best.frame==='body'?'hull':best.frame,A=armorCalc(bt,best.frame,p,n,best.L.d,ty,player.M.cal*100),f=bt.M.armor,z=f.Z&&f.Z[f.f(fr,p,n)],q=predict(bt,best,pn,ty,player.M.cal*100);
+    c=q.kind==='green'?'g':q.kind==='red'?'r':'y';t=`${z?esc(z[0]):'броня'}: <b>${Math.round(A.nom)} мм</b>, под углом <b>${A.eff>1500?'1500+':Math.round(A.eff)}</b>`+(A.ric?' · рикошет':c==='g'?' · пробьёт':c==='r'?' · не пробьёт':' · на грани')}
   e.className=c;e.innerHTML=`<b>${esc(bt.name)}</b>${bt.dead?' (подбит)':''} · ${t} · твой ${esc(player.M.shells&&player.M.shells[k]?player.M.shells[k][0]:SHELLS[k].n)} ${Math.round(pn)} мм · ${m} м`}
 function rngTick(dt){if(phaseT>40)phaseT=20;if(player.ammo&&!(player.ammo.ap>40&&player.ammo.apcr>40&&player.ammo.he>40)){player.ammo={ap:99,apcr:99,he:99};drawAmmo()}
   if(RNG.q.length){const b=RNG.q.shift();b.reset(b._rx,b._rz,rngYaw());b.build();b.setLod(false);b.setXray(XRAY.on)}
